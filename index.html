@@ -629,8 +629,11 @@ function stopAuto() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && S.view && VIEWS[S.view] && S.user && !S.user.mustChangePw && S.refreshFn) S.refreshFn().catch(function () {}); });
 
 // ------------------------------------------------------------ shared renderers
+// Customer WhatsApp messages on/off (manager setting). Off: no number needed, no message, no confirmation states.
+function msgOn() { return !!(S.settings && S.settings.customer_messages); }
 function statusChip(r) {
   if (r.status === 'cancelled') return '<span class="chip bad">Cancelled</span>';
+  if (!msgOn()) return '';
   if (!r.needsConfirm) return '<span class="chip plain">No confirmation needed</span>';
   if (r.confirmedAt) return '<span class="chip ok">Customer confirmed</span>';
   if (r.rejectedAt) return '<span class="chip bad">Customer rejected</span>';
@@ -640,7 +643,7 @@ function receiptItem(r, mgr) {
   return '<li class="item">' + itemIcon(r.status === 'cancelled' ? 'off' : r.mode === 'cheque' ? 'chq' : r.mode === 'other' ? 'oth' : 'cash') + '<div class="bd"><div class="l1"><span>' + esc(r.customer) + '</span><span class="amt">' + fmt(r.amount) + '</span></div>' +
     '<div class="l2"><span>' + esc(r.id) + ' \u00b7 Voucher <b>' + esc(r.voucher) + '</b>' + (mgr ? ' \u00b7 ' + esc(r.repName) : '') + '</span><span>' + modeChip(r) + ' ' + (r.amendCount ? '<span class="chip info">Corrected</span> ' : '') + statusChip(r) + '</span></div>' +
     '<div class="meta">' + (r.mode !== 'cash' ? '<b>Details</b><span>' + esc(r.modeText) + '</span>' : '') +
-    '<b>Entered by rep</b><span>' + esc(dt(r.createdAt)) + (r.mobiles && r.mobiles.length > 1 ? ' <span class="mute">\u00b7 sent to ' + esc(r.mobile) + '</span>' : '') + '</span>' +
+    '<b>Entered by rep</b><span>' + esc(dt(r.createdAt)) + (msgOn() && r.mobiles && r.mobiles.length > 1 ? ' <span class="mute">\u00b7 sent to ' + esc(r.mobile) + '</span>' : '') + '</span>' +
     (r.needsConfirm ? '<b>Confirmed by customer</b><span>' + (r.confirmedAt ? esc(dt(r.confirmedAt)) : '<span class="mute">not yet</span>') + '</span>' : '') +
     (r.rejectedAt && !r.confirmedAt ? '<b style="color:var(--bad)">Rejected by customer</b><span style="color:var(--bad)">' + esc(dt(r.rejectedAt)) + (r.rejectNote ? '<br>' + esc(r.rejectNote) : '') + (!mgr && r.canAmend ? '<br><span class="mute">Check with the customer, correct the amount and send the WhatsApp again.</span>' : '') + '</span>' : '') +
     (r.amendCount ? '<b>Amount corrected</b><span>' + esc(dt(r.amendedAt)) + '<br>was ' + fmt(r.originalAmount) + (r.amendCount > 1 ? ' (' + r.amendCount + ' changes)' : '') + (mgr ? '<div class="small mute" style="white-space:pre-line;word-break:break-word">' + esc(r.amendLog) + '</div>' : '') + '</span>' : '') +
@@ -713,8 +716,8 @@ function stateCard(st, title) {
     (st.pendingCheque ? ' (cash ' + fmt(st.pendingCash) + ' + ' + st.pendingChequeCount + ' cheque' + (st.pendingChequeCount === 1 ? '' : 's') + ' ' + fmt(st.pendingCheque) + ')' : '') +
     (st.carryForward ? '<br>' + (st.carryForward > 0 ? 'Previous deposit short by ' : 'Previous deposit over by ') + fmt(Math.abs(st.carryForward)) + ' (carried forward)' : '') + '</div>' +
     '<div class="tiles" style="margin-top:12px"><div class="tile' + (days >= 7 ? ' bad' : '') + '"><div class="v">' + (days === null ? '-' : days) + '</div><div class="k">' + esc(daysLabel) + '</div></div>' +
-    '<div class="tile' + (st.unconfirmedPending ? ' warn' : ' ok') + '"><div class="v">' + st.unconfirmedPending + '</div><div class="k">cash receipts not yet confirmed by customer</div></div>' +
-    (st.rejectedPending ? '<div class="tile bad"><div class="v">' + st.rejectedPending + '</div><div class="k">rejected by customer - correct and resend</div></div>' : '') + '</div></div>';
+    (msgOn() ? '<div class="tile' + (st.unconfirmedPending ? ' warn' : ' ok') + '"><div class="v">' + st.unconfirmedPending + '</div><div class="k">cash receipts not yet confirmed by customer</div></div>' +
+    (st.rejectedPending ? '<div class="tile bad"><div class="v">' + st.rejectedPending + '</div><div class="k">rejected by customer - correct and resend</div></div>' : '') : '<div class="tile"><div class="v">' + st.pendingChequeCount + '</div><div class="k">cheques in hand</div></div>') + '</div></div>';
 }
 function bindCancel() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
@@ -757,9 +760,10 @@ VIEWS.receipt = function () {
     '<button class="btn" id="save">Save receipt</button></div>');
   var selected = null, loading = !customersFresh(), mode = 'cash', mobile = null;
   var cq = $('#cq'), sug = $('#sug');
-  var HINT = { cash: 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.',
+  var HINT = msgOn() ? { cash: 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.',
     cheque: 'Cheque: the customer gets a WhatsApp acknowledgement (no confirmation needed). Cheques are counted for your bank deposit.',
-    other: 'Other modes (bank transfer, card, ...): recorded with the reference; the customer gets a WhatsApp acknowledgement. Not part of the deposit.' };
+    other: 'Other modes (bank transfer, card, ...): recorded with the reference; the customer gets a WhatsApp acknowledgement. Not part of the deposit.' }
+    : { cash: 'Cash is counted for your bank deposit.', cheque: 'Cheques are counted for your bank deposit.', other: 'Other modes (bank transfer, card, ...): recorded with the reference. Not part of the deposit.' };
   Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (b) {
     b.onclick = function () {
       mode = b.getAttribute('data-m');
@@ -776,8 +780,9 @@ VIEWS.receipt = function () {
     if (!mobile || !ms.some(function (m) { return m.mobile === mobile; })) mobile = ms.length ? ms[0].mobile : null;
     var canAdd = selected.own || !selected.rep;
     $('#selc').innerHTML = '<div class="sel"><div><b>' + esc(selected.name) + '</b><div class="mute small">' + (selected.area ? esc(selected.area) + ' \u00b7 ' : '') + (ms.length ? ms.length + ' number' + (ms.length === 1 ? '' : 's') : 'no WhatsApp number yet') + (selected.rep ? ' \u00b7 rep ' + esc(selected.rep) : ' \u00b7 no rep assigned') + '</div></div><span class="link" id="clr">Change</span></div>' +
-      '<div class="numpick"><label>Send WhatsApp to</label>' + (ms.length ? ms.map(function (m, i) { return '<label class="opt' + (m.mobile === mobile ? ' on' : '') + '"><input type="radio" name="num" value="' + esc(m.mobile) + '"' + (m.mobile === mobile ? ' checked' : '') + '>' + esc(m.mobile) + '<span class="lb">' + esc(m.label) + '</span></label>'; }).join('') : '<div class="box warnbox">No WhatsApp number saved for this customer. Add the number before saving the receipt.</div>') +
-      '<div style="margin-top:8px">' + (canAdd ? '<span class="link" id="addnum">' + (ms.length ? '+ Add another number for this customer' : '+ Add WhatsApp number for this customer') + '</span>' : '<span class="mute small">This customer is assigned to another rep; ask the manager to add a number.</span>') + '</div></div>';
+      (msgOn() ? '<div class="numpick"><label>Send WhatsApp to</label>' + (ms.length ? ms.map(function (m, i) { return '<label class="opt' + (m.mobile === mobile ? ' on' : '') + '"><input type="radio" name="num" value="' + esc(m.mobile) + '"' + (m.mobile === mobile ? ' checked' : '') + '>' + esc(m.mobile) + '<span class="lb">' + esc(m.label) + '</span></label>'; }).join('') : '<div class="box warnbox">No WhatsApp number saved for this customer. Add the number before saving the receipt.</div>') +
+      '<div style="margin-top:8px">' + (canAdd ? '<span class="link" id="addnum">' + (ms.length ? '+ Add another number for this customer' : '+ Add WhatsApp number for this customer') + '</span>' : '<span class="mute small">This customer is assigned to another rep; ask the manager to add a number.</span>') + '</div></div>'
+      : (!ms.length && canAdd ? '<div class="mute small" style="margin-top:6px">No number saved. Not needed to save the receipt. <span class="link" id="addnum">Add a number</span></div>' : ''));
     $('#clr').onclick = function () { selected = null; mobile = null; cq.value = ''; cq.style.display = ''; showSel(); cq.focus(); };
     Array.prototype.forEach.call(document.querySelectorAll('input[name=num]'), function (rd) { rd.onchange = function () { mobile = rd.value; showSel(); }; });
     var an = $('#addnum'); if (an) an.onclick = function () { addNumberFlow(selected).then(function (ms2) { if (ms2) { selected.mobiles = ms2; mobile = ms2[ms2.length - 1].mobile; showSel(); } }); };
@@ -794,24 +799,24 @@ VIEWS.receipt = function () {
   };
   $('#save').onclick = function () {
     if (!selected) { toast('Select a customer from the list', true); return; }
-    if (!mobile) { toast('Add a WhatsApp number for this customer first', true); return; }
+    if (!mobile && msgOn()) { toast('Add a WhatsApp number for this customer first', true); return; }
     var amt = Number($('#amt').value), v = $('#vno').value.trim();
-    var p = { customerId: selected.id, amount: amt, voucherNo: v, mode: mode, mobile: mobile };
+    var p = { customerId: selected.id, amount: amt, voucherNo: v, mode: mode, mobile: mobile || '' };
     if (mode === 'cheque') { p.chequeNo = $('#chq').value.trim(); p.bank = $('#bank').value.trim(); p.chequeDate = $('#chd').value; if (!p.chequeNo) { toast('Enter the cheque number', true); return; } if (!p.bank) { toast('Enter the bank name', true); return; } }
     if (mode === 'other') { p.modeName = $('#mname').value.trim(); p.reference = $('#mref').value.trim(); if (!p.modeName) { toast('Enter the mode of payment', true); return; } }
     if (!(amt > 0)) { toast('Enter the amount', true); return; }
     if (!v) { toast('Enter the voucher number', true); return; }
     var what = mode === 'cash' ? 'Cash' : mode === 'cheque' ? 'Cheque ' + esc(p.chequeNo) + ', ' + esc(p.bank) + (p.chequeDate ? ', dated ' + esc(dt(p.chequeDate)) : '') : esc(p.modeName) + (p.reference ? ' ' + esc(p.reference) : '');
-    ask('Confirm receipt', '<b>' + esc(selected.name) + '</b><br>' + fmt(amt) + ' \u00b7 ' + what + '<br>Voucher ' + esc(v) + '<br>WhatsApp to ' + esc(mobile) + '<br><br>' + (mode === 'cash' ? 'The amount can be corrected later only until the customer confirms it. ' : 'The amount can be corrected later until it is deposited. ') + 'The voucher number, mode and customer cannot be changed.', { yes: 'Save' }).then(function (ok) {
+    ask('Confirm receipt', '<b>' + esc(selected.name) + '</b><br>' + fmt(amt) + ' \u00b7 ' + what + '<br>Voucher ' + esc(v) + (msgOn() ? '<br>WhatsApp to ' + esc(mobile) : '') + '<br><br>' + (mode === 'cash' && msgOn() ? 'The amount can be corrected later only until the customer confirms it. ' : 'The amount can be corrected later until it is deposited. ') + 'The voucher number, mode and customer cannot be changed.', { yes: 'Save' }).then(function (ok) {
       if (!ok) return;
       run(call('createReceipt', p)).then(function (r) { S.cache.home = null; showSaved(r); });
     });
   };
   function showSaved(r) {
     set(toolbar(r.amendCount ? 'Receipt corrected' : 'Receipt saved') + '<div class="card"><div class="box okbox">Receipt <b>' + esc(r.id) + '</b> ' + (r.amendCount ? 'corrected at ' + esc(dt(r.amendedAt)) + '. Send the corrected message now.' : 'saved at ' + esc(dt(r.createdAt))) + '</div>' +
-      '<h3>Receipt</h3><div><b>' + esc(r.customer) + '</b> \u00b7 ' + esc(r.mobile) + '</div><div class="big">' + fmt(r.amount) + '</div><div class="mute">' + (r.mode !== 'cash' ? esc(r.modeText) : 'Cash') + ' \u00b7 Voucher ' + esc(r.voucher) + (r.amendCount ? ' \u00b7 originally ' + fmt(r.originalAmount) : '') + '</div>' +
-      '<a class="btn" href="' + esc(r.whatsapp) + '" target="_blank" data-wa="' + esc(r.id) + '">' + (r.amendCount ? 'Send corrected WhatsApp to customer' : r.needsConfirm ? 'Send WhatsApp to customer' : 'Send WhatsApp acknowledgement') + '</a>' +
-      '<p class="mute small">' + (r.needsConfirm ? 'WhatsApp opens with the message ready. Press send. The customer opens the link and presses Confirm (or Reject if the amount is wrong).' : 'WhatsApp opens with the acknowledgement ready. Press send. No confirmation is needed for this mode.') + '</p>' +
+      '<h3>Receipt</h3><div><b>' + esc(r.customer) + '</b>' + (r.mobile ? ' \u00b7 ' + esc(r.mobile) : '') + '</div><div class="big">' + fmt(r.amount) + '</div><div class="mute">' + (r.mode !== 'cash' ? esc(r.modeText) : 'Cash') + ' \u00b7 Voucher ' + esc(r.voucher) + (r.amendCount ? ' \u00b7 originally ' + fmt(r.originalAmount) : '') + '</div>' +
+      (r.whatsapp ? '<a class="btn" href="' + esc(r.whatsapp) + '" target="_blank" data-wa="' + esc(r.id) + '">' + (r.amendCount ? 'Send corrected WhatsApp to customer' : r.needsConfirm ? 'Send WhatsApp to customer' : 'Send WhatsApp acknowledgement') + '</a>' +
+      '<p class="mute small">' + (r.needsConfirm ? 'WhatsApp opens with the message ready. Press send. The customer opens the link and presses Confirm (or Reject if the amount is wrong).' : 'WhatsApp opens with the acknowledgement ready. Press send. No confirmation is needed for this mode.') + '</p>' : '') +
       (r.canAmend ? '<button class="btn sec" data-amend="' + esc(r.id) + '" data-amt="' + r.amount + '">Wrong amount? Correct it</button>' : '') +
       '<button class="btn sec" id="again">Enter another receipt</button><button class="btn sec" id="homeb">Back to home</button></div>');
     $('#again').onclick = function () { go('receipt'); }; $('#homeb').onclick = function () { go('home'); };
@@ -857,7 +862,7 @@ VIEWS.history = function () {
   function render() {
     set(toolbar('My history') + '<div class="tabs"><button id="tr" class="' + (tab === 'r' ? 'on' : '') + '">Receipts</button><button id="td" class="' + (tab === 'd' ? 'on' : '') + '">Deposits</button></div>' +
       '<div class="card">' + quickBar('hq') + '<div class="filters"><div><label>From</label><input id="hf" type="date" value="' + f + '"></div><div><label>To</label><input id="ht" type="date" value="' + t + '"></div>' +
-      (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option><option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option><option value="pending">Not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer or voucher" value="' + esc(q) + '"></div>' : '') +
+      (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer or voucher" value="' + esc(q) + '"></div>' : '') +
       '</div></div><div class="card" id="hbody"><div class="empty ld">Loading...</div></div>');
     $('#tr').onclick = function () { tab = 'r'; render(); }; $('#td').onclick = function () { tab = 'd'; render(); };
     bindQuick('hq', 'hf', 'ht', draw);
@@ -952,14 +957,15 @@ VIEWS.more = function () {
   $('#exr').onclick = function () { run(call('mgrReceipts', {})).then(function (rows) { csv('receipts', ['id', 'repId', 'repName', 'customer', 'mobile', 'amount', 'mode', 'modeText', 'voucher', 'createdAt', 'confirmedAt', 'rejectedAt', 'rejectNote', 'status', 'cancelReason', 'depositId', 'originalAmount', 'amendLog'], rows); }); };
   $('#exd').onclick = function () { run(call('mgrDeposits')).then(function (rows) { csv('deposits', ['id', 'repId', 'repName', 'date', 'receiptCount', 'receiptsTotal', 'carryForwardIn', 'expected', 'deposited', 'shortfall', 'remarks', 'createdAt'], rows); }); };
   call('mgrSettings').then(function (s) {
-    $('#setf').innerHTML = '<label>Company name (shown to customers)</label><input id="s_cn" value="' + esc(s.company_name) + '">' +
+    $('#setf').innerHTML = '<label>Customer WhatsApp messages</label><select id="s_cm"><option value="0"' + (s.customer_messages ? '' : ' selected') + '>Off - receipts save without a number, no message, no customer confirmation</option><option value="1"' + (s.customer_messages ? ' selected' : '') + '>On - send a WhatsApp receipt with a confirm link (number required)</option></select>' +
+      '<label>Company name (shown to customers)</label><input id="s_cn" value="' + esc(s.company_name) + '">' +
       '<label>Country code for WhatsApp (UAE = 971, India = 91)</label><input id="s_cc" value="' + esc(s.country_code) + '">' +
       '<label>Currency label</label><input id="s_cu" value="' + esc(s.currency) + '">' +
       '<label>WhatsApp message for CASH (leave blank for default). Placeholders: {customer} {company} {amount} {date} {voucher} {rep} {link}</label><textarea id="s_mt">' + esc(s.message_template) + '</textarea>' +
       '<label>WhatsApp acknowledgement for cheque / other modes (leave blank for default). Placeholders as above plus {mode}</label><textarea id="s_at">' + esc(s.ack_template) + '</textarea>' +
       '<button class="btn" id="s_go">Save settings</button><p class="mute small">App link: <a href="' + esc(s.appUrl) + '" target="_blank">' + esc(s.appUrl) + '</a></p>';
     $('#s_go').onclick = function () {
-      run(call('mgrSaveSettings', { company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; });
+      run(call('mgrSaveSettings', { customer_messages: $('#s_cm').value === '1', company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; S.cache = {}; saveSnap(); });
     };
   }).catch(function (e) { $('#setf').textContent = e.message; });
   call('mgrLog').then(function (rows) {
@@ -983,8 +989,8 @@ VIEWS.dash = function () {
       '<div class="kpis">' +
       '<div class="tile hero click" data-go="receipts" data-p=\'{"status":"pending"}\'><div class="v">' + fmt(d.totalCashInHand) + '</div><div class="k">Cash and cheques with reps now · tap to see each</div></div>' +
       '<div class="tile click" data-go="receipts" data-p=\'{"from":"' + today() + '","to":"' + today() + '"}\'><div class="v">' + fmt(d.todayCollected) + '</div><div class="k">Collected today' + (d.todayByMode ? '<br>' + d.todayByMode.filter(function (m) { return m.amount; }).map(function (m) { return MLBL[m.mode] + ' ' + fmtN(m.amount); }).join(' · ') : '') + '</div></div>' +
-      '<div class="tile click' + (d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) ? ' warn' : ' ok') + '" data-go="receipts" data-p=\'{"status":"unconf"}\'><div class="v">' + d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) + '</div><div class="k">Cash receipts not confirmed by customer</div></div>' +
-      '<div class="tile click' + (d.totalRejected ? ' bad' : '') + '" data-go="receipts" data-p=\'{"status":"rejected"}\'><div class="v">' + (d.totalRejected || 0) + '</div><div class="k">Rejected by customer (amount wrong)</div></div>' +
+      (msgOn() ? '<div class="tile click' + (d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) ? ' warn' : ' ok') + '" data-go="receipts" data-p=\'{"status":"unconf"}\'><div class="v">' + d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) + '</div><div class="k">Cash receipts not confirmed by customer</div></div>' +
+      '<div class="tile click' + (d.totalRejected ? ' bad' : '') + '" data-go="receipts" data-p=\'{"status":"rejected"}\'><div class="v">' + (d.totalRejected || 0) + '</div><div class="k">Rejected by customer (amount wrong)</div></div>' : '') +
       '<div class="tile click' + (d.shortDeposits ? ' bad' : '') + '" data-go="deposits" data-p=\'{"short":true}\'><div class="v">' + d.shortDeposits + '</div><div class="k">Short deposits</div></div>' +
       '</div>' + sec('Sales reps') +
       (d.reps.length ? '<div class="repgrid">' + d.reps.map(function (r) {
@@ -992,7 +998,7 @@ VIEWS.dash = function () {
         return '<div class="card repcard" data-go="receipts" data-p=\'{"rep":"' + esc(r.repId) + '"}\'><h2><span style="display:flex;align-items:center;gap:10px">' + avatar({ name: r.repName, photo: r.photo }, 'sm') + esc(r.repName) + (r.active ? '' : ' <span class="chip bad">Inactive</span>') + '</span><span class="sub">tap for details \u203a</span></h2>' +
           '<div class="big" style="font-size:28px">' + fmt(r.cashInHand) + '</div><div class="mute">' + r.pendingCount + ' receipts pending = ' + fmt(r.pendingSum) + (r.carryForward ? ' \u00b7 carried ' + fmt(r.carryForward) : '') + '</div>' +
           '<div class="tiles" style="margin-top:10px"><div class="tile' + (days >= 7 ? ' bad' : '') + '"><div class="v">' + (days === null ? '-' : days) + '</div><div class="k">' + (r.daysSinceDeposit !== null ? 'days since deposit' : 'days holding cash') + '</div></div>' +
-          '<div class="tile' + (r.rejected ? ' bad' : r.unconfirmedPending ? ' warn' : '') + '"><div class="v">' + r.unconfirmedPending + (r.rejected ? ' <span style="font-size:13px">(' + r.rejected + ' rejected)</span>' : '') + '</div><div class="k">cash not confirmed</div></div>' +
+          (msgOn() ? '<div class="tile' + (r.rejected ? ' bad' : r.unconfirmedPending ? ' warn' : '') + '"><div class="v">' + r.unconfirmedPending + (r.rejected ? ' <span style="font-size:13px">(' + r.rejected + ' rejected)</span>' : '') + '</div><div class="k">cash not confirmed</div></div>' : '<div class="tile"><div class="v">' + r.pendingChequeCount + '</div><div class="k">cheques in hand</div></div>') +
           '<div class="tile"><div class="v">' + fmtN(r.totalCollected) + '</div><div class="k">collected (all time)</div></div>' +
           '<div class="tile"><div class="v">' + fmtN(r.totalDeposited) + '</div><div class="k">deposited (all time)</div></div></div>' +
           (r.lastDepositShort > 0 ? '<div class="box badbox">⚠ Last deposit on ' + esc(dt(r.lastDepositDate)) + ' was short by ' + fmt(r.lastDepositShort) + '</div>' : '') + '</div>';
@@ -1009,7 +1015,7 @@ VIEWS.dash = function () {
 
 VIEWS.receipts = function (p) {
   set(toolbar('Receipts') + '<div class="card">' + quickBar('rq') + '<div class="filters"><div><label>From</label><input id="ff" type="date"></div><div><label>To</label><input id="ft" type="date"></div>' +
-    '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option><option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option><option value="pending">Not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
+    '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
     '<div><label>Mode</label><select id="fm"><option value="">All modes</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>' +
     '<div><label>Customer</label><input id="fc" list="fcl" autocomplete="off" placeholder="All customers"><datalist id="fcl"></datalist></div></div>' +
     '<label>Search customer / voucher / receipt no / cheque no</label><input id="fq" placeholder="Type to filter"></div><div class="card" id="rb"><div class="empty ld">Loading...</div></div>');
