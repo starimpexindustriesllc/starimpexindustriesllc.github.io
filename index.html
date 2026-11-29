@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>Star Impex Industries LLC - Cash Collection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="description" content="Star Impex Industries LLC - sales rep cash collection">
+  <meta name="theme-color" content="#0b2c5c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Star Cash">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+  <style>
+    :root { --bg:#eef4fb; --card:#ffffff; --ink:#0f1f3d; --mute:#6d6e71; --line:#d5e2f3; --line2:#c3d4ec; --brand:#0a52a8; --brand1:#083d7d; --brand2:#1e6fd6; --brand3:#3b8df0; --soft:#e6f0fc; --soft2:#d6e6fa; --ok:#15803d; --okbg:#dcf5e6; --warn:#b45309; --warnbg:#fdf0d5; --bad:#c2341f; --badbg:#fde4df; --wa:#1fae56; --shadow:0 10px 28px -16px rgba(10,82,168,.28); --shadow2:0 18px 40px -16px rgba(10,82,168,.4); --r:20px; --ease:cubic-bezier(.2,.7,.2,1); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:Manrope,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.45; -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased; }
+    /* No background-attachment:fixed anywhere: inside the Google Site frame on phones it leaves unpainted white patches. */
+    body { background-image:radial-gradient(900px 420px at -5% -10%,#cfe0f8 0%,transparent 60%),radial-gradient(800px 420px at 105% -5%,#dbe9fb 0%,transparent 60%); }
+    html.auth { background:#0b2c5c; }
+    b, strong { font-weight:700; }
+    #app { min-height:100vh; display:flex; flex-direction:column; }
+    @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    @keyframes pop { from { opacity:0; transform:translateY(-6px) scale(.97); } to { opacity:1; transform:none; } }
+    @keyframes fadein { from { opacity:0; } to { opacity:1; } }
+    @keyframes pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes flow { 0% { stroke-dashoffset:0; } 100% { stroke-dashoffset:-60; } }
+    /* ---- header (top bar) */
+    header { height:60px; background:#fff; border-bottom:1px solid var(--line); padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; position:fixed; top:0; left:0; right:0; z-index:5; box-shadow:0 4px 16px -10px rgba(10,82,168,.25); }
+    .shell { padding-top:60px; }
+    header .brand { display:flex; align-items:center; gap:12px; flex:none; }
+    header .brand .logo { height:26px; width:auto; flex:none; color:var(--brand); }
+    header .brand .sep { width:1px; height:26px; background:var(--line2); flex:none; }
+    header .t { font-weight:800; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--brand1); white-space:nowrap; flex:none; }
+    header .t small { display:none; }
+    header #topnav { display:none; }
+    header .u { font-size:13px; background:#fff; border:1px solid var(--line); padding:4px 10px 4px 4px; border-radius:999px; white-space:nowrap; color:var(--ink); font-family:inherit; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; flex:none; transition:background .18s, border-color .18s, transform .18s; }
+    header .u svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; opacity:.6; }
+    header .u:hover { border-color:var(--brand2); background:var(--soft); }
+    header .u:active { transform:scale(.97); }
+    body.auth header { display:none; } body.auth .shell { padding-top:0; }
+    .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--brand3),var(--brand)); display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; letter-spacing:.02em; flex:none; overflow:hidden; color:#fff; box-shadow:0 2px 6px rgba(10,82,168,.3); }
+    .av img { width:100%; height:100%; object-fit:cover; display:block; }
+    .av.big { width:56px; height:56px; font-size:20px; }
+    .av.sm { width:36px; height:36px; font-size:13px; }
+    .av.md { width:46px; height:46px; font-size:16px; }
+    #umenu { position:fixed; top:66px; right:12px; background:#fff; color:var(--ink); border-radius:18px; box-shadow:var(--shadow2); border:1px solid var(--line); min-width:260px; z-index:40; display:none; overflow:hidden; transform-origin:top right; }
+    #umenu.show { display:block; animation:pop .18s var(--ease); }
+    #umenu .who { display:flex; align-items:center; gap:12px; padding:16px 16px 12px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#f3f7fd,#fff); }
+    #umenu .who div { min-width:0; }
+    #umenu .who b { display:block; font-size:15px; letter-spacing:-.01em; } #umenu .who div span { display:block; font-size:12px; color:var(--mute); margin-top:1px; font-weight:600; }
+    #umenu button { display:flex; align-items:center; gap:11px; width:100%; background:none; border:0; text-align:left; padding:11px 16px; font-size:13.5px; font-weight:700; color:var(--ink); cursor:pointer; font-family:inherit; transition:background .12s; }
+    #umenu button:hover { background:var(--soft); } #umenu button.lo { color:var(--bad); border-top:1px solid var(--line); }
+    #umenu button svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
+    #ushade { position:fixed; inset:0; z-index:39; display:none; } #ushade.show { display:block; }
+    /* ---- layout */
+    .shell { flex:1; display:flex; width:100%; max-width:1240px; margin:0 auto; }
+    aside { display:none !important; }
+    main { flex:1; min-width:0; padding:16px 16px 100px; }
+    main > * { animation:rise .4s var(--ease) both; }
+    main > :nth-child(2) { animation-delay:.04s; } main > :nth-child(3) { animation-delay:.08s; } main > :nth-child(4) { animation-delay:.12s; } main > :nth-child(5) { animation-delay:.16s; } main > :nth-child(n+6) { animation-delay:.2s; }
+    main > .row { margin-bottom:14px; }
+    nav.bottom { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:5; box-shadow:0 -8px 24px -12px rgba(10,82,168,.3); padding:0 4px env(safe-area-inset-bottom); }
+    nav.bottom button { flex:1; min-width:0; background:none; border:0; padding:9px 2px 8px; font-size:10.5px; font-weight:700; color:#7b8798; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; position:relative; transition:color .15s; }
+    nav.bottom button svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s var(--ease); }
+    nav.bottom button.on { color:var(--brand); }
+    nav.bottom button.on svg { stroke-width:2.3; transform:translateY(-1px); }
+    nav.bottom button.on::before { content:""; position:absolute; top:0; left:50%; width:26px; height:3px; margin-left:-13px; border-radius:0 0 3px 3px; background:var(--brand); }
+    @media (min-width: 900px) {
+      header { padding:0 28px; }
+      header .brand .logo { height:28px; }
+      header #topnav { display:flex; gap:2px; background:#e9f0fa; padding:4px; border-radius:999px; border:1px solid var(--line); }
+      header #topnav button { padding:8px 15px; border-radius:999px; font-weight:700; font-size:13px; color:#55606f; background:none; border:0; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:7px; transition:background .15s, color .15s; }
+      header #topnav button svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+      header #topnav button:hover { background:#fff; color:var(--ink); }
+      header #topnav button.on { background:var(--brand); color:#fff; box-shadow:0 4px 10px -4px rgba(10,82,168,.7); }
+      header .u { padding:4px 12px 4px 4px; }
+      nav.bottom { display:none; }
+      main { padding:26px 28px 60px; }
+      html, body { font-size:14.5px; }
+    }
+    @media (max-width: 600px) { header .u .un { display:none; } }
+    @media (max-width: 1400px) { header #topnav button { padding:8px 10px; font-size:12.5px; gap:5px; } header .u { font-size:12.5px; } }
+    @media (max-width: 1180px) { header .t { display:none; } header .brand .sep { display:none; } }
+    /* Phones: the app runs inside the Google Site frame, which is as tall as the full screen while the browser's
+       address bar still covers the bottom of it. Extra room under the tab bar keeps the tabs visible either way. */
+    @media (max-width: 899px) { header { height:56px; } .shell { padding-top:56px; } body.framed nav.bottom { padding-bottom:calc(env(safe-area-inset-bottom) + 50px); } body.framed main { padding-bottom:150px; } }
+    /* ---- page header, sections, cards */
+    .toolbar { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin:4px 0 18px; flex-wrap:wrap; }
+    .toolbar .title { font-size:24px; font-weight:800; letter-spacing:-.03em; line-height:1.15; }
+    .toolbar .right { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--mute); font-weight:600; }
+    @media (min-width: 900px) { .toolbar .title { font-size:26px; } }
+    .sech { display:flex; align-items:center; gap:10px; font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); margin:22px 0 12px; }
+    .sech::after { content:""; flex:1; height:1px; background:var(--line); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:var(--shadow); margin-bottom:14px; }
+    @media (min-width: 900px) { .card { padding:20px 22px; margin-bottom:16px; } }
+    .card h2 { margin:0 0 14px; font-size:16px; font-weight:800; letter-spacing:-.01em; display:flex; justify-content:space-between; align-items:center; gap:8px; padding-left:12px; position:relative; }
+    .card h2::before { content:""; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:4px; background:var(--brand); }
+    .card h2 .sub { font-size:12px; font-weight:700; color:var(--mute); }
+    .card h3 { margin:18px 0 8px; font-size:11.5px; color:var(--mute); text-transform:uppercase; letter-spacing:.1em; font-weight:800; }
+    .big { font-size:36px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1.05; }
+    .mute { color:var(--mute); font-size:13.5px; font-weight:600; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    .row > * { flex:1; min-width:140px; }
+    label { display:block; font-size:12.5px; font-weight:700; color:#3d4a5c; margin:12px 0 6px; }
+    input, select, textarea { width:100%; font-size:16px; font-weight:600; padding:11px 13px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font-family:inherit; transition:border-color .15s, box-shadow .15s; }
+    input:hover, select:hover, textarea:hover { border-color:var(--line2); }
+    input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand2); box-shadow:0 0 0 4px rgba(30,111,214,.14); }
+    input::placeholder, textarea::placeholder { color:#9aa8bd; font-weight:500; }
+    input[type=file] { padding:9px 12px; font-size:14px; }
+    textarea { min-height:80px; font-size:15px; }
+    @media (min-width: 900px) { input, select, textarea { font-size:14.5px; padding:10px 12px; } }
+    button.btn { width:100%; padding:13px; font-size:15.5px; font-weight:800; border:0; border-radius:14px; background:linear-gradient(135deg,var(--brand2),var(--brand)); color:#fff; cursor:pointer; margin-top:14px; font-family:inherit; box-shadow:0 10px 20px -8px rgba(10,82,168,.6); transition:transform .15s var(--ease), box-shadow .15s, filter .15s; }
+    button.btn:hover { filter:brightness(1.06); transform:translateY(-1px); }
+    button.btn:active { transform:translateY(0) scale(.985); filter:brightness(.98); }
+    button.btn.sec { background:#fff; color:var(--brand); border:1.5px solid #bfd3f0; box-shadow:none; }
+    button.btn.sec:hover { background:var(--soft); border-color:var(--brand2); }
+    button.btn.ok { background:linear-gradient(135deg,#1b9a4b,var(--ok)); box-shadow:0 8px 16px -6px rgba(21,128,61,.5); } button.btn.bad { background:linear-gradient(135deg,#e04b35,var(--bad)); box-shadow:0 8px 16px -6px rgba(194,52,31,.5); }
+    button.btn.sm { width:auto; padding:7px 12px; font-size:12.5px; margin:0; border-radius:10px; }
+    button:disabled { opacity:.5; cursor:default; transform:none !important; }
+    a.btn { display:block; text-align:center; text-decoration:none; padding:13px; font-size:15.5px; font-weight:800; border-radius:14px; background:linear-gradient(135deg,#2fc96b,var(--wa)); color:#fff; margin-top:14px; box-shadow:0 10px 20px -8px rgba(31,174,86,.6); transition:transform .15s var(--ease), filter .15s; }
+    a.btn:hover { filter:brightness(1.05); transform:translateY(-1px); }
+    /* ---- lists */
+    .list { margin:0; padding:0; list-style:none; }
+    .item { padding:13px 0; border-bottom:1px solid #e8eef7; display:flex; gap:12px; }
+    .item:last-child { border-bottom:0; }
+    .item > .ic { width:40px; height:40px; border-radius:13px; display:grid; place-items:center; flex:none; background:var(--soft); color:var(--brand); margin-top:1px; }
+    .item > .ic.cus { background:var(--soft); color:var(--brand); } .item > .ic.cus.off { background:var(--warnbg); color:var(--warn); }
+    .item > .ic.chq { background:#ede9fe; color:#6d28d9; } .item > .ic.oth { background:#eef1f6; color:#4b5563; } .item > .ic.dep { background:var(--okbg); color:var(--ok); } .item > .ic.off { background:#f1f3f6; color:#9aa5b5; }
+    .item > .ic svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .item > .bd { flex:1; min-width:0; }
+    .item .l1 { display:flex; justify-content:space-between; gap:8px; font-weight:800; font-size:15px; align-items:flex-start; letter-spacing:-.01em; }
+    .item .l1 .amt { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .item .l2 { display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--mute); margin-top:4px; flex-wrap:wrap; align-items:center; font-weight:600; }
+    .item .meta { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:12.5px; margin-top:8px; font-weight:600; }
+    .item .meta b { color:var(--mute); font-weight:700; }
+    .chip { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px; background:#edf1f6; color:#4b5563; white-space:nowrap; line-height:1.4; }
+    .chip::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .chip.ok { background:var(--okbg); color:var(--ok); } .chip.warn { background:var(--warnbg); color:var(--warn); } .chip.bad { background:var(--badbg); color:var(--bad); } .chip.info { background:var(--soft); color:var(--brand); }
+    .chip.plain::before { display:none; }
+    /* ---- tiles */
+    .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .tile { background:#f3f7fd; border:1px solid var(--line); border-radius:16px; padding:14px; position:relative; transition:transform .18s var(--ease), box-shadow .18s; }
+    .tile.click { cursor:pointer; }
+    .tile.click:hover { transform:translateY(-2px); box-shadow:var(--shadow2); }
+    .tile.click::after { content:"\203A"; position:absolute; right:12px; top:8px; color:var(--brand); font-size:20px; font-weight:800; opacity:.6; transition:transform .18s var(--ease), opacity .18s; }
+    .tile.click:hover::after { transform:translateX(2px); opacity:1; }
+    .tile .v { font-size:24px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1.15; } .tile .k { font-size:12px; color:var(--mute); font-weight:700; margin-top:3px; }
+    .tile.bad { background:var(--badbg); border-color:#f5c6bd; } .tile.bad .v { color:var(--bad); } .tile.warn { background:var(--warnbg); border-color:#f3dba6; } .tile.warn .v { color:var(--warn); } .tile.ok { background:var(--okbg); border-color:#bfe6cc; } .tile.ok .v { color:var(--ok); }
+    .tile.hero { background:linear-gradient(135deg,var(--brand2),var(--brand) 65%,var(--brand1)); color:#fff; border:0; box-shadow:0 16px 30px -12px rgba(10,82,168,.7); }
+    .tile.hero .k { color:#dbe8fb; } .tile.hero::after { color:#fff; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:4px; }
+    .kpis .tile { background:#fff; padding:16px 18px; border-radius:18px; box-shadow:var(--shadow); }
+    .kpis .tile .v { font-size:26px; } .kpis .tile.hero { background:linear-gradient(135deg,var(--brand2),var(--brand) 65%,var(--brand1)); }
+    .kpis .tile.bad { background:#fff; } .kpis .tile.warn { background:#fff; } .kpis .tile.ok { background:#fff; }
+    .card.hero { background:linear-gradient(135deg,var(--brand2),var(--brand) 65%,var(--brand1)); color:#fff; border:0; box-shadow:0 16px 30px -12px rgba(10,82,168,.7); }
+    .card.hero h2 { color:#dbe8fb; font-size:13px; padding-left:0; } .card.hero h2::before { display:none; }
+    .card.hero .mute { color:#dbe8fb; }
+    .card.hero .tile { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#fff; } .card.hero .tile .k { color:#dbe8fb; }
+    .card.hero .tile.bad { background:rgba(255,255,255,.14); border-color:#ffb4a8; } .card.hero .tile.bad .v { color:#ffc9c0; } .card.hero .tile.warn .v { color:#fde68a; } .card.hero .tile.ok .v { color:#bbf7d0; }
+    .repcard { cursor:pointer; transition:transform .18s var(--ease), box-shadow .18s; }
+    .repcard:hover { transform:translateY(-2px); box-shadow:var(--shadow2); }
+    .repgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+    .repgrid .card { margin:0; }
+    /* ---- misc components */
+    .sug { border:1px solid var(--line); border-radius:14px; background:#fff; max-height:240px; overflow:auto; margin-top:6px; box-shadow:var(--shadow2); animation:pop .15s var(--ease); }
+    .sug div { padding:11px 12px; border-bottom:1px solid #e8eef7; cursor:pointer; font-weight:700; transition:background .12s; }
+    .sug div:hover { background:var(--soft); }
+    .sug div:last-child { border-bottom:0; } .sug div small { color:var(--mute); display:block; font-weight:600; }
+    .sel { background:var(--soft); border:1.5px solid #bfd3f0; border-radius:14px; padding:12px 14px; margin-top:6px; display:flex; justify-content:space-between; align-items:center; animation:pop .2s var(--ease); }
+    .box { border-radius:14px; padding:12px 14px; font-size:13.5px; margin-top:10px; font-weight:700; animation:fadein .25s; }
+    .warnbox { background:var(--warnbg); color:var(--warn); } .badbox { background:var(--badbg); color:var(--bad); } .okbox { background:var(--okbg); color:var(--ok); } .infobox { background:var(--soft); color:var(--brand); }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid #eaf0f8; vertical-align:top; }
+    th { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:800; background:#f6f9fd; position:sticky; top:0; }
+    td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    tr { transition:background .12s; } tr:hover td { background:#f8fafd; }
+    tr.click { cursor:pointer; }
+    .tw { overflow-x:auto; border:1px solid var(--line); border-radius:14px; }
+    .tw table td:first-child, .tw table th:first-child { padding-left:12px; } .tw table td:last-child, .tw table th:last-child { padding-right:12px; }
+    .tw table tr:last-child td { border-bottom:0; }
+    .seg { display:flex; gap:4px; margin-top:6px; background:#e9f0fa; padding:4px; border-radius:14px; border:1px solid var(--line); }
+    .seg button { flex:1; padding:9px 6px; border-radius:11px; border:0; background:transparent; color:#55606f; font-weight:800; cursor:pointer; font-family:inherit; font-size:14px; transition:background .15s, color .15s, box-shadow .15s; }
+    .seg button.on { background:#fff; color:var(--brand); box-shadow:0 2px 6px rgba(10,82,168,.15); }
+    .quick { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+    .quick button { padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); background:#fff; color:#55606f; font-weight:700; font-size:12.5px; cursor:pointer; font-family:inherit; transition:all .15s; }
+    .quick button:hover { border-color:var(--brand2); color:var(--brand); }
+    .quick button.on { background:var(--brand); color:#fff; border-color:var(--brand); box-shadow:0 4px 10px -4px rgba(10,82,168,.6); }
+    .numpick { margin-top:6px; }
+    .numpick label.opt { display:flex; align-items:center; gap:10px; margin:0; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; margin-top:6px; cursor:pointer; font-size:14px; color:var(--ink); font-weight:700; transition:all .15s; }
+    .numpick label.opt.on { border-color:var(--brand2); background:var(--soft); }
+    .numpick input[type=radio] { width:auto; margin:0; accent-color:var(--brand); }
+    .numpick .lb { color:var(--mute); font-size:12px; margin-left:auto; }
+    .tabs { display:flex; gap:4px; margin-bottom:14px; background:#e9f0fa; padding:4px; border-radius:14px; border:1px solid var(--line); }
+    .tabs button { flex:1; padding:10px; border-radius:11px; border:0; background:transparent; color:#55606f; font-weight:800; cursor:pointer; font-family:inherit; font-size:14px; transition:all .15s; }
+    .tabs button.on { background:#fff; color:var(--brand); box-shadow:0 2px 6px rgba(10,82,168,.15); }
+    .iconbtn { border:1.5px solid var(--line); background:#fff; border-radius:999px; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--brand); transition:all .15s; }
+    .iconbtn:hover { background:var(--soft); border-color:var(--brand2); transform:rotate(30deg); }
+    .iconbtn svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .iconbtn.spin svg { animation:spin .8s linear infinite; }
+    #toast { position:fixed; left:50%; bottom:84px; transform:translate(-50%,12px); background:var(--ink); color:#fff; padding:11px 18px; border-radius:12px; font-size:14px; font-weight:700; opacity:0; transition:opacity .22s, transform .22s var(--ease); z-index:50; max-width:92vw; box-shadow:var(--shadow2); pointer-events:none; }
+    #toast.bad { background:var(--bad); } #toast.show { opacity:1; transform:translate(-50%,0); } #toast.tap { pointer-events:auto; cursor:pointer; background:var(--brand); }
+    @media (min-width: 900px) { #toast { bottom:28px; } }
+    #busy { position:fixed; inset:0; background:rgba(238,244,251,.55); display:none; z-index:15; animation:fadein .2s; }
+    #busy.show { display:block; } #busy::after { content:""; position:absolute; left:50%; top:45%; width:36px; height:36px; margin:-18px; border:3px solid #c3d4ec; border-top-color:var(--brand); border-radius:50%; animation:spin .7s linear infinite; }
+    #modal { position:fixed; inset:0; background:rgba(10,30,60,.45); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:30; padding:16px; }
+    #modal.show { display:flex; animation:fadein .18s; } #modal .box { background:#fff; border-radius:20px; padding:22px; width:100%; max-width:440px; box-shadow:0 24px 60px rgba(0,0,0,.3); animation:pop .22s var(--ease); max-height:92vh; overflow:auto; margin:0; font-weight:500; }
+    #modal .box h2 { margin:0 0 6px; font-size:18px; letter-spacing:-.02em; font-weight:800; } #modal .acts { display:flex; gap:10px; } #modal .acts button { flex:1; }
+    .link { color:var(--brand); cursor:pointer; text-decoration:underline; text-decoration-color:rgba(10,82,168,.35); text-underline-offset:3px; font-size:13.5px; font-weight:700; transition:text-decoration-color .15s; }
+    .link:hover { text-decoration-color:var(--brand); }
+    .center { text-align:center; } .small { font-size:12.5px; }
+    .empty { text-align:center; color:var(--mute); padding:26px 10px; font-size:14px; font-weight:600; }
+    .empty.ld { animation:pulse 1.2s ease-in-out infinite; }
+    .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px 10px; }
+    .filters label { margin:0 0 5px; }
+    .kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:14px; }
+    .kv b { font-variant-numeric:tabular-nums; }
+    /* ---- users */
+    .ugrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+    .ucard { border:1px solid var(--line); border-radius:18px; padding:16px; background:#fff; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px; transition:transform .18s var(--ease), box-shadow .18s; }
+    .ucard:hover { transform:translateY(-2px); box-shadow:var(--shadow2); }
+    .ucard.off { opacity:.7; background:#f6f8fb; }
+    .ucard .top { display:flex; align-items:center; gap:12px; min-width:0; }
+    .ucard .top .nm { font-weight:800; font-size:15.5px; letter-spacing:-.01em; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .ucard .top .ds { font-size:12.5px; color:var(--mute); margin-top:1px; font-weight:600; }
+    .ucard .facts { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12.5px; color:var(--mute); font-weight:600; padding:12px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); }
+    .ucard .facts b { color:var(--ink); font-weight:700; }
+    .ucard .acts { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; }
+    .ucard .acts .btn { padding-top:8px; padding-bottom:8px; }
+    .ucard .acts .btn.sm.danger { color:var(--bad); border-color:#f3c6bd; background:#fff; } .ucard .acts .btn.sm.danger:hover { background:var(--badbg); border-color:var(--bad); }
+    .ucard .acts .btn.sm.okl { color:var(--ok); border-color:#b9e3c8; background:#fff; } .ucard .acts .btn.sm.okl:hover { background:var(--okbg); border-color:var(--ok); }
+    /* ---- login (blueprint) */
+    body.auth { background:#0b2c5c; background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:80px 80px,80px 80px,16px 16px,16px 16px; }
+    body.auth main { padding:0; }
+    body.auth nav.bottom { display:none; }
+    .bp { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .bp svg { position:absolute; inset:0; width:100%; height:100%; opacity:.5; }
+    .bp svg .flow { stroke-dasharray:18 42; animation:flow 2.2s linear infinite; }
+    .login { position:relative; z-index:1; max-width:430px; margin:0 auto; padding:18px 18px 22px; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; }
+    .login .logo { text-align:center; margin-bottom:14px; animation:rise .5s var(--ease) both; color:#fff; }
+    .login .logo .mark { color:#fff; margin:0 auto; } .login .logo .mark svg { height:44px; width:auto; }
+    .login .logo .name { font-size:18px; font-weight:800; letter-spacing:-.02em; margin-top:8px; }
+    .login .logo .tag { font-size:11px; color:#9ec3f5; text-transform:uppercase; letter-spacing:.18em; font-weight:700; margin-top:4px; }
+    .login .card { padding:20px 22px 22px; background:rgba(255,255,255,.97); border-radius:20px; box-shadow:0 30px 60px -20px rgba(0,0,0,.5); margin:0; }
+    .login .card h2 { font-size:21px; margin-bottom:10px; }
+    .login .card .lead { color:var(--mute); font-size:13px; font-weight:600; margin:-6px 0 2px; }
+    .login .card label { margin-top:10px; }
+    .login .card button.btn { margin-top:16px; }
+    @media (max-height: 640px) { .login .logo .mark { display:none; } .login .logo .name { margin-top:0; } }
+    /* password field with show/hide eye */
+    .pw { position:relative; }
+    .pw input { padding-right:46px; }
+    .pw .eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:0; background:none; border-radius:10px; cursor:pointer; color:#7b8798; display:flex; align-items:center; justify-content:center; padding:0; }
+    .pw .eye:hover { background:var(--soft); color:var(--brand); }
+    .pw .eye svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    /* country code + number */
+    .ccrow { display:flex; gap:8px; }
+    .ccrow select { width:auto; flex:none; max-width:44%; padding-left:10px; padding-right:8px; }
+    .ccrow input { flex:1; min-width:0; }
+    /* totals strip for filtered lists */
+    .totbar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+    .totbar .tb { flex:1 1 120px; background:linear-gradient(180deg,#f3f7fd,#e9f1fc); border:1px solid var(--line); border-radius:14px; padding:9px 12px; min-width:0; }
+    .totbar .tb .k { display:block; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .totbar .tb b { display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums; }
+    .totbar .tb.main { background:linear-gradient(135deg,var(--brand2),var(--brand)); border-color:transparent; color:#fff; flex-basis:160px; }
+    .totbar .tb.main .k { color:rgba(255,255,255,.8); } .totbar .tb.main b { font-size:20px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" class="logo" role="img" aria-label="Star" viewBox="0 0 752.3 204.6"><g transform="translate(-44.76,422.73) scale(1,-1)"><path fill="currentColor" fill-rule="evenodd" d="M387.82 352.82 L438.90 352.82 C438.90 352.82 447.24 352.04 447.76 358.30 C448.28 364.55 445.68 365.86 440.72 365.86 C435.77 365.86 366.97 365.86 366.97 365.86 C366.97 365.86 353.42 363.51 345.60 354.91 C337.78 346.31 337.26 339.27 337.26 332.76 C337.26 326.24 337.26 320.51 337.26 320.51 C337.26 320.51 338.04 310.35 346.90 301.75 C355.76 293.15 365.15 293.15 372.96 293.15 C380.78 293.15 414.40 293.15 414.40 293.15 C414.40 293.15 424.57 289.76 423.78 276.72 C423.00 263.69 419.87 257.44 406.84 257.44 C393.81 257.44 349.25 257.44 349.25 257.44 C349.25 257.44 343.51 257.96 343.25 251.71 C342.99 245.45 347.68 244.67 353.16 244.67 C358.63 244.67 426.65 244.67 426.65 244.67 C439.28 246.41 452.06 252.37 456.47 265.05 C458.00 269.43 457.55 274.09 457.74 278.55 C458.06 286.05 458.05 292.94 456.62 296.79 C454.41 305.52 443.09 318.70 424.04 318.42 C405.80 318.16 392.90 318.68 387.17 318.42 C381.43 318.16 375.83 320.11 374.79 326.63 L374.27 343.18 C374.07 349.43 379.35 352.56 387.82 352.82"/><path fill="currentColor" fill-rule="evenodd" d="M511.93 396.30 L486.65 396.30 C486.65 396.30 476.87 397.08 476.87 386.91 C476.87 376.75 476.87 290.10 476.87 290.10 C476.87 290.10 479.08 263.64 494.46 253.48 C509.83 243.32 524.17 244.88 524.17 244.88 L552.71 244.88 C552.71 244.88 556.49 245.66 557.27 249.96 C558.05 254.26 555.18 257.13 550.75 257.13 C546.32 257.13 534.46 257.13 534.46 257.13 C534.46 257.13 518.83 258.69 517.65 278.63 C516.48 298.56 517.65 353.42 517.65 353.42 L537.07 353.42 C537.07 353.42 542.15 353.16 542.67 358.37 C543.19 363.58 542.54 364.89 539.68 365.41 C536.81 365.93 517.78 365.41 517.78 365.41 L517.78 391.21 C517.78 391.21 517.26 396.68 511.93 396.30"/><path fill="currentColor" fill-rule="evenodd" d="M600.49 353.61 C600.49 353.61 595.19 353.81 594.21 357.34 C593.23 360.87 593.43 365.18 597.15 365.57 C600.88 365.96 639.31 365.77 639.31 365.77 C665.06 365.77 682.79 349.58 684.21 324.00 C685.00 309.89 684.21 253.81 684.21 253.81 C684.21 253.81 684.02 245.18 675.39 245.18 C666.76 245.18 593.82 244.98 593.82 244.98 C575.85 246.70 569.31 260.02 569.31 270.28 L569.31 294.59 C569.31 309.08 582.44 322.04 597.94 322.04 L644.02 322.04 L644.02 343.61 C642.98 351.70 639.69 353.22 632.05 353.22 Z M636.12 302.31 L617.25 302.31 C617.25 302.31 607.81 302.53 607.81 294.71 C607.81 286.89 607.81 267.10 607.81 267.10 C607.81 267.10 608.04 257.89 616.56 257.89 C625.07 257.89 643.94 257.89 643.94 257.89 L643.94 292.41 C643.94 292.41 643.94 300.24 636.12 302.31"/><path fill="currentColor" fill-rule="evenodd" d="M702.98 255.14 L702.98 329.10 C705.41 347.16 724.01 364.70 741.22 364.90 L784.78 365.41 C784.78 365.41 791.60 363.89 791.09 359.10 C790.59 354.30 787.05 354.30 787.05 354.30 L754.48 354.30 C754.48 354.30 744.38 353.29 743.37 345.46 C742.36 337.64 743.37 255.01 743.37 255.01 C743.37 255.01 743.28 245.80 734.79 244.78 C727.47 244.03 711.06 244.98 711.06 244.98 C711.06 244.98 702.48 245.59 702.98 255.14"/><path fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="5" d="M276.42 416.73 L276.42 224.08"/><path fill="currentColor" d="M117.48 338.43 L137.67 399.69 L139.78 399.68 L159.30 338.43 L221.94 338.43 L222.57 336.40 L171.22 300.64 L193.00 242.64 L191.34 241.34 L137.82 277.63 L85.69 241.12 L84.01 242.40 L105.32 301.99 L50.76 336.38 L51.35 338.43 Z M158.61 336.20 L138.62 311.89 L138.69 311.81 L217.79 335.77 L218.40 336.20 Z M138.55 311.80 L138.51 311.75 L138.62 311.78 Z M138.51 311.75 L138.51 311.82 L56.95 336.20 L55.20 336.20 L107.26 303.39 L108.01 302.92 L107.90 302.61 L138.60 311.71 Z M138.51 312.03 L138.51 395.14 L119.34 336.97 L119.09 336.20 L118.29 336.20 L118.28 336.20 Z M168.57 301.50 C162.92 303.40 140.85 310.83 138.68 311.67 L138.33 311.21 L188.54 248.23 L168.84 300.67 L168.54 301.48 Z M137.62 280.20 L138.27 311.13 L89.72 246.65 L137.17 279.89 Z"/></g></svg><span class="sep"></span><div class="t" id="hTitle"><span style="display:none">Star Impex Industries LLC</span>Cash Collection<small>Cash collection</small></div></div><nav id="topnav"></nav><button class="u" id="hUser" style="display:none"></button></header>
+  <div id="ushade"></div>
+  <div id="umenu"><div class="who"><span class="av big" id="umAv"></span><div><b id="umName"></b><span id="umRole"></span></div></div><button id="umPh"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="umPhT">Add profile photo</span></button><button id="umPx" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Remove photo</button><input type="file" id="umFile" accept="image/*" style="display:none"><button id="umPw"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Change password</button><button id="umLo" class="lo"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 3h6v18h-6"/></svg>Logout</button></div>
+  <div class="shell"><aside id="side"></aside><main id="main"></main></div>
+  <nav class="bottom" id="nav" style="display:none"></nav>
+</div>
+<div id="toast"></div>
+<div id="busy"></div>
+<div id="modal"><div class="box"><h2 id="mTitle"></h2><div id="mBody" class="mute"></div><div id="mInput"></div><div class="acts"><button class="btn sec" id="mNo">Cancel</button><button class="btn" id="mYes">OK</button></div></div></div>
+<script>window.CC_API='https://script.google.com/macros/s/AKfycbze8SR5UP-5emDIWiptVkb58yP5oAIF_Q_JFpidHoRxF1lsoX-1CtWR1ZG7rL7XG2NF/exec';</script>
+<script>
+var S = { token: null, user: null, settings: null, customers: [], view: '', params: null, timer: null, cache: {} };
+// Excel library (900 KB) is fetched only when the manager downloads or uploads an Excel file.
+var xlsxP = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (!xlsxP) xlsxP = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = res; s.onerror = function () { xlsxP = null; rej(new Error('load failed')); }; document.head.appendChild(s); });
+  return xlsxP;
+}
+// Transport. Inside Apps Script (the exec link or the Google Site) the page talks through google.script.run.
+// Hosted elsewhere (Cloudflare Pages) window.CC_API holds the script's exec URL and the page POSTs JSON to it.
+var API = window.CC_API || '';
+function rpc(body, gsFn, gsArgs) {
+  if (!API) return new Promise(function (res, rej) {
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(new Error(e && e.message ? e.message : 'Network error')); });
+    r[gsFn].apply(r, gsArgs);
+  });
+  return fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.text(); }, function () { throw new Error(navigator.onLine === false ? 'No internet connection' : 'Network error'); });
+}
+var $ = function (s) { return document.querySelector(s); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cur() { return (S.settings && S.settings.currency) || 'AED'; }
+function loc() { return (S.settings && S.settings.country_code === '91') ? 'en-IN' : 'en-US'; }
+function fmt(n) { return cur() + ' ' + Number(n || 0).toLocaleString(loc(), { maximumFractionDigits: 2 }); }
+function fmtN(n) { return Number(n || 0).toLocaleString(loc(), { maximumFractionDigits: 2 }); }
+function dt(s) { if (!s) return ''; s = String(s); var d = s.slice(0, 10).split('-'); return d[2] + '-' + d[1] + '-' + d[0] + (s.length > 10 ? ' ' + s.slice(11, 16) : ''); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function nowHM() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+var ICON = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  deposit: '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10V7l7-4 7 4v3M6 10v8M10 10v8M14 10v8M18 10v8M3 18h18v3H3z"/></svg>',
+  history: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  dash: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>',
+  receipts: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  customers: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 22 19"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  vouchers: '<svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 7v10M16 7v10"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>'
+};
+
+var toastT;
+function toast(msg, bad) { var t = $('#toast'); t.textContent = msg; t.className = (bad ? 'bad ' : '') + 'show'; clearTimeout(toastT); toastT = setTimeout(function () { t.className = ''; }, bad ? 5000 : 2500); }
+function busy(on) { $('#busy').className = on ? 'show' : ''; }
+
+function ask(title, body, opts) {
+  opts = opts || {};
+  return new Promise(function (res) {
+    $('#mTitle').textContent = title; $('#mBody').innerHTML = body || '';
+    var inputs = '';
+    if (opts.input) inputs = '<label>' + esc(opts.input) + '</label>' + (opts.textarea ? '<textarea id="mIn"></textarea>' : '<input id="mIn" type="' + (opts.type || 'text') + '" value="' + esc(opts.value || '') + '">');
+    if (opts.fields) inputs = opts.fields.map(function (f) { return '<label>' + esc(f.label) + '</label>' + (f.type === 'tel' ? ccRow('mf-' + f.key, f.value, f.placeholder) : f.options ? '<select id="mf-' + f.key + '">' + f.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === f.value ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' : f.textarea ? '<textarea id="mf-' + f.key + '" placeholder="' + esc(f.placeholder || '') + '">' + esc(f.value || '') + '</textarea>' : '<input id="mf-' + f.key + '" type="' + (f.type || 'text') + '" value="' + esc(f.value || '') + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.list ? ' list="mfl-' + f.key + '" autocomplete="off"><datalist id="mfl-' + f.key + '">' + f.list.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist' : '') + '>'); }).join('');
+    $('#mInput').innerHTML = inputs;
+    $('#mYes').textContent = opts.yes || 'OK'; $('#mYes').className = 'btn' + (opts.danger ? ' bad' : '');
+    $('#mNo').style.display = opts.noCancel ? 'none' : '';
+    $('#modal').className = 'show';
+    if (opts.input) setTimeout(function () { $('#mIn').focus(); }, 50);
+    function done(v) { $('#modal').className = ''; $('#mYes').onclick = $('#mNo').onclick = null; res(v); }
+    $('#mNo').onclick = function () { done(null); };
+    $('#mYes').onclick = function () {
+      if (opts.input) { var v = $('#mIn').value.trim(); if (opts.required && !v) { toast(opts.required, true); return; } done(v || ''); }
+      else if (opts.fields) { var o = {}; opts.fields.forEach(function (f) { o[f.key] = f.type === 'tel' ? ccJoin('mf-' + f.key) : $('#mf-' + f.key).value.trim(); }); done(o); }
+      else done(true);
+    };
+  });
+}
+
+function call(action, payload) {
+  payload = payload || {};
+  return rpc({ token: S.token, action: action, payload: payload }, 'api', [S.token, action, payload]).then(function (s) {
+    var r; try { r = JSON.parse(s); } catch (e) { throw new Error('Bad response'); }
+    if (r.ok) return r.data;
+    if (r.error === 'Not logged in') { signOutLocal(); showLogin('Session expired. Please login again.'); }
+    throw new Error(r.error);
+  });
+}
+function run(p, okMsg) { busy(true); return p.then(function (d) { busy(false); if (okMsg) toast(okMsg); return d; }, function (e) { busy(false); toast(e.message, true); throw e; }); }
+
+// ------------------------------------------------------------ boot / auth
+function boot() {
+  if (window.self !== window.top) document.body.classList.add('framed');
+  S.token = load('cc_token');
+  if (!S.token) { showLogin(); return; }
+  // Open instantly from the last snapshot saved on this device, then refresh from the server in the background.
+  var snap = null; try { snap = JSON.parse(load('cc_snap') || 'null'); } catch (e) {}
+  if (snap && snap.token === S.token && snap.user) {
+    applyInit(snap); afterLogin(snap);
+    call('init').then(function (d) {
+      var wasMust = !!S.user.mustChangePw;
+      applyInit(d); saveSnap();
+      if (!!S.user.mustChangePw !== wasMust) { afterLogin(d); return; }
+      if (!S.user.mustChangePw) { paintUser(); if (S.renderFn && ((S.view === 'home' && d.home) || (S.view === 'dash' && d.dash))) S.renderFn(d.home || d.dash); }
+    }).catch(function () {}); // an expired session already switched to the login page inside call()
+    return;
+  }
+  $('#main').innerHTML = '<div class="empty ld">Loading...</div>';
+  busy(true);
+  call('init').then(function (d) { busy(false); applyInit(d); saveSnap(); afterLogin(d); }, function () { busy(false); showLogin(); });
+}
+function applyInit(d) { S.user = d.user; S.settings = d.settings; if (d.customers) { S.customers = d.customers; S.customersAt = Date.now(); } S.cache.home = d.home || null; S.cache.dash = d.dash || null; }
+function saveSnap() { try { store('cc_snap', JSON.stringify({ token: S.token, user: S.user, settings: S.settings, customers: S.customers.length ? S.customers : null, home: S.cache.home || null, dash: S.cache.dash || null })); } catch (e) {} }
+// Customer list: served from memory when fresh (under 5 minutes), refreshed from the server otherwise.
+function customersFresh() { return S.customers.length && S.customersAt && (Date.now() - S.customersAt) < 5 * 60 * 1000; }
+function getCustomers(force) {
+  if (!force && customersFresh()) return Promise.resolve(S.customers);
+  return call('customers').then(function (c) { S.customers = c; S.customersAt = Date.now(); return c; });
+}
+function showLogin(msg) {
+  stopAuto(); $('#nav').style.display = 'none'; $('#side').innerHTML = ''; $('#topnav').innerHTML = ''; $('#hUser').style.display = 'none';
+  document.body.className = 'auth'; document.documentElement.className = 'auth'; themeColor('#0b2c5c');
+  $('#main').innerHTML = pipesSvg() + '<div class="login"><div class="logo"><div class="mark">' + document.querySelector('header .logo').outerHTML + '</div><div class="name">' + esc($('#hTitle').firstChild.textContent) + '</div><div class="tag">Pipes &amp; Fittings · Cash Collection</div></div><div class="card"><h2>Sign in</h2><div class="lead">Use the login ID the manager gave you</div>' +
+    (msg ? '<div class="box warnbox">' + esc(msg) + '</div>' : '') +
+    '<label>Login ID</label><input id="lId" autocapitalize="none" autocomplete="username"><label>Password</label>' + pwField('lPw', 'current-password') +
+    '<button class="btn" id="lGo">Sign in</button></div></div>';
+  $('#lGo').onclick = doLogin; $('#lPw').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+  bindEyes();
+}
+var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEOFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.3A10 10 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.2 3.7M6.6 6.6A16 16 0 0 0 2 12s3.5 6 10 6a9.7 9.7 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+// Password input with a show/hide eye button.
+function pwField(id, autocomplete) { return '<div class="pw"><input id="' + id + '" type="password" autocomplete="' + (autocomplete || 'off') + '"><button type="button" class="eye" data-eye="' + id + '" title="Show password">' + EYE + '</button></div>'; }
+function bindEyes() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-eye]'), function (b) {
+    b.onclick = function () { var i = $('#' + b.getAttribute('data-eye')); var show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = show ? EYEOFF : EYE; b.title = show ? 'Hide password' : 'Show password'; i.focus(); };
+  });
+}
+// Country codes for phone / WhatsApp numbers. The branch default (Settings) is preselected.
+var CC = [['971', 'UAE +971'], ['91', 'India +91'], ['966', 'Saudi +966'], ['968', 'Oman +968'], ['974', 'Qatar +974'], ['965', 'Kuwait +965'], ['973', 'Bahrain +973'], ['92', 'Pakistan +92'], ['880', 'Bangladesh +880'], ['63', 'Philippines +63'], ['977', 'Nepal +977'], ['94', 'Sri Lanka +94'], ['20', 'Egypt +20'], ['44', 'UK +44'], ['', 'Other (full number)']];
+function defCC() { return (S.settings && String(S.settings.country_code || '').replace(/\D/g, '')) || '971'; }
+// Splits a stored number (e.g. 971501234567) into [countryCode, localPart] using the known codes.
+function ccSplit(v) {
+  var d = String(v || '').replace(/\D/g, ''), dc = defCC();
+  if (!d) return [dc, ''];
+  if (d.length <= 10 && d.indexOf(dc) !== 0) return [dc, d];
+  var best = '';
+  CC.forEach(function (c) { if (c[0] && d.indexOf(c[0]) === 0 && c[0].length > best.length && d.length - c[0].length >= 6) best = c[0]; });
+  return best ? [best, d.slice(best.length)] : ['', d];
+}
+function ccRow(id, value, placeholder) {
+  var s = ccSplit(value), dc = defCC(), list = CC.some(function (c) { return c[0] === dc; }) ? CC : [[dc, 'Default +' + dc]].concat(CC);
+  return '<div class="ccrow"><select id="' + id + '_cc">' + list.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === s[0] ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select><input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" value="' + esc(s[1]) + '" placeholder="' + esc(placeholder || '5x xxx xxxx') + '"></div>';
+}
+// Reads a ccRow back into one number: country code + local digits (a leading 0 is dropped). Empty when nothing typed.
+function ccJoin(id) {
+  var cc = $('#' + id + '_cc').value, d = $('#' + id).value.replace(/\D/g, '');
+  if (!d) return '';
+  if (!cc) return d;
+  return cc + d.replace(/^0+/, '');
+}
+function doLogin() {
+  var id = $('#lId').value.trim(), pw = $('#lPw').value;
+  if (!id || !pw) { toast('Enter login ID and password', true); return; }
+  busy(true);
+  rpc({ fn: 'login', id: id, pw: pw }, 'loginApi', [id, pw]).then(function (s) {
+    var r; try { r = JSON.parse(s); } catch (e) { busy(false); toast('Bad response', true); return; }
+    if (!r.ok) { busy(false); toast(r.error, true); return; }
+    S.token = r.data.token; store('cc_token', S.token);
+    (r.data.init ? Promise.resolve(r.data.init) : call('init')).then(function (d) { busy(false); applyInit(d); saveSnap(); afterLogin(d); }, function (e) { busy(false); toast(e.message, true); });
+  }, function (e) { busy(false); toast(e.message || 'Network error', true); });
+}
+// Standalone (installed) app: service worker keeps the page itself on the device and tells us when a newer build was fetched.
+if (API && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function () {});
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e.data !== 'updated') return;
+    var t = $('#toast'); t.textContent = 'App updated. Tap here to reload.'; t.className = 'show tap'; clearTimeout(toastT);
+    t.onclick = function () { location.reload(); };
+  });
+}
+function signOutLocal() { S.token = null; S.user = null; S.cache = {}; S.customers = []; S.customersAt = 0; store('cc_token', null); store('cc_snap', null); }
+function logout() { var t = S.token; call('logout', { token: t }).catch(function () {}); signOutLocal(); showLogin(); }
+function userMenu(show) { $('#umenu').className = show ? 'show' : ''; $('#ushade').className = show ? 'show' : ''; }
+function changePasswordFlow() {
+  ask('Change password', '', { input: 'Current password', type: 'password', required: 'Enter current password' }).then(function (old) {
+    if (old === null) return;
+    ask('Change password', '', { input: 'New password (min 4 characters)', type: 'password', required: 'Enter new password' }).then(function (nw) {
+      if (nw === null) return; run(call('changePassword', { oldPw: old, newPw: nw }), 'Password changed');
+    });
+  });
+}
+function avatarInner(u) {
+  var ini = String(u.name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+  return u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc(ini);
+}
+function avatar(u, cls) { return '<span class="av ' + (cls || '') + '">' + avatarInner(u) + '</span>'; }
+function paintUser() {
+  var role = S.user.role === 'manager' ? 'Manager' : 'Sales rep';
+  $('#hUser').innerHTML = avatar(S.user) + '<span class="un">' + esc(S.user.name) + '</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; $('#hUser').style.display = '';
+  $('#umAv').innerHTML = avatarInner(S.user);
+  $('#umName').textContent = S.user.name; $('#umRole').textContent = (S.user.designation || role) + ' \u00b7 ' + S.user.id;
+  $('#umPhT').textContent = S.user.photo ? 'Change profile photo' : 'Add profile photo';
+  $('#umPx').style.display = S.user.photo ? '' : 'none';
+}
+// Shrink the chosen picture on the phone to a small square JPEG before sending it (fits in one Sheet cell).
+function shrinkImage(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      try {
+        var s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 144;
+        c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 144, 144);
+        var q = 0.85, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 40000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(url); res(out);
+      } catch (e) { rej(new Error('Could not read the picture')); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Could not read the picture')); };
+    img.src = url;
+  });
+}
+// Installed app: the phone's status bar follows the screen (dark on the login page, white in the app).
+function themeColor(c) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = c; }
+function afterLogin() {
+  document.body.className = window.self !== window.top ? 'framed' : ''; document.documentElement.className = ''; themeColor('#ffffff');
+  paintUser();
+  $('#hUser').onclick = function () { userMenu($('#umenu').className !== 'show'); };
+  $('#ushade').onclick = function () { userMenu(false); };
+  $('#umPh').onclick = function () { $('#umFile').value = ''; $('#umFile').click(); };
+  $('#umFile').onchange = function () {
+    var f = $('#umFile').files[0]; if (!f) return; userMenu(false);
+    run(shrinkImage(f).then(function (d) { return call('setPhoto', { dataUrl: d }); }), 'Photo saved').then(function (d) { S.user.photo = d; paintUser(); });
+  };
+  $('#umPx').onclick = function () { userMenu(false); ask('Remove photo', 'Remove your profile photo?', { yes: 'Remove', danger: true }).then(function (ok) { if (ok) run(call('setPhoto', { dataUrl: '' }), 'Photo removed').then(function () { S.user.photo = ''; paintUser(); }); }); };
+  $('#umPw').onclick = function () { userMenu(false); changePasswordFlow(); };
+  $('#umLo').onclick = function () { userMenu(false); ask('Logout', 'Logout from this phone?', { yes: 'Logout', danger: true }).then(function (ok) { if (ok) logout(); }); };
+  if (S.user.mustChangePw) { viewForcePw(); return; }
+  buildNav(); go(S.user.role === 'manager' ? 'dash' : 'home');
+}
+
+// ------------------------------------------------------------ modes, dates, WhatsApp helpers
+var MLBL = { cash: 'Cash', cheque: 'Cheque', other: 'Other' };
+function modeChip(r) {
+  if (r.mode === 'cheque') return '<span class="chip plain info">Cheque</span>';
+  if (r.mode === 'other') return '<span class="chip plain info">' + esc(r.details && r.details.modeName || 'Other') + '</span>';
+  return '<span class="chip plain">Cash</span>';
+}
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function rangeFor(key) {
+  var n = new Date(), t = ymd(n), d;
+  if (key === 'today') return [t, t];
+  if (key === 'yesterday') { d = new Date(n); d.setDate(d.getDate() - 1); return [ymd(d), ymd(d)]; }
+  if (key === 'week') { d = new Date(n); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return [ymd(d), t]; }
+  if (key === 'lastweek') { d = new Date(n); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7); var e = new Date(d); e.setDate(e.getDate() + 6); return [ymd(d), ymd(e)]; }
+  if (key === 'month') return [t.slice(0, 8) + '01', t];
+  if (key === 'lastmonth') { d = new Date(n.getFullYear(), n.getMonth() - 1, 1); var e2 = new Date(n.getFullYear(), n.getMonth(), 0); return [ymd(d), ymd(e2)]; }
+  return ['', ''];
+}
+var QUICK = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['all', 'All']];
+function quickBar(id) { return '<div class="quick" id="' + id + '">' + QUICK.map(function (q) { return '<button data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
+// Wires the quick-range chips to a From/To pair of date inputs; highlights the chip that matches the inputs.
+function bindQuick(barId, fromId, toId, onChange) {
+  var bar = $('#' + barId), f = $('#' + fromId), t = $('#' + toId);
+  function mark() { var cur = f.value + '|' + t.value; Array.prototype.forEach.call(bar.querySelectorAll('button'), function (b) { var r = rangeFor(b.getAttribute('data-q')); b.className = (r[0] + '|' + r[1]) === cur ? 'on' : ''; }); }
+  Array.prototype.forEach.call(bar.querySelectorAll('button'), function (b) { b.onclick = function () { var r = rangeFor(b.getAttribute('data-q')); f.value = r[0]; t.value = r[1]; mark(); onChange(); }; });
+  f.addEventListener('input', mark); t.addEventListener('input', mark); mark();
+}
+function inRange(dateStr, f, t) { var d = String(dateStr || '').slice(0, 10); if (f && d < f) return false; if (t && d > t) return false; return true; }
+function rangeLabel(f, t) { if (!f && !t) return 'all dates'; if (f && t && f === t) return dt(f); return (f ? dt(f) : 'start') + ' to ' + (t ? dt(t) : 'today'); }
+// Totals strip shown above a filtered list: first item is the headline (highlighted).
+function totBar(items) { return '<div class="totbar">' + items.map(function (i, n) { return '<div class="tb' + (n === 0 ? ' main' : '') + '"><span class="k">' + esc(i[0]) + '</span><b>' + i[1] + '</b></div>'; }).join('') + '</div>'; }
+function modeTotals(list) { return ['cash', 'cheque', 'other'].map(function (m) { return [MLBL[m], list.filter(function (r) { return r.mode === m; }).reduce(function (s, r) { return s + r.amount; }, 0)]; }).filter(function (x) { return x[1]; }).map(function (x) { return [x[0], fmtN(x[1])]; }); }
+function waUrl(mobile, text) { return 'https://wa.me/' + String(mobile).replace(/\D/g, '') + '?text=' + encodeURIComponent(text || ''); }
+function waLabel(r) { return r.amendCount ? 'Send corrected WhatsApp' : (r.needsConfirm ? 'Resend WhatsApp' : 'Send WhatsApp again'); }
+// Opens WhatsApp for a receipt. With several numbers on the customer the rep picks one; the choice is stored on the receipt.
+function sendWa(r) {
+  if (!r.mobiles || r.mobiles.length < 2) { window.open(r.whatsapp, '_blank'); return; }
+  var opts = r.mobiles.map(function (m) { return [m.mobile, m.label + ': ' + m.mobile]; });
+  ask('Send WhatsApp to', 'Which number of <b>' + esc(r.customer) + '</b>?', { fields: [{ key: 'm', label: 'Number', value: r.mobile, options: opts }], yes: 'Open WhatsApp' }).then(function (o) {
+    if (!o) return;
+    window.open(waUrl(o.m, r.waText), '_blank');
+    if (o.m !== r.mobile) { r.mobile = o.m; r.whatsapp = waUrl(o.m, r.waText); call('setReceiptMobile', { receiptId: r.id, mobile: o.m }).catch(function (e) { toast(e.message, true); }); }
+  });
+}
+function bindWa(list) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (b) {
+    b.onclick = function (ev) { ev.preventDefault(); var id = b.getAttribute('data-wa'); var r = list.find(function (x) { return x.id === id; }); if (r) sendWa(r); };
+  });
+}
+function viewForcePw() {
+  $('#nav').style.display = 'none'; $('#side').innerHTML = '';
+  $('#main').innerHTML = '<div class="login"><div class="card"><h2>Set a new password</h2><p class="mute">You must change your password before continuing.</p>' +
+    '<label>New password</label>' + pwField('p1', 'new-password') + '<label>Repeat new password</label>' + pwField('p2', 'new-password') + '<button class="btn" id="pGo">Save password</button></div></div>';
+  bindEyes();
+  $('#pGo').onclick = function () {
+    var a = $('#p1').value, b = $('#p2').value;
+    if (a.length < 4) { toast('Password must be at least 4 characters', true); return; }
+    if (a !== b) { toast('Passwords do not match', true); return; }
+    run(call('changePassword', { newPw: a }), 'Password saved').then(function () { S.user.mustChangePw = false; saveSnap(); afterLogin(); });
+  };
+}
+
+// ------------------------------------------------------------ navigation
+var NAV = {
+  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['history', 'History', 'history'], ['mycust', 'Customers', 'customers'], ['more', 'More', 'more']],
+  manager: [['dash', 'Dashboard', 'dash'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers'], ['users', 'Users', 'users'], ['vouchers', 'Vouchers', 'vouchers'], ['more', 'More', 'more']]
+};
+function buildNav() {
+  var items = NAV[S.user.role] || NAV.rep;
+  function btn(i, short) { return '<button data-v="' + i[0] + '">' + ICON[i[2]] + '<span>' + (short && i[3] ? i[3] : i[1]) + '</span></button>'; }
+  $('#nav').innerHTML = items.map(function (i) { return btn(i, true); }).join(''); $('#side').innerHTML = ''; $('#topnav').innerHTML = items.map(function (i) { return btn(i); }).join('');
+  $('#nav').style.display = '';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
+}
+function go(v, params) {
+  S.view = v; S.params = params || null;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.className = b.getAttribute('data-v') === v ? 'on' : ''; });
+  window.scrollTo(0, 0);
+  stopAuto();
+  var fn = VIEWS[v]; if (fn) fn(params || {});
+}
+function set(html) { $('#main').innerHTML = html; }
+function toolbar(title, extra) {
+  return '<div class="toolbar"><div class="title">' + esc(title) + '</div><div class="right">' + (extra || '') + '<span id="upd"></span><span class="iconbtn" id="refresh" title="Refresh">' + ICON.refresh + '</span></div></div>';
+}
+function sec(t) { return '<div class="sech">' + esc(t) + '</div>'; }
+// Blueprint pipe network drawn behind the login page (pipes, elbows, flanges, a valve and pipe sections).
+function pipesSvg() {
+  var c = '#3b8df0', d = ['M-40 120 H260 a30 30 0 0 1 30 30 V420 a30 30 0 0 0 30 30 H620', 'M-40 560 H180 a30 30 0 0 0 30 -30 V300 a30 30 0 0 1 30 -30 H460 a30 30 0 0 1 30 30 V700', 'M700 -20 V200 a30 30 0 0 1 -30 30 H560', 'M900 120 H780 a30 30 0 0 0 -30 30 V760'];
+  var fl = [[260, 120], [320, 420], [180, 560], [460, 270], [700, 200], [780, 120], [750, 500]], s = '<svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMid slice">';
+  d.forEach(function (p) { s += '<path d="' + p + '" fill="none" stroke="' + c + '" stroke-width="26" stroke-linecap="round"/><path d="' + p + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".28" transform="translate(0,-7)"/><path class="flow" d="' + p + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>'; });
+  fl.forEach(function (f) { s += '<rect x="' + (f[0] - 9) + '" y="' + (f[1] - 22) + '" width="18" height="44" rx="4" fill="' + c + '" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>'; });
+  s += '<g transform="translate(560,215)"><circle r="30" fill="none" stroke="' + c + '" stroke-width="8"/><circle r="30" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M-30 0H30M0 -30V30" stroke="' + c + '" stroke-width="7"/><circle r="7" fill="#fff" fill-opacity=".7"/></g>';
+  s += '<g transform="translate(120,700)"><circle r="42" fill="none" stroke="' + c + '" stroke-width="14"/><circle r="42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><circle r="22" fill="none" stroke="' + c + '" stroke-width="4" opacity=".6"/></g>';
+  s += '<g transform="translate(820,680)"><circle r="30" fill="none" stroke="' + c + '" stroke-width="12"/><circle r="30" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g></svg>';
+  return '<div class="bp">' + s + '</div>';
+}
+var ICO2 = { cus: ICON.customers, cash: ICON.receipts, chq: ICON.vouchers, oth: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>', dep: ICON.deposit };
+function itemIcon(cls) { return '<span class="ic ' + cls + '">' + ICO2[cls === 'off' ? 'cash' : cls] + '</span>'; }
+function bindRefresh(fn) { var b = $('#refresh'); if (b) b.onclick = function () { b.className = 'iconbtn spin'; fn().then(function () { b.className = 'iconbtn'; }, function () { b.className = 'iconbtn'; }); }; }
+function stamp() { var u = $('#upd'); if (u) u.textContent = 'Updated ' + nowHM(); }
+function startAuto(fn, seconds) {
+  stopAuto();
+  S.timer = setInterval(function () { if (document.hidden) return; if ($('#modal').className === 'show') return; fn().catch(function () {}); }, (seconds || 45) * 1000);
+}
+function stopAuto() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.view && VIEWS[S.view] && S.user && !S.user.mustChangePw && S.refreshFn) S.refreshFn().catch(function () {}); });
+
+// ------------------------------------------------------------ shared renderers
+function statusChip(r) {
+  if (r.status === 'cancelled') return '<span class="chip bad">Cancelled</span>';
+  if (!r.needsConfirm) return '<span class="chip plain">No confirmation needed</span>';
+  if (r.confirmedAt) return '<span class="chip ok">Customer confirmed</span>';
+  if (r.rejectedAt) return '<span class="chip bad">Customer rejected</span>';
+  return '<span class="chip warn">Awaiting customer</span>';
+}
+function receiptItem(r, mgr) {
+  return '<li class="item">' + itemIcon(r.status === 'cancelled' ? 'off' : r.mode === 'cheque' ? 'chq' : r.mode === 'other' ? 'oth' : 'cash') + '<div class="bd"><div class="l1"><span>' + esc(r.customer) + '</span><span class="amt">' + fmt(r.amount) + '</span></div>' +
+    '<div class="l2"><span>' + esc(r.id) + ' \u00b7 Voucher <b>' + esc(r.voucher) + '</b>' + (mgr ? ' \u00b7 ' + esc(r.repName) : '') + '</span><span>' + modeChip(r) + ' ' + (r.amendCount ? '<span class="chip info">Corrected</span> ' : '') + statusChip(r) + '</span></div>' +
+    '<div class="meta">' + (r.mode !== 'cash' ? '<b>Details</b><span>' + esc(r.modeText) + '</span>' : '') +
+    '<b>Entered by rep</b><span>' + esc(dt(r.createdAt)) + (r.mobiles && r.mobiles.length > 1 ? ' <span class="mute">\u00b7 sent to ' + esc(r.mobile) + '</span>' : '') + '</span>' +
+    (r.needsConfirm ? '<b>Confirmed by customer</b><span>' + (r.confirmedAt ? esc(dt(r.confirmedAt)) : '<span class="mute">not yet</span>') + '</span>' : '') +
+    (r.rejectedAt && !r.confirmedAt ? '<b style="color:var(--bad)">Rejected by customer</b><span style="color:var(--bad)">' + esc(dt(r.rejectedAt)) + (r.rejectNote ? '<br>' + esc(r.rejectNote) : '') + (!mgr && r.canAmend ? '<br><span class="mute">Check with the customer, correct the amount and send the WhatsApp again.</span>' : '') + '</span>' : '') +
+    (r.amendCount ? '<b>Amount corrected</b><span>' + esc(dt(r.amendedAt)) + '<br>was ' + fmt(r.originalAmount) + (r.amendCount > 1 ? ' (' + r.amendCount + ' changes)' : '') + (mgr ? '<div class="small mute" style="white-space:pre-line;word-break:break-word">' + esc(r.amendLog) + '</div>' : '') + '</span>' : '') +
+    (r.depositId ? '<b>Deposit</b><span>' + esc(r.depositId) + '</span>' : '') +
+    (r.cancelReason ? '<b>Cancelled</b><span>by ' + esc(r.cancelledBy) + ' on ' + esc(dt(r.cancelledAt)) + ': ' + esc(r.cancelReason) + '</span>' : '') + '</div>' +
+    ((r.whatsapp && !mgr) || (mgr && r.status === 'active') ? '<div class="l2" style="margin-top:8px">' +
+      (r.whatsapp && !mgr ? '<a href="' + esc(r.whatsapp) + '" target="_blank" class="link" data-wa="' + esc(r.id) + '">' + waLabel(r) + '</a>' : '<span></span>') +
+      (!mgr && r.canAmend ? '<button class="btn sm ' + (r.rejectedAt ? 'bad' : 'sec') + '" data-amend="' + esc(r.id) + '" data-amt="' + r.amount + '">Correct amount</button>' : '') +
+      (mgr && r.status === 'active' ? '<button class="btn sm bad" data-cancel="' + esc(r.id) + '">Cancel receipt</button>' : '') + '</div>' : '') + '</div></li>';
+}
+// Rep-side correction of a wrong amount. Allowed only while the customer has not confirmed and the
+// receipt is not in a deposit; the server enforces the same. After the change the rep must resend WhatsApp.
+function amendFlow(id, currentAmount) {
+  return ask('Correct amount of ' + id, 'Current amount <b>' + fmt(currentAmount) + '</b>.<br>The old amount stays on record. After saving, send the corrected WhatsApp message to the customer.',
+    { fields: [{ key: 'amount', label: 'Correct amount (' + cur() + ')', type: 'number', value: String(currentAmount) }, { key: 'reason', label: 'Reason for the correction' }], yes: 'Save correction' })
+    .then(function (o) {
+      if (!o) return null;
+      var a = Number(o.amount);
+      if (!(a > 0)) { toast('Enter a valid amount', true); return null; }
+      if (a === Number(currentAmount)) { toast('The amount is unchanged', true); return null; }
+      if (!o.reason) { toast('Please give the reason for the correction', true); return null; }
+      return run(call('amendReceipt', { receiptId: id, amount: a, reason: o.reason }), 'Amount corrected. Now send the corrected WhatsApp.').then(function (r) { S.cache.home = null; return r; });
+    });
+}
+// Rep adds an extra WhatsApp number to one of their own customers. Resolves with the new numbers list.
+function addNumberFlow(c) {
+  return ask('Add number for ' + c.name, 'Add another WhatsApp number for this customer (for example the accountant or owner). The manager can see and edit all numbers.',
+    { fields: [{ key: 'label', label: 'Who is it? (e.g. Accountant, Owner)', placeholder: 'Accountant' }, { key: 'mobile', label: 'WhatsApp number', type: 'tel', placeholder: '05x xxx xxxx' }], yes: 'Add number' })
+    .then(function (o) {
+      if (!o) return null;
+      if (!o.mobile || o.mobile.replace(/\D/g, '').length < 9) { toast('Enter a valid WhatsApp number', true); return null; }
+      return run(call('addCustomerMobile', { customerId: c.id, label: o.label, mobile: o.mobile }), 'Number added').then(function (ms) { c.mobiles = ms; c.mobile = ms.length ? ms[0].mobile : ''; S.customersAt = 0; return ms; });
+    });
+}
+// Rep corrects one of the customer's numbers (or removes it by clearing the field). Resolves with the new list.
+function editNumberFlow(c, m) {
+  var isMain = m.label === 'Main';
+  return ask('Correct number of ' + c.name, (isMain ? 'This is the main WhatsApp number.' : 'Number saved as <b>' + esc(m.label) + '</b>.') + ' Receipts already sent keep the old number. The change is recorded in the activity log.<br><span class="small">Clear the number and save to remove it.</span>',
+    { fields: (isMain ? [] : [{ key: 'label', label: 'Who is it? (e.g. Accountant, Owner)', value: m.label }]).concat([{ key: 'mobile', label: 'WhatsApp number', type: 'tel', value: m.mobile }]), yes: 'Save' })
+    .then(function (o) {
+      if (!o) return null;
+      var digits = o.mobile.replace(/\D/g, '');
+      if (digits && digits.length < 9) { toast('Enter a valid WhatsApp number', true); return null; }
+      var go = digits ? Promise.resolve(true) : ask('Remove number', 'Remove <b>' + esc(m.mobile) + '</b> from ' + esc(c.name) + '?', { yes: 'Remove', danger: true });
+      return go.then(function (ok) {
+        if (!ok) return null;
+        return run(call('setCustomerMobile', { customerId: c.id, oldMobile: m.mobile, mobile: o.mobile, label: o.label || '' }), digits ? 'Number corrected' : 'Number removed').then(function (ms) { c.mobiles = ms; c.mobile = ms.length ? ms[0].mobile : ''; S.customersAt = 0; return ms; });
+      });
+    });
+}
+function bindAmend(after) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-amend]'), function (b) {
+    b.onclick = function () {
+      amendFlow(b.getAttribute('data-amend'), Number(b.getAttribute('data-amt'))).then(function (r) { if (r) (after || function () { go(S.view, S.params); })(r); });
+    };
+  });
+}
+function depositItem(d, mgr) {
+  var short = d.shortfall > 0, over = d.shortfall < 0;
+  return '<li class="item">' + itemIcon('dep') + '<div class="bd"><div class="l1"><span>' + esc(dt(d.date)) + (mgr ? ' <span class="chip plain">' + esc(d.repName) + '</span>' : '') + '</span><span class="amt">' + fmt(d.deposited) + '</span></div>' +
+    '<div class="l2"><span>' + esc(d.id) + ' \u00b7 ' + d.receiptCount + ' receipts ' + fmt(d.receiptsTotal) + (d.carryForwardIn ? ' \u00b7 carried ' + fmt(d.carryForwardIn) : '') + ' \u00b7 expected ' + fmt(d.expected) + '</span>' +
+    (short ? '<span class="chip bad">Short ' + fmt(d.shortfall) + '</span>' : over ? '<span class="chip info">Over ' + fmt(-d.shortfall) + '</span>' : '<span class="chip ok">Full</span>') + '</div>' +
+    (d.remarks ? '<div class="meta"><b>Remarks</b><span>' + esc(d.remarks) + '</span></div>' : '') + '</div></li>';
+}
+function stateCard(st, title) {
+  var days = st.daysSinceDeposit !== null ? st.daysSinceDeposit : st.oldestCashDays;
+  var daysLabel = st.daysSinceDeposit !== null ? 'days since last deposit (' + dt(st.lastDepositDate) + ')' : (st.oldestCashDays !== null ? 'days holding cash (first receipt ' + dt(st.oldestCashDate) + ')' : 'no cash collected yet');
+  return '<div class="card hero"><h2>' + esc(title || 'Cash and cheques in hand') + '</h2><div class="big">' + fmt(st.cashInHand) + '</div>' +
+    '<div class="mute">' + st.pendingCount + ' receipt' + (st.pendingCount === 1 ? '' : 's') + ' since last deposit = ' + fmt(st.pendingSum) +
+    (st.pendingCheque ? ' (cash ' + fmt(st.pendingCash) + ' + ' + st.pendingChequeCount + ' cheque' + (st.pendingChequeCount === 1 ? '' : 's') + ' ' + fmt(st.pendingCheque) + ')' : '') +
+    (st.carryForward ? '<br>' + (st.carryForward > 0 ? 'Previous deposit short by ' : 'Previous deposit over by ') + fmt(Math.abs(st.carryForward)) + ' (carried forward)' : '') + '</div>' +
+    '<div class="tiles" style="margin-top:12px"><div class="tile' + (days >= 7 ? ' bad' : '') + '"><div class="v">' + (days === null ? '-' : days) + '</div><div class="k">' + esc(daysLabel) + '</div></div>' +
+    '<div class="tile' + (st.unconfirmedPending ? ' warn' : ' ok') + '"><div class="v">' + st.unconfirmedPending + '</div><div class="k">cash receipts not yet confirmed by customer</div></div>' +
+    (st.rejectedPending ? '<div class="tile bad"><div class="v">' + st.rejectedPending + '</div><div class="k">rejected by customer - correct and resend</div></div>' : '') + '</div></div>';
+}
+function bindCancel() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-cancel');
+      ask('Cancel receipt ' + id, 'The receipt stays visible as cancelled. The customer is not notified automatically.', { input: 'Reason for cancelling', required: 'Reason is required', yes: 'Cancel receipt', danger: true })
+        .then(function (reason) { if (reason === null) return; run(call('mgrCancelReceipt', { receiptId: id, reason: reason }), 'Receipt cancelled').then(function () { go(S.view, S.params); }); });
+    };
+  });
+}
+
+// ------------------------------------------------------------ views
+var VIEWS = {};
+
+VIEWS.home = function () {
+  function render(st) {
+    set(toolbar('Hello, ' + S.user.name.split(' ')[0]) + stateCard(st) +
+      '<div class="row"><button class="btn" id="bNew">+ New receipt</button><button class="btn sec" id="bDep">Enter deposit</button></div>' +
+      sec('Recent receipts') + '<div class="card"><h2>Today and recent <span class="sub link" id="seeAll">See all →</span></h2>' + (st.recent.length ? '<ul class="list">' + st.recent.map(function (r) { return receiptItem(r); }).join('') + '</ul>' : '<div class="empty">No receipts yet</div>') + '</div>');
+    $('#bNew').onclick = function () { go('receipt'); }; $('#bDep').onclick = function () { go('deposit'); }; $('#seeAll').onclick = function () { go('history'); };
+    bindAmend(function () { run(refresh()); }); bindWa(st.recent);
+    stamp(); bindRefresh(refresh);
+  }
+  function refresh() { return call('home').then(function (st) { S.cache.home = st; if (S.view === 'home') render(st); }); }
+  S.refreshFn = refresh; S.renderFn = render;
+  if (S.cache.home) { render(S.cache.home); refresh().catch(function () {}); }
+  else { set('<div class="empty ld">Loading...</div>'); run(refresh()); }
+  startAuto(refresh, 45);
+};
+
+VIEWS.receipt = function () {
+  set(toolbar('New receipt') + '<div class="card">' +
+    '<label>Customer (type name or mobile)</label><input id="cq" autocomplete="off" placeholder="Start typing..."><div id="sug"></div><div id="selc"></div>' +
+    '<label>Mode of collection</label><div class="seg" id="mode"><button data-m="cash" class="on">Cash</button><button data-m="cheque">Cheque</button><button data-m="other">Other</button></div>' +
+    '<div id="mcheque" style="display:none"><div class="row"><div><label>Cheque number</label><input id="chq" autocomplete="off" inputmode="numeric"></div><div><label>Bank</label><input id="bank" autocomplete="off" placeholder="e.g. ADCB"></div></div><label>Cheque date</label><input id="chd" type="date" value="' + today() + '"></div>' +
+    '<div id="mother" style="display:none"><div class="row"><div><label>Mode (e.g. Bank transfer, Card)</label><input id="mname" autocomplete="off"></div><div><label>Reference (optional)</label><input id="mref" autocomplete="off"></div></div></div>' +
+    '<label id="amtl">Cash amount (' + esc(cur()) + ')</label><input id="amt" type="number" inputmode="decimal" min="1" step="1" placeholder="0">' +
+    '<label>Voucher number (from receipt book)</label><input id="vno" autocomplete="off" placeholder="e.g. 1045">' +
+    '<div id="modeHint" class="mute small" style="margin-top:10px">Cash: the customer gets a WhatsApp with a link to confirm the amount.</div>' +
+    '<button class="btn" id="save">Save receipt</button></div>');
+  var selected = null, loading = !customersFresh(), mode = 'cash', mobile = null;
+  var cq = $('#cq'), sug = $('#sug');
+  var HINT = { cash: 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.',
+    cheque: 'Cheque: the customer gets a WhatsApp acknowledgement (no confirmation needed). Cheques are counted for your bank deposit.',
+    other: 'Other modes (bank transfer, card, ...): recorded with the reference; the customer gets a WhatsApp acknowledgement. Not part of the deposit.' };
+  Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (b) {
+    b.onclick = function () {
+      mode = b.getAttribute('data-m');
+      Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (x) { x.className = x === b ? 'on' : ''; });
+      $('#mcheque').style.display = mode === 'cheque' ? '' : 'none'; $('#mother').style.display = mode === 'other' ? '' : 'none';
+      $('#amtl').textContent = (mode === 'cash' ? 'Cash amount' : mode === 'cheque' ? 'Cheque amount' : 'Amount') + ' (' + cur() + ')';
+      $('#modeHint').textContent = HINT[mode];
+    };
+  });
+  getCustomers().then(function (c) { loading = false; if (cq.value) cq.oninput(); if (selected) { var s2 = c.find(function (x) { return x.id === selected.id; }); if (s2) { selected = s2; showSel(); } } }, function (e) { loading = false; if (!S.customers.length) toast(e.message, true); });
+  function showSel() {
+    if (!selected) { $('#selc').innerHTML = ''; return; }
+    var ms = (selected.mobiles || []).filter(function (m) { return m.mobile; });
+    if (!mobile || !ms.some(function (m) { return m.mobile === mobile; })) mobile = ms.length ? ms[0].mobile : null;
+    var canAdd = selected.own || !selected.rep;
+    $('#selc').innerHTML = '<div class="sel"><div><b>' + esc(selected.name) + '</b><div class="mute small">' + (selected.area ? esc(selected.area) + ' \u00b7 ' : '') + (ms.length ? ms.length + ' number' + (ms.length === 1 ? '' : 's') : 'no WhatsApp number yet') + (selected.rep ? ' \u00b7 rep ' + esc(selected.rep) : ' \u00b7 no rep assigned') + '</div></div><span class="link" id="clr">Change</span></div>' +
+      '<div class="numpick"><label>Send WhatsApp to</label>' + (ms.length ? ms.map(function (m, i) { return '<label class="opt' + (m.mobile === mobile ? ' on' : '') + '"><input type="radio" name="num" value="' + esc(m.mobile) + '"' + (m.mobile === mobile ? ' checked' : '') + '>' + esc(m.mobile) + '<span class="lb">' + esc(m.label) + '</span></label>'; }).join('') : '<div class="box warnbox">No WhatsApp number saved for this customer. Add the number before saving the receipt.</div>') +
+      '<div style="margin-top:8px">' + (canAdd ? '<span class="link" id="addnum">' + (ms.length ? '+ Add another number for this customer' : '+ Add WhatsApp number for this customer') + '</span>' : '<span class="mute small">This customer is assigned to another rep; ask the manager to add a number.</span>') + '</div></div>';
+    $('#clr').onclick = function () { selected = null; mobile = null; cq.value = ''; cq.style.display = ''; showSel(); cq.focus(); };
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=num]'), function (rd) { rd.onchange = function () { mobile = rd.value; showSel(); }; });
+    var an = $('#addnum'); if (an) an.onclick = function () { addNumberFlow(selected).then(function (ms2) { if (ms2) { selected.mobiles = ms2; mobile = ms2[ms2.length - 1].mobile; showSel(); } }); };
+  }
+  cq.oninput = function () {
+    var q = cq.value.trim().toLowerCase();
+    if (!q) { sug.innerHTML = ''; return; }
+    if (loading && !S.customers.length) { sug.innerHTML = '<div class="sug"><div class="mute">Loading customer list...</div></div>'; return; }
+    var m = S.customers.filter(function (c) { return c.name.toLowerCase().indexOf(q) >= 0 || String(c.mobile).indexOf(q) >= 0; }).slice(0, 12);
+    sug.innerHTML = m.length ? '<div class="sug">' + m.map(function (c, i) { return '<div data-i="' + i + '">' + esc(c.name) + (c.own ? '' : ' <span class="chip plain">other rep</span>') + '<small>' + (c.mobile ? esc(c.mobile) : 'no number yet') + (c.area ? ' \u00b7 ' + esc(c.area) : '') + '</small></div>'; }).join('') + '</div>' : '<div class="sug"><div class="mute">Not in your customer list. Ask the manager to add this customer or assign it to you.</div></div>';
+    Array.prototype.forEach.call(sug.querySelectorAll('[data-i]'), function (el) {
+      el.onclick = function () { selected = m[+el.getAttribute('data-i')]; sug.innerHTML = ''; cq.style.display = 'none'; showSel(); $('#amt').focus(); };
+    });
+  };
+  $('#save').onclick = function () {
+    if (!selected) { toast('Select a customer from the list', true); return; }
+    if (!mobile) { toast('Add a WhatsApp number for this customer first', true); return; }
+    var amt = Number($('#amt').value), v = $('#vno').value.trim();
+    var p = { customerId: selected.id, amount: amt, voucherNo: v, mode: mode, mobile: mobile };
+    if (mode === 'cheque') { p.chequeNo = $('#chq').value.trim(); p.bank = $('#bank').value.trim(); p.chequeDate = $('#chd').value; if (!p.chequeNo) { toast('Enter the cheque number', true); return; } if (!p.bank) { toast('Enter the bank name', true); return; } }
+    if (mode === 'other') { p.modeName = $('#mname').value.trim(); p.reference = $('#mref').value.trim(); if (!p.modeName) { toast('Enter the mode of payment', true); return; } }
+    if (!(amt > 0)) { toast('Enter the amount', true); return; }
+    if (!v) { toast('Enter the voucher number', true); return; }
+    var what = mode === 'cash' ? 'Cash' : mode === 'cheque' ? 'Cheque ' + esc(p.chequeNo) + ', ' + esc(p.bank) + (p.chequeDate ? ', dated ' + esc(dt(p.chequeDate)) : '') : esc(p.modeName) + (p.reference ? ' ' + esc(p.reference) : '');
+    ask('Confirm receipt', '<b>' + esc(selected.name) + '</b><br>' + fmt(amt) + ' \u00b7 ' + what + '<br>Voucher ' + esc(v) + '<br>WhatsApp to ' + esc(mobile) + '<br><br>' + (mode === 'cash' ? 'The amount can be corrected later only until the customer confirms it. ' : 'The amount can be corrected later until it is deposited. ') + 'The voucher number, mode and customer cannot be changed.', { yes: 'Save' }).then(function (ok) {
+      if (!ok) return;
+      run(call('createReceipt', p)).then(function (r) { S.cache.home = null; showSaved(r); });
+    });
+  };
+  function showSaved(r) {
+    set(toolbar(r.amendCount ? 'Receipt corrected' : 'Receipt saved') + '<div class="card"><div class="box okbox">Receipt <b>' + esc(r.id) + '</b> ' + (r.amendCount ? 'corrected at ' + esc(dt(r.amendedAt)) + '. Send the corrected message now.' : 'saved at ' + esc(dt(r.createdAt))) + '</div>' +
+      '<h3>Receipt</h3><div><b>' + esc(r.customer) + '</b> \u00b7 ' + esc(r.mobile) + '</div><div class="big">' + fmt(r.amount) + '</div><div class="mute">' + (r.mode !== 'cash' ? esc(r.modeText) : 'Cash') + ' \u00b7 Voucher ' + esc(r.voucher) + (r.amendCount ? ' \u00b7 originally ' + fmt(r.originalAmount) : '') + '</div>' +
+      '<a class="btn" href="' + esc(r.whatsapp) + '" target="_blank" data-wa="' + esc(r.id) + '">' + (r.amendCount ? 'Send corrected WhatsApp to customer' : r.needsConfirm ? 'Send WhatsApp to customer' : 'Send WhatsApp acknowledgement') + '</a>' +
+      '<p class="mute small">' + (r.needsConfirm ? 'WhatsApp opens with the message ready. Press send. The customer opens the link and presses Confirm (or Reject if the amount is wrong).' : 'WhatsApp opens with the acknowledgement ready. Press send. No confirmation is needed for this mode.') + '</p>' +
+      (r.canAmend ? '<button class="btn sec" data-amend="' + esc(r.id) + '" data-amt="' + r.amount + '">Wrong amount? Correct it</button>' : '') +
+      '<button class="btn sec" id="again">Enter another receipt</button><button class="btn sec" id="homeb">Back to home</button></div>');
+    $('#again').onclick = function () { go('receipt'); }; $('#homeb').onclick = function () { go('home'); };
+    bindAmend(showSaved); bindWa([r]);
+  };
+  setTimeout(function () { cq.focus(); }, 100);
+};
+
+VIEWS.deposit = function () {
+  set('<div class="empty ld">Loading...</div>');
+  run(call('depositPreview')).then(function (st) {
+    set(toolbar('Bank deposit') + stateCard(st, 'Expected deposit') +
+      '<div class="card"><h2>Enter deposit made at the bank / CDM</h2>' +
+      (st.pendingCheque ? '<p class="mute small">Expected = cash ' + fmt(st.pendingCash) + ' + cheques ' + fmt(st.pendingCheque) + (st.carryForward ? ' + carried forward ' + fmt(st.carryForward) : '') + '. Deposit the cheques together with the cash.</p>' : '') +
+      '<label>Deposit date</label><input id="dd" type="date" value="' + today() + '" max="' + today() + '">' +
+      '<label>Amount deposited (' + esc(cur()) + ')</label><input id="da" type="number" inputmode="decimal" min="0" step="1" placeholder="0">' +
+      '<div id="diff"></div>' +
+      '<label>Remarks <span id="remreq"></span></label><textarea id="dr" placeholder="Required if the deposit is less than expected"></textarea>' +
+      '<button class="btn" id="dsave"' + (st.expected <= 0 && st.pendingCount === 0 ? ' disabled' : '') + '>Save deposit</button></div>');
+    function upd() {
+      var a = Number($('#da').value); var diff = Math.round((st.expected - a) * 100) / 100;
+      if (!$('#da').value) { $('#diff').innerHTML = ''; $('#remreq').textContent = ''; return; }
+      if (diff > 0) { $('#diff').innerHTML = '<div class="box badbox">Short by ' + fmt(diff) + '. Please explain in remarks.</div>'; $('#remreq').textContent = '(required)'; }
+      else if (diff < 0) { $('#diff').innerHTML = '<div class="box warnbox">Deposited ' + fmt(-diff) + ' more than expected. Will be adjusted in the next deposit.</div>'; $('#remreq').textContent = ''; }
+      else { $('#diff').innerHTML = '<div class="box okbox">Matches expected amount exactly.</div>'; $('#remreq').textContent = ''; }
+    }
+    $('#da').oninput = upd;
+    $('#dsave').onclick = function () {
+      var a = $('#da').value, rem = $('#dr').value.trim();
+      if (a === '' || Number(a) < 0) { toast('Enter the deposited amount', true); return; }
+      var diff = Math.round((st.expected - Number(a)) * 100) / 100;
+      if (diff > 0 && !rem) { toast('Deposit is short. Remarks are required.', true); $('#dr').focus(); return; }
+      ask('Confirm deposit', 'Expected: <b>' + fmt(st.expected) + '</b><br>Deposited: <b>' + fmt(a) + '</b>' + (diff > 0 ? '<br>Short: <b>' + fmt(diff) + '</b>' : '') + '<br><br>This cannot be edited after saving.', { yes: 'Save deposit' }).then(function (ok) {
+        if (!ok) return;
+        run(call('createDeposit', { deposited: Number(a), depositDate: $('#dd').value, remarks: rem }), 'Deposit saved').then(function () { S.cache.home = null; go('home'); });
+      });
+    };
+  });
+};
+
+VIEWS.history = function () {
+  var tab = 'r', rows = [], f = '', t = '', q = '', st = '';
+  function render() {
+    set(toolbar('My history') + '<div class="tabs"><button id="tr" class="' + (tab === 'r' ? 'on' : '') + '">Receipts</button><button id="td" class="' + (tab === 'd' ? 'on' : '') + '">Deposits</button></div>' +
+      '<div class="card">' + quickBar('hq') + '<div class="filters"><div><label>From</label><input id="hf" type="date" value="' + f + '"></div><div><label>To</label><input id="ht" type="date" value="' + t + '"></div>' +
+      (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option><option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option><option value="pending">Not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer or voucher" value="' + esc(q) + '"></div>' : '') +
+      '</div></div><div class="card" id="hbody"><div class="empty ld">Loading...</div></div>');
+    $('#tr').onclick = function () { tab = 'r'; render(); }; $('#td').onclick = function () { tab = 'd'; render(); };
+    bindQuick('hq', 'hf', 'ht', draw);
+    $('#hf').oninput = $('#ht').oninput = function () { draw(); };
+    if (tab === 'r') { $('#hs').value = st; $('#hs').onchange = draw; $('#hqs').oninput = draw; }
+    bindRefresh(loadTab); loadTab();
+  }
+  function draw() {
+    f = $('#hf').value; t = $('#ht').value;
+    if (tab === 'r') {
+      st = $('#hs').value; q = $('#hqs').value.trim().toLowerCase();
+      var list = rows.filter(function (r) {
+        if (!inRange(r.createdAt, f, t)) return false;
+        if (st === 'unconf' && !(r.needsConfirm && !r.confirmedAt && r.status === 'active')) return false;
+        if (st === 'rejected' && !(r.rejectedAt && !r.confirmedAt && r.status === 'active')) return false;
+        if (st === 'conf' && !r.confirmedAt) return false;
+        if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode === 'other')) return false;
+        if ((st === 'cash' || st === 'cheque' || st === 'other') && r.mode !== st) return false;
+        if (q && (r.customer + ' ' + r.voucher + ' ' + r.id).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      var act = list.filter(function (r) { return r.status === 'active'; }), sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
+      $('#hbody').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', list.length]].concat(modeTotals(act))) + '<h2><span>' + list.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + '</span></h2>' + (list.length ? '<ul class="list">' + list.map(function (r) { return receiptItem(r); }).join('') + '</ul>' : '<div class="empty">No receipts match</div>');
+      bindAmend(function () { loadTab(); }); bindWa(list);
+    } else {
+      var dl = rows.filter(function (d) { return inRange(d.date, f, t); }), dsum = dl.reduce(function (s, d) { return s + d.deposited; }, 0), dshort = dl.reduce(function (s, d) { return s + (d.shortfall > 0 ? d.shortfall : 0); }, 0);
+      $('#hbody').innerHTML = totBar([['Deposited · ' + rangeLabel(f, t), fmt(dsum)], ['Deposits', dl.length], ['Short', fmtN(dshort)]]) + '<h2><span>' + dl.length + ' deposits</span><span class="sub">total ' + fmt(dsum) + '</span></h2>' + (dl.length ? '<ul class="list">' + dl.map(function (d) { return depositItem(d); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>');
+    }
+    stamp();
+  }
+  function loadTab() {
+    var want = tab, key = 'hist_' + tab;
+    if (S.cache[key]) { rows = S.cache[key]; draw(); }
+    var p = call(tab === 'r' ? 'myReceipts' : 'myDeposits').then(function (data) { S.cache[key] = data; if (tab !== want) return; rows = data; draw(); });
+    return S.cache[key] ? p : run(p);
+  }
+  S.refreshFn = loadTab;
+  render();
+};
+
+// Rep's own customer list: see every customer assigned to them, add the first WhatsApp number where it is
+// missing, add extra numbers, and correct or remove numbers. New customers are still added by the manager.
+VIEWS.mycust = function () {
+  var all = [], q = '', show = 'all';
+  set(toolbar('My customers') + '<div class="card"><div class="filters"><div><label>Search</label><input id="mq" placeholder="Name, number or area"></div><div><label>Show</label><select id="ms"><option value="all">All customers</option><option value="nonum">Without WhatsApp number</option></select></div></div></div>' +
+    sec('Customers') + '<div class="card" id="mcl"><div class="empty ld">Loading...</div></div>');
+  function render() {
+    var rows = all.filter(function (c) {
+      if (show === 'nonum' && (c.mobiles || []).length) return false;
+      if (q && (c.name + ' ' + (c.mobiles || []).map(function (m) { return m.mobile; }).join(' ') + ' ' + c.area).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var noNum = all.filter(function (c) { return !(c.mobiles || []).length; }).length;
+    $('#mcl').innerHTML = '<h2><span>' + rows.length + ' of ' + all.length + ' customers</span><span class="sub">' + (noNum ? '<span class="chip warn">' + noNum + ' without number</span>' : '<span class="chip ok">all have a number</span>') + '</span></h2>' +
+      (rows.length ? '<ul class="list">' + rows.map(function (c, i) {
+        var ms = c.mobiles || [];
+        return '<li class="item">' + '<span class="ic cus' + (ms.length ? '' : ' off') + '">' + ICON.customers + '</span>' + '<div class="bd"><div class="l1"><span>' + esc(c.name) + '</span>' + (ms.length ? '' : '<span class="chip warn">no number</span>') + '</div>' +
+          '<div class="l2"><span>' + (c.area ? esc(c.area) + ' · ' : '') + esc(c.id) + '</span></div>' +
+          (ms.length ? '<div class="meta">' + ms.map(function (m, j) { return '<b>' + esc(m.label) + '</b><span>' + esc(m.mobile) + ' <span class="link" data-fix="' + i + ':' + j + '">Correct</span></span>'; }).join('') + '</div>' : '') +
+          '<div class="l2" style="margin-top:8px"><span class="link" data-addn="' + i + '">' + (ms.length ? '+ Add another number' : '+ Add WhatsApp number') + '</span></div></div></li>';
+      }).join('') + '</ul>' : '<div class="empty">' + (all.length ? 'No customers match' : 'No customers are assigned to you yet. Ask the manager.') + '</div>');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-addn]'), function (el) {
+      el.onclick = function () { var c = rows[+el.getAttribute('data-addn')]; addNumberFlow(c).then(function (ms) { if (ms) { c.mobiles = ms; c.mobile = ms.length ? ms[0].mobile : ''; render(); } }); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'), function (el) {
+      el.onclick = function () { var p = el.getAttribute('data-fix').split(':'), c = rows[+p[0]], m = c.mobiles[+p[1]]; editNumberFlow(c, m).then(function (ms) { if (ms) { c.mobiles = ms; c.mobile = ms.length ? ms[0].mobile : ''; render(); } }); };
+    });
+    stamp();
+  }
+  function show2(c) { all = c.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }); render(); }
+  function reload() { return getCustomers(true).then(show2); }
+  $('#mq').oninput = function () { q = $('#mq').value.trim().toLowerCase(); render(); };
+  $('#ms').onchange = function () { show = $('#ms').value; render(); };
+  S.refreshFn = reload; bindRefresh(reload);
+  if (S.customers.length) { show2(S.customers); reload().catch(function () {}); } else run(reload());
+};
+
+VIEWS.more = function () {
+  var mgr = S.user.role === 'manager';
+  set(toolbar('More') + '<div class="card"><h2>Account</h2><div style="display:flex;align-items:center;gap:12px">' + avatar(S.user, 'md') + '<div><b>' + esc(S.user.name) + '</b><div class="mute small">' + esc(S.user.designation || (mgr ? 'Manager' : 'Sales rep')) + ' · ' + esc(S.user.id) + (S.user.phone ? ' · ' + esc(S.user.phone) : '') + '</div></div></div>' +
+    '<button class="btn sec" id="cpw">Change password</button><button class="btn sec" id="lo">Logout</button></div>' +
+    (mgr ? '<div class="card"><h2>Backup</h2><p class="mute">All data lives in your Google Sheet. A backup copy is made automatically every Sunday into the "Cash Collection Backups" folder in your Drive. You can also make one now.</p>' +
+      '<button class="btn sec" id="bk">Make backup copy now</button><div id="bkres"></div>' +
+      '<h3>Export</h3><div class="row"><button class="btn sec" id="exr">Receipts CSV</button><button class="btn sec" id="exd">Deposits CSV</button></div></div>' +
+      '<div class="card"><h2>Settings</h2><div id="setf" class="mute">Loading...</div></div>' +
+      '<div class="card"><h2>Activity log</h2><div id="logb" class="mute">Loading...</div></div>' : ''));
+  $('#refresh').style.display = 'none';
+  $('#lo').onclick = logout;
+  $('#cpw').onclick = changePasswordFlow;
+  if (!mgr) return;
+  $('#bk').onclick = function () { run(call('mgrBackup'), 'Backup created').then(function (d) { $('#bkres').innerHTML = '<div class="box okbox">Backup copy created. <a href="' + esc(d.url) + '" target="_blank">Open it</a></div>'; }); };
+  $('#exr').onclick = function () { run(call('mgrReceipts', {})).then(function (rows) { csv('receipts', ['id', 'repId', 'repName', 'customer', 'mobile', 'amount', 'mode', 'modeText', 'voucher', 'createdAt', 'confirmedAt', 'rejectedAt', 'rejectNote', 'status', 'cancelReason', 'depositId', 'originalAmount', 'amendLog'], rows); }); };
+  $('#exd').onclick = function () { run(call('mgrDeposits')).then(function (rows) { csv('deposits', ['id', 'repId', 'repName', 'date', 'receiptCount', 'receiptsTotal', 'carryForwardIn', 'expected', 'deposited', 'shortfall', 'remarks', 'createdAt'], rows); }); };
+  call('mgrSettings').then(function (s) {
+    $('#setf').innerHTML = '<label>Company name (shown to customers)</label><input id="s_cn" value="' + esc(s.company_name) + '">' +
+      '<label>Country code for WhatsApp (UAE = 971, India = 91)</label><input id="s_cc" value="' + esc(s.country_code) + '">' +
+      '<label>Currency label</label><input id="s_cu" value="' + esc(s.currency) + '">' +
+      '<label>WhatsApp message for CASH (leave blank for default). Placeholders: {customer} {company} {amount} {date} {voucher} {rep} {link}</label><textarea id="s_mt">' + esc(s.message_template) + '</textarea>' +
+      '<label>WhatsApp acknowledgement for cheque / other modes (leave blank for default). Placeholders as above plus {mode}</label><textarea id="s_at">' + esc(s.ack_template) + '</textarea>' +
+      '<button class="btn" id="s_go">Save settings</button><p class="mute small">App link: <a href="' + esc(s.appUrl) + '" target="_blank">' + esc(s.appUrl) + '</a></p>';
+    $('#s_go').onclick = function () {
+      run(call('mgrSaveSettings', { company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; });
+    };
+  }).catch(function (e) { $('#setf').textContent = e.message; });
+  call('mgrLog').then(function (rows) {
+    $('#logb').innerHTML = '<div class="tw"><table><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>' + rows.map(function (l) { return '<tr><td class="small">' + esc(dt(l.time)) + '</td><td>' + esc(l.user) + '</td><td>' + esc(l.action) + '</td><td class="small">' + esc(l.details) + '</td></tr>'; }).join('') + '</table></div>';
+  }).catch(function (e) { $('#logb').textContent = e.message; });
+};
+
+function csv(name, cols, rows) {
+  var lines = [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { var v = r[c] == null ? '' : String(r[c]); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }));
+  download(name + '-' + today() + '.csv', lines.join('\n'));
+}
+function download(filename, text) {
+  var blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); }, 500);
+}
+
+// ---- manager views
+VIEWS.dash = function () {
+  function render(d) {
+    set(toolbar('Dashboard') + sec('Overview') +
+      '<div class="kpis">' +
+      '<div class="tile hero click" data-go="receipts" data-p=\'{"status":"pending"}\'><div class="v">' + fmt(d.totalCashInHand) + '</div><div class="k">Cash and cheques with reps now · tap to see each</div></div>' +
+      '<div class="tile click" data-go="receipts" data-p=\'{"from":"' + today() + '","to":"' + today() + '"}\'><div class="v">' + fmt(d.todayCollected) + '</div><div class="k">Collected today' + (d.todayByMode ? '<br>' + d.todayByMode.filter(function (m) { return m.amount; }).map(function (m) { return MLBL[m.mode] + ' ' + fmtN(m.amount); }).join(' · ') : '') + '</div></div>' +
+      '<div class="tile click' + (d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) ? ' warn' : ' ok') + '" data-go="receipts" data-p=\'{"status":"unconf"}\'><div class="v">' + d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0) + '</div><div class="k">Cash receipts not confirmed by customer</div></div>' +
+      '<div class="tile click' + (d.totalRejected ? ' bad' : '') + '" data-go="receipts" data-p=\'{"status":"rejected"}\'><div class="v">' + (d.totalRejected || 0) + '</div><div class="k">Rejected by customer (amount wrong)</div></div>' +
+      '<div class="tile click' + (d.shortDeposits ? ' bad' : '') + '" data-go="deposits" data-p=\'{"short":true}\'><div class="v">' + d.shortDeposits + '</div><div class="k">Short deposits</div></div>' +
+      '</div>' + sec('Sales reps') +
+      (d.reps.length ? '<div class="repgrid">' + d.reps.map(function (r) {
+        var days = r.daysSinceDeposit !== null ? r.daysSinceDeposit : r.oldestCashDays;
+        return '<div class="card repcard" data-go="receipts" data-p=\'{"rep":"' + esc(r.repId) + '"}\'><h2><span style="display:flex;align-items:center;gap:10px">' + avatar({ name: r.repName, photo: r.photo }, 'sm') + esc(r.repName) + (r.active ? '' : ' <span class="chip bad">Inactive</span>') + '</span><span class="sub">tap for details \u203a</span></h2>' +
+          '<div class="big" style="font-size:28px">' + fmt(r.cashInHand) + '</div><div class="mute">' + r.pendingCount + ' receipts pending = ' + fmt(r.pendingSum) + (r.carryForward ? ' \u00b7 carried ' + fmt(r.carryForward) : '') + '</div>' +
+          '<div class="tiles" style="margin-top:10px"><div class="tile' + (days >= 7 ? ' bad' : '') + '"><div class="v">' + (days === null ? '-' : days) + '</div><div class="k">' + (r.daysSinceDeposit !== null ? 'days since deposit' : 'days holding cash') + '</div></div>' +
+          '<div class="tile' + (r.rejected ? ' bad' : r.unconfirmedPending ? ' warn' : '') + '"><div class="v">' + r.unconfirmedPending + (r.rejected ? ' <span style="font-size:13px">(' + r.rejected + ' rejected)</span>' : '') + '</div><div class="k">cash not confirmed</div></div>' +
+          '<div class="tile"><div class="v">' + fmtN(r.totalCollected) + '</div><div class="k">collected (all time)</div></div>' +
+          '<div class="tile"><div class="v">' + fmtN(r.totalDeposited) + '</div><div class="k">deposited (all time)</div></div></div>' +
+          (r.lastDepositShort > 0 ? '<div class="box badbox">⚠ Last deposit on ' + esc(dt(r.lastDepositDate)) + ' was short by ' + fmt(r.lastDepositShort) + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : '<div class="card"><div class="empty">No sales reps yet. Add them under Users.</div></div>'));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (el) { el.onclick = function (ev) { ev.stopPropagation(); go(el.getAttribute('data-go'), JSON.parse(el.getAttribute('data-p') || '{}')); }; });
+    stamp(); bindRefresh(refresh);
+  }
+  function refresh() { return call('mgrDashboard').then(function (d) { S.cache.dash = d; if (S.view === 'dash') render(d); }); }
+  S.refreshFn = refresh; S.renderFn = render;
+  if (S.cache.dash) { render(S.cache.dash); refresh().catch(function () {}); }
+  else { set('<div class="empty ld">Loading...</div>'); run(refresh()); }
+  startAuto(refresh, 45);
+};
+
+VIEWS.receipts = function (p) {
+  set(toolbar('Receipts') + '<div class="card">' + quickBar('rq') + '<div class="filters"><div><label>From</label><input id="ff" type="date"></div><div><label>To</label><input id="ft" type="date"></div>' +
+    '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option><option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option><option value="pending">Not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
+    '<div><label>Mode</label><select id="fm"><option value="">All modes</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>' +
+    '<div><label>Customer</label><input id="fc" list="fcl" autocomplete="off" placeholder="All customers"><datalist id="fcl"></datalist></div></div>' +
+    '<label>Search customer / voucher / receipt no / cheque no</label><input id="fq" placeholder="Type to filter"></div><div class="card" id="rb"><div class="empty ld">Loading...</div></div>');
+  var all = [];
+  function render() {
+    var rep = $('#fr').value, st = $('#fs').value, md = $('#fm').value, q = $('#fq').value.trim().toLowerCase(), f = $('#ff').value, t = $('#ft').value;
+    var cq = $('#fc').value.trim().toLowerCase(), cExact = cq && all.some(function (r) { return String(r.customer).toLowerCase() === cq; });
+    var rows = all.filter(function (r) {
+      if (rep && r.repId !== rep) return false;
+      if (cq && (cExact ? String(r.customer).toLowerCase() !== cq : String(r.customer).toLowerCase().indexOf(cq) < 0)) return false;
+      if (md && r.mode !== md) return false;
+      if (st === 'unconf' && !(r.needsConfirm && !r.confirmedAt && r.status === 'active')) return false;
+      if (st === 'rejected' && !(r.rejectedAt && !r.confirmedAt && r.status === 'active')) return false;
+      if (st === 'conf' && !r.confirmedAt) return false;
+      if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode === 'other')) return false;
+      if (st === 'cancelled' && r.status !== 'cancelled') return false;
+      if (!inRange(r.createdAt, f, t)) return false;
+      if (q && (r.customer + ' ' + r.voucher + ' ' + r.id + ' ' + r.mobile + ' ' + r.modeText).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var act = rows.filter(function (r) { return r.status === 'active'; });
+    var sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
+    var byMode = ['cash', 'cheque', 'other'].map(function (m) { return [m, act.filter(function (r) { return r.mode === m; }).reduce(function (s, r) { return s + r.amount; }, 0)]; }).filter(function (x) { return x[1]; });
+    $('#rb').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', rows.length]].concat(modeTotals(act))) + '<h2><span>' + rows.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + (byMode.length > 1 ? ' (' + byMode.map(function (x) { return MLBL[x[0]] + ' ' + fmtN(x[1]); }).join(', ') + ')' : '') + '</span></h2>' + (rows.length ? '<ul class="list">' + rows.slice(0, 300).map(function (r) { return receiptItem(r, true); }).join('') + '</ul>' + (rows.length > 300 ? '<div class="empty">Showing first 300. Narrow the filter or export CSV.</div>' : '') : '<div class="empty">No receipts match</div>');
+    bindCancel();
+  }
+  function show(rows) {
+    all = rows;
+    var reps = {}; rows.forEach(function (r) { reps[r.repId] = r.repName; });
+    var cur = $('#fr').value;
+    $('#fr').innerHTML = '<option value="">All reps</option>' + Object.keys(reps).map(function (k) { return '<option value="' + esc(k) + '">' + esc(reps[k]) + '</option>'; }).join('');
+    $('#fr').value = cur || (p.rep || '');
+    var names = {}; rows.forEach(function (r) { names[r.customer] = true; });
+    $('#fcl').innerHTML = Object.keys(names).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+    render(); stamp();
+  }
+  function loadData() { return call('mgrReceipts', {}).then(function (rows) { S.cache.receipts = rows; if (S.view === 'receipts') show(rows); }); }
+  ['fr', 'fs', 'fm', 'fq', 'fc', 'ff', 'ft'].forEach(function (id) { $('#' + id).oninput = render; $('#' + id).onchange = render; });
+  if (p.status) $('#fs').value = p.status; if (p.from) $('#ff').value = p.from; if (p.to) $('#ft').value = p.to;
+  bindQuick('rq', 'ff', 'ft', render);
+  S.refreshFn = loadData; bindRefresh(loadData);
+  if (S.cache.receipts) { show(S.cache.receipts); loadData().catch(function () {}); } else run(loadData());
+  startAuto(loadData, 60);
+};
+
+VIEWS.deposits = function (p) {
+  set(toolbar('Deposits') + '<div class="card">' + quickBar('dq') + '<div class="filters"><div><label>From</label><input id="df" type="date"></div><div><label>To</label><input id="dtt" type="date"></div><div><label>Rep</label><select id="drp"><option value="">All reps</option></select></div><div><label>Show</label><select id="dsel"><option value="">All deposits</option><option value="short"' + (p.short ? ' selected' : '') + '>Short deposits only</option></select></div></div></div><div class="card" id="db"><div class="empty ld">Loading...</div></div>');
+  var all = [];
+  function render() {
+    var onlyShort = $('#dsel').value === 'short', rep = $('#drp').value, f = $('#df').value, t = $('#dtt').value;
+    var rows = all.filter(function (d) { return (!onlyShort || d.shortfall > 0) && (!rep || d.repId === rep) && inRange(d.date, f, t); });
+    var short = rows.filter(function (d) { return d.shortfall > 0; }), dsum = rows.reduce(function (s, d) { return s + d.deposited; }, 0);
+    $('#db').innerHTML = totBar([['Deposited \u00b7 ' + rangeLabel(f, t), fmt(dsum)], ['Deposits', rows.length], ['Short deposits', short.length], ['Short amount', fmtN(short.reduce(function (s, d) { return s + d.shortfall; }, 0))]]) + '<h2><span>' + rows.length + ' deposits</span><span class="sub">' + short.length + ' short \u00b7 total deposited ' + fmt(dsum) + '</span></h2>' +
+      (rows.length ? '<ul class="list">' + rows.map(function (d) { return depositItem(d, true); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>');
+  }
+  function show(rows) {
+    all = rows;
+    var reps = {}; rows.forEach(function (d) { reps[d.repId] = d.repName; });
+    var cur = $('#drp').value;
+    $('#drp').innerHTML = '<option value="">All reps</option>' + Object.keys(reps).map(function (k) { return '<option value="' + esc(k) + '">' + esc(reps[k]) + '</option>'; }).join('');
+    $('#drp').value = cur;
+    render(); stamp();
+  }
+  function loadData() { return call('mgrDeposits').then(function (rows) { S.cache.deposits = rows; if (S.view === 'deposits') show(rows); }); }
+  $('#dsel').onchange = render; $('#drp').onchange = render; $('#df').oninput = render; $('#dtt').oninput = render;
+  bindQuick('dq', 'df', 'dtt', render);
+  S.refreshFn = loadData; bindRefresh(loadData);
+  if (S.cache.deposits) { show(S.cache.deposits); loadData().catch(function () {}); } else run(loadData());
+  startAuto(loadData, 60);
+};
+
+VIEWS.customers = function () {
+  set(toolbar('Customers') + '<div class="card"><h2>Add customer</h2><div class="row"><div><label>Name</label><input id="cn"></div><div><label>WhatsApp number</label>' + ccRow('cm', '') + '</div></div>' +
+    '<div class="row"><div><label>Sales rep</label><select id="cr"><option value="">Not assigned</option></select></div><div><label>Area</label><input id="ca" list="cal" autocomplete="off" placeholder="e.g. Deira"><datalist id="cal"></datalist></div></div><button class="btn" id="cadd">Add customer</button>' +
+    '<h3>Upload list (Excel or CSV)</h3><p class="mute small">Columns: <b>Customer Name, WhatsApp Number, Sales Rep Login ID, Area</b>. The first row is the heading. Existing numbers are updated with the rep and area given.</p>' +
+    '<div class="row"><input type="file" id="cf" accept=".xlsx,.xls,.csv,.txt"><button class="btn sec" id="tpl" style="margin-top:0">Download template</button></div>' +
+    '<textarea id="cp" placeholder="Or paste lines here: Name, WhatsApp number, rep login ID, area"></textarea><button class="btn sec" id="cup">Upload customers</button><div id="cres"></div></div>' +
+    sec('Customer list') + '<div class="card"><h2><span>Customers <span class="sub" id="ccount"></span></span><button class="btn sm sec" id="cxl" style="margin:0">Download Excel</button></h2><div class="filters"><div><label>Search</label><input id="cq" placeholder="Name, mobile, rep or area"></div><div><label>Sales rep</label><select id="crep"><option value="">All reps</option></select></div><div><label>Area</label><select id="carea"><option value="">All areas</option></select></div><div><label>Show</label><select id="cshow"><option value="active">Active only</option><option value="all">Including removed</option></select></div></div><div id="cl" class="mute" style="margin-top:10px">Loading...</div></div>');
+  var all = [], reps = [];
+  function repName(id) { var r = reps.find(function (x) { return x.id === id; }); return r ? r.name : (id || ''); }
+  // Areas of the active customers; with a rep selected in the filter, only that rep's areas.
+  function areas(rp) { var m = {}; all.forEach(function (c) { if (c.active && c.area && (!rp || (rp === '-' ? !c.rep : c.rep === rp))) m[c.area] = true; }); return Object.keys(m).sort(); }
+  function filtered() {
+    var q = $('#cq').value.trim().toLowerCase(), showRemoved = $('#cshow').value === 'all', ar = $('#carea').value, rp = $('#crep').value;
+    return all.filter(function (c) { return (showRemoved || c.active) && (!ar || c.area === ar) && (!rp || (rp === '-' ? !c.rep : c.rep === rp)) && (!q || (c.name + ' ' + c.mobile + ' ' + c.rep + ' ' + repName(c.rep) + ' ' + c.area).toLowerCase().indexOf(q) >= 0); });
+  }
+  function render() {
+    var ar = areas($('#crep').value), curA = $('#carea').value;
+    $('#cal').innerHTML = areas().map(function (a) { return '<option value="' + esc(a) + '">'; }).join('');
+    $('#carea').innerHTML = '<option value="">All areas</option>' + ar.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join(''); $('#carea').value = ar.indexOf(curA) >= 0 ? curA : '';
+    var rows = filtered();
+    // Sales rep filter with live counts of active customers per rep (and unassigned)
+    var curR = $('#crep').value, cnt = {}, none = 0; all.forEach(function (c) { if (!c.active) return; if (c.rep) cnt[c.rep] = (cnt[c.rep] || 0) + 1; else none++; });
+    $('#crep').innerHTML = '<option value="">All reps</option>' + reps.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + ' (' + (cnt[r.id] || 0) + ')</option>'; }).join('') + Object.keys(cnt).filter(function (id) { return !reps.some(function (r) { return r.id === id; }); }).map(function (id) { return '<option value="' + esc(id) + '">' + esc(id) + ' (' + cnt[id] + ')</option>'; }).join('') + '<option value="-">Not assigned (' + none + ')</option>'; $('#crep').value = curR;
+    $('#ccount').textContent = all.filter(function (c) { return c.active; }).length + ' active' + (rows.length !== all.length ? ' · ' + rows.length + ' shown' : '');
+    $('#cl').innerHTML = '<div class="tw"><table><tr><th>Customer</th><th>WhatsApp</th><th>Rep</th><th>Area</th><th></th></tr>' + rows.slice(0, 500).map(function (c) {
+      var extra = (c.mobiles || []).slice(1);
+      return '<tr><td><b>' + esc(c.name) + '</b>' + (c.active ? '' : ' <span class="chip bad">Removed</span>') + '<div class="mute small">' + esc(c.id) + '</div></td><td>' + (c.mobile ? esc(c.mobile) : '<span class="chip warn">no number</span>') + (extra.length ? '<div class="mute small">' + extra.map(function (m) { return esc(m.label) + ': ' + esc(m.mobile); }).join('<br>') + '</div>' : '') + '</td><td>' + esc(repName(c.rep)) + '</td><td>' + esc(c.area) + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn sm sec" data-ed="' + esc(c.id) + '">Edit</button> ' + (c.active ? '<button class="btn sm sec" data-rm="' + esc(c.id) + '">Remove</button>' : '<button class="btn sm sec" data-rs="' + esc(c.id) + '">Restore</button>') + '</td></tr>';
+    }).join('') + '</table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rm]'), function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-rm'); var c = all.find(function (x) { return x.id === id; }); ask('Remove customer', 'Remove <b>' + esc(c.name) + '</b> from the list? Past receipts are kept. You can restore later.', { yes: 'Remove', danger: true }).then(function (ok) { if (ok) run(call('mgrRemoveCustomer', { customerId: id }), 'Removed').then(reload); }); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rs]'), function (b) {
+      b.onclick = function () { run(call('mgrRestoreCustomer', { customerId: b.getAttribute('data-rs') }), 'Restored').then(reload); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-ed'); var c = all.find(function (x) { return x.id === id; });
+        var extra = (c.mobiles || []).slice(1).map(function (m) { return m.label + ': ' + m.mobile; }).join('\n');
+        ask('Edit customer', '', { yes: 'Save', fields: [{ key: 'name', label: 'Name', value: c.name }, { key: 'mobile', label: 'Main WhatsApp number', value: c.mobile, type: 'tel' }, { key: 'extra', label: 'Other numbers (one per line, "Accountant: 05x..." or with country code "Owner: 91xxxxxxxxxx")', value: extra, textarea: true, placeholder: 'Accountant: 0501234567' }, { key: 'rep', label: 'Sales rep', value: c.rep, options: [['', 'Not assigned']].concat(reps.map(function (r) { return [r.id, r.name]; })) }, { key: 'area', label: 'Area', value: c.area, list: areas() }] })
+          .then(function (v) { if (!v) return; run(call('mgrUpdateCustomer', { customerId: id, name: v.name, mobile: v.mobile, extraMobiles: v.extra, rep: v.rep, area: v.area }), 'Customer updated').then(reload); });
+      };
+    });
+  }
+  function reload() { S.customers = []; return run(call('mgrCustomers')).then(function (rows) { all = rows.sort(function (a, b) { return a.name.localeCompare(b.name); }); render(); }); }
+  $('#cq').oninput = render; $('#cshow').onchange = render; $('#carea').onchange = render; $('#crep').onchange = render;
+  $('#cxl').onclick = function () { loadXLSX().then(downloadExcel, function () { toast('Excel library could not be loaded. Check the internet connection.', true); }); };
+  function downloadExcel() {
+    var rows = filtered();
+    if (!rows.length) { toast('No customers to download', true); return; }
+    var head = ['Customer Name', 'WhatsApp Number', 'Sales Rep Login ID', 'Area', 'Rep Name', 'Other Numbers', 'Customer ID', 'Status', 'Added On'];
+    var data = [head].concat(rows.map(function (c) {
+      return [c.name, c.mobile || '', c.rep || '', c.area || '', repName(c.rep), (c.mobiles || []).slice(1).map(function (m) { return m.label + ': ' + m.mobile; }).join('; '), c.id, c.active ? 'Active' : 'Removed', c.addedAt ? String(c.addedAt).slice(0, 10) : ''];
+    }));
+    var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = [34, 16, 18, 16, 18, 30, 12, 10, 12].map(function (w) { return { wch: w }; });
+    ws['!autofilter'] = { ref: 'A1:I' + data.length };
+    XLSX.utils.book_append_sheet(wb, ws, 'Customers');
+    // Summary sheet: live COUNTIFS formulas on the Customers sheet.
+    var n = data.length, sum = [['Sales rep', 'Login ID', 'Area', 'Customers']], rp = {};
+    rows.forEach(function (c) { var k = c.rep || ''; rp[k] = rp[k] || {}; rp[k][c.area || ''] = true; });
+    Object.keys(rp).sort().forEach(function (k) {
+      var r = sum.length + 1;
+      sum.push([repName(k) || 'Not assigned', k, 'All areas', { f: 'COUNTIFS(Customers!$C$2:$C$' + n + ',"' + k + '",Customers!$H$2:$H$' + n + ',"Active")' }]);
+      Object.keys(rp[k]).sort().forEach(function (a) {
+        sum.push(['', k, a || '(no area)', { f: 'COUNTIFS(Customers!$C$2:$C$' + n + ',"' + k + '",Customers!$D$2:$D$' + n + ',"' + a + '",Customers!$H$2:$H$' + n + ',"Active")' }]);
+      });
+    });
+    sum.push([]); sum.push(['Total active', '', '', { f: 'COUNTIF(Customers!$H$2:$H$' + n + ',"Active")' }]);
+    sum.push(['Without WhatsApp number', '', '', { f: 'COUNTIFS(Customers!$B$2:$B$' + n + ',"",Customers!$H$2:$H$' + n + ',"Active")' }]);
+    var ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols'] = [{ wch: 24 }, { wch: 14 }, { wch: 18 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Summary');
+    XLSX.writeFile(wb, 'customers-' + today() + '.xlsx');
+    toast('Excel file downloaded');
+  }
+  call('mgrUsers').then(function (us) { reps = us.filter(function (u) { return u.role === 'rep' && u.active; }).map(function (u) { return { id: u.id, name: u.name }; }); $('#cr').innerHTML = '<option value="">Not assigned</option>' + reps.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + ' (' + esc(r.id) + ')</option>'; }).join(''); render(); });
+  $('#cadd').onclick = function () {
+    var n = $('#cn').value.trim(), m = ccJoin('cm');
+    if (!n) { toast('Enter the customer name', true); return; }
+    run(call('mgrAddCustomer', { name: n, mobile: m, rep: $('#cr').value, area: $('#ca').value }), 'Customer saved').then(function () { $('#cn').value = ''; $('#cm').value = ''; $('#ca').value = ''; reload(); });
+  };
+  $('#tpl').onclick = function () { download('customer-upload-template.csv', 'Customer Name,WhatsApp Number,Sales Rep Login ID,Area\nAl Noor Trading,0501234567,rep1,Deira\nGulf Pipes LLC,0559876543,rep1,Al Quoz'); };
+  $('#cf').onchange = function () {
+    var f = $('#cf').files[0]; if (!f) return;
+    var rd = new FileReader();
+    if (/\.xlsx?$/i.test(f.name)) {
+      rd.onload = function () { loadXLSX().then(function () { try { var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }); var ws = wb.Sheets[wb.SheetNames[0]]; var lines = XLSX.utils.sheet_to_csv(ws); $('#cp').value = lines; toast('File loaded. Press Upload customers.'); } catch (e) { toast('Could not read the Excel file', true); } }, function () { toast('Excel library could not be loaded. Check the internet connection.', true); }); };
+      rd.readAsArrayBuffer(f);
+    } else { rd.onload = function () { $('#cp').value = rd.result; toast('File loaded. Press Upload customers.'); }; rd.readAsText(f); }
+  };
+  $('#cup').onclick = function () {
+    var rows = parseCustomers($('#cp').value);
+    if (!rows.length) { toast('No valid lines found', true); return; }
+    ask('Upload customers', 'Upload <b>' + rows.length + '</b> customers?', { yes: 'Upload' }).then(function (ok) {
+      if (!ok) return;
+      run(call('mgrUploadCustomers', { rows: rows })).then(function (r) {
+        $('#cres').innerHTML = '<div class="box okbox">Added ' + r.added + ', updated ' + (r.updated || 0) + ', reactivated ' + r.reactivated + ', unchanged ' + r.skipped + '.' + (r.errors.length ? '<br>Problems:<br>' + r.errors.slice(0, 20).map(esc).join('<br>') : '') + '</div>';
+        $('#cp').value = ''; $('#cf').value = ''; reload();
+      });
+    });
+  };
+  reload();
+};
+function parseCustomers(text) {
+  var out = [];
+  var lines = String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+  if (!lines.length) return out;
+  function split(line) { var parts = [], cur = '', inq = false; for (var i = 0; i < line.length; i++) { var ch = line[i]; if (ch === '"') { inq = !inq; continue; } if (!inq && /[\t,;|]/.test(ch)) { parts.push(cur.trim()); cur = ''; } else cur += ch; } parts.push(cur.trim()); return parts; }
+  var head = split(lines[0]).map(function (h) { return h.toLowerCase(); });
+  var idx = { name: 0, mobile: 1, rep: 2, area: 3 }, hasHead = false, got = {};
+  // First matching heading wins, so the downloaded Excel (extra columns after the first four) uploads back correctly.
+  head.forEach(function (h, i) {
+    var k = /customer name|^name/.test(h) ? 'name' : /whatsapp|mobile|phone|number/.test(h) ? 'mobile' : /rep|sales/.test(h) ? 'rep' : /area|zone|region/.test(h) ? 'area' : (/customer/.test(h) ? 'name' : '');
+    if (k && !got[k]) { idx[k] = i; got[k] = true; hasHead = true; }
+  });
+  lines.slice(hasHead ? 1 : 0).forEach(function (line) {
+    var p = split(line); if (p.length < 2 && !hasHead) return;
+    var name = p[idx.name] || '', mobile = p[idx.mobile] || '';
+    if (/\d{9}/.test(p[0].replace(/\D/g, '')) && !/\d{9}/.test(p[1].replace(/\D/g, ''))) { name = p[1]; mobile = p[0]; }
+    if (name && (hasHead || /\d{9}/.test(mobile.replace(/\D/g, '')))) out.push({ name: name, mobile: /\d{9}/.test(mobile.replace(/\D/g, '')) ? mobile : '', rep: p[idx.rep] || '', area: p[idx.area] || '' });
+  });
+  return out;
+}
+
+var DESIG = ['Sales Executive', 'Senior Sales Executive', 'Sales Representative', 'Collection Executive', 'Branch Manager', 'Accountant', 'Driver'];
+VIEWS.users = function () {
+  set(toolbar('Users') + '<div class="card"><h2>Add user</h2><div class="row"><div><label>Full name</label><input id="un" placeholder="e.g. Mohammed Rafeek"></div><div><label>Designation</label><input id="ud" list="udl" autocomplete="off" placeholder="e.g. Sales Executive"><datalist id="udl">' + DESIG.map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist></div></div>' +
+    '<div class="row"><div><label>Login ID</label><input id="uid" autocapitalize="none" placeholder="lowercase, e.g. rafeek"></div><div><label>Phone (optional)</label>' + ccRow('uph', '') + '</div></div>' +
+    '<div class="row"><div><label>Starting password</label><input id="up"></div><div><label>Role</label><select id="ur"><option value="rep">Sales rep</option><option value="manager">Manager</option></select></div></div>' +
+    '<p class="mute small">The user is asked to change the password at first login.</p><button class="btn" id="uadd">Add user</button></div>' + sec('Team') + '<div class="card"><h2><span>Users <span class="sub" id="ucount"></span></span></h2><div id="ul" class="empty ld">Loading...</div></div>');
+  var rows = [];
+  function card(u) {
+    var me = u.id === S.user.id;
+    return '<div class="ucard' + (u.active ? '' : ' off') + '"><div class="top">' + avatar(u, 'md') + '<div style="min-width:0"><div class="nm">' + esc(u.name) + (me ? ' <span class="chip plain">you</span>' : '') + '</div><div class="ds">' + esc(u.designation || (u.role === 'manager' ? 'Manager' : 'Sales rep')) + '</div></div></div>' +
+      '<div class="facts"><span>Login ID</span><b>' + esc(u.id) + '</b><span>Role</span><b>' + (u.role === 'manager' ? 'Manager' : 'Sales rep') + (u.active ? '' : ' <span class="chip bad">Inactive</span>') + '</b>' + (u.phone ? '<span>Phone</span><b>' + esc(u.phone) + '</b>' : '') + '<span>Added</span><b>' + esc(dt(u.createdAt).slice(0, 10)) + '</b></div>' +
+      '<div class="acts"><button class="btn sm sec" data-ed="' + esc(u.id) + '">Edit</button><button class="btn sm sec" data-pw="' + esc(u.id) + '">Reset password</button>' +
+      (me ? '' : '<button class="btn sm sec ' + (u.active ? 'danger' : 'okl') + '" data-act="' + esc(u.id) + '" data-on="' + (u.active ? '0' : '1') + '">' + (u.active ? 'Deactivate' : 'Activate') + '</button>') + '</div></div>';
+  }
+  function draw() {
+    var sorted = rows.slice().sort(function (a, b) { return (b.active - a.active) || (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'manager' ? -1 : 1); });
+    $('#ucount').textContent = rows.filter(function (u) { return u.active; }).length + ' active';
+    $('#ul').className = ''; $('#ul').innerHTML = '<div class="ugrid">' + sorted.map(card).join('') + '</div>'; stamp();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-ed'), u = rows.find(function (x) { return x.id === id; });
+        ask('Edit ' + u.name, 'Login ID <b>' + esc(u.id) + '</b> and the role cannot be changed. Receipts already entered keep the name as it was.', { yes: 'Save', fields: [{ key: 'name', label: 'Full name', value: u.name }, { key: 'designation', label: 'Designation', value: u.designation, list: DESIG, placeholder: 'e.g. Sales Executive' }, { key: 'phone', label: 'Phone (optional)', value: u.phone, type: 'tel', placeholder: '05x xxx xxxx' }] })
+          .then(function (v) { if (!v) return; if (!v.name) { toast('Name is required', true); return; } run(call('mgrUpdateUser', { userId: id, name: v.name, designation: v.designation, phone: v.phone }), 'User updated').then(function () { if (id === S.user.id) { S.user.name = v.name; S.user.designation = v.designation; S.user.phone = v.phone; paintUser(); } reload(); }); });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pw]'), function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-pw'); ask('Reset password for ' + id, 'They will be asked to change it at next login.', { input: 'New password', required: 'Enter a password', yes: 'Reset' }).then(function (pw) { if (pw === null) return; run(call('mgrResetPassword', { userId: id, password: pw }), 'Password reset'); }); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-act'), on = b.getAttribute('data-on') === '1'; ask((on ? 'Activate ' : 'Deactivate ') + id, on ? 'The user can login again.' : 'The user cannot login. All their records are kept.', { yes: on ? 'Activate' : 'Deactivate', danger: !on }).then(function (ok) { if (ok) run(call('mgrSetUserActive', { userId: id, active: on }), 'Done').then(reload); }); };
+    });
+  }
+  function reload() { return run(call('mgrUsers')).then(function (r) { rows = r; draw(); }); }
+  $('#uadd').onclick = function () {
+    run(call('mgrAddUser', { userId: $('#uid').value, name: $('#un').value, designation: $('#ud').value, phone: ccJoin('uph'), password: $('#up').value, role: $('#ur').value }), 'User added').then(function () { $('#uid').value = $('#un').value = $('#up').value = $('#ud').value = $('#uph').value = ''; reload(); });
+  };
+  S.refreshFn = reload; bindRefresh(reload);
+  reload();
+};
+
+VIEWS.vouchers = function () {
+  set(toolbar('Voucher numbers') + '<div class="card"><p class="mute">Duplicate voucher numbers are rejected at entry. Gaps below are numbers between the first and last used voucher that were never entered. A gap usually means a receipt was written in the book but not entered in the app.</p><div id="vb" class="mute">Loading...</div></div>');
+  function loadData() {
+    return run(call('mgrVoucherGaps')).then(function (groups) {
+      $('#vb').innerHTML = groups.length ? groups.map(function (g) {
+        return '<div class="item"><div class="l1"><span>' + esc(g.repName) + (g.prefix ? ' <span class="chip plain">prefix "' + esc(g.prefix) + '"</span>' : '') + '</span><span class="chip ' + (g.gaps.length ? 'bad' : 'ok') + '">' + g.gaps.length + ' missing</span></div>' +
+          '<div class="l2"><span>Used ' + g.used + ' vouchers from ' + esc(g.first) + ' to ' + esc(g.last) + '</span></div>' +
+          (g.gaps.length ? '<div class="small" style="margin-top:6px;word-break:break-word">Missing: ' + g.gaps.map(esc).join(', ') + (g.gaps.length >= 300 ? ' ...' : '') + '</div>' : '') + '</div>';
+      }).join('') : '<div class="empty">No receipts yet</div>'; stamp();
+    });
+  }
+  S.refreshFn = loadData; bindRefresh(loadData);
+  loadData();
+};
+
+boot();
+</script>
+</body>
+</html>
