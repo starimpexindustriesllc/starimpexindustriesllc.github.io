@@ -255,6 +255,8 @@
     .login .card .lead { color:var(--mute); font-size:13px; font-weight:600; margin:-6px 0 2px; }
     .login .card label { margin-top:10px; }
     .login .card button.btn { margin-top:16px; }
+    .login .card button.forgot { display:block; margin:12px auto 0; padding:6px 10px; background:none; border:0; color:var(--brand); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+    .login .card button.forgot:hover { text-decoration:underline; }
     @media (max-height: 640px) { .login .logo .mark { display:none; } .login .logo .name { margin-top:0; } }
     /* password field with show/hide eye */
     .pw { position:relative; }
@@ -422,25 +424,48 @@
     .rgh .rgs { margin-left:auto; font-weight:800; font-size:16px; color:var(--brand); font-variant-numeric:tabular-nums; }
     .phoneonly { display:none; }
     @media (max-width: 640px) { .phoneonly { display:block; } .atabwrap { padding:8px; } .atabs button { padding:7px 12px; font-size:12.5px; } }
-    /* bottom bar: five tabs for the manager, six for a rep */
+    /* bottom bar: five tabs (manager and rep) */
     nav.bottom button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     nav.bottom[data-n="5"] button { font-size:11px; padding-top:10px; padding-bottom:9px; }
     nav.bottom[data-n="5"] button svg { width:23px; height:23px; }
     @media (max-width: 420px) { nav.bottom[data-n="6"] button { font-size:10px; padding-left:0; padding-right:0; } }
-    /* More page tiles for pages that are not in the bottom bar (phones and tablets only) */
-    .mtiles { display:none; }
-    @media (max-width: 899px) {
-      .mtiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-      .mtile { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; padding:12px 13px; background:var(--card); border:1px solid var(--edge); border-radius:16px; box-shadow:var(--shadow); cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); transition:transform .12s; }
-      .mtile:active { transform:scale(.97); }
-      .mtile .mi { flex:none; width:34px; height:34px; border-radius:11px; background:var(--soft); color:var(--brand); display:flex; align-items:center; justify-content:center; }
-      .mtile .mi svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-      .mtile .mt { min-width:0; max-width:100%; }
-      .mtile b, .mtile small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .mtile b { font-size:14px; line-height:1.25; }
-      .mtile small { margin-top:2px; color:var(--mute); font-size:11.5px; line-height:1.3; }
-    }
-    @media (min-width: 900px) { .toolbar.band + .mtiles + .card { position:relative; z-index:1; margin-top:-48px; } }
+    /* More page: grouped menu cards for the pages that are not in the bottom bar */
+    .card.mgroup { padding:6px 0 4px; overflow:hidden; margin-bottom:14px; }
+    .mgh { padding:10px 18px 4px; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--brand); }
+    .mrow { display:flex; align-items:center; gap:14px; width:100%; padding:12px 16px 12px 18px; background:none; border:0; text-align:left; font-family:inherit; color:var(--ink); cursor:pointer; position:relative; transition:background .12s; }
+    .mrow + .mrow::before { content:""; position:absolute; top:0; left:72px; right:16px; border-top:1px solid var(--line); }
+    .mrow:hover, .mrow:active { background:var(--soft); }
+    .mrow .mi { flex:none; width:40px; height:40px; border-radius:13px; color:#fff; display:flex; align-items:center; justify-content:center; background:var(--c); background:linear-gradient(140deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c)); box-shadow:0 6px 14px -8px var(--c), inset 0 1px 0 rgba(255,255,255,.25); }
+    .mrow .mi svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .mrow .mt { flex:1; min-width:0; }
+    .mrow b { display:block; font-size:15px; line-height:1.25; letter-spacing:-.01em; }
+    .mrow small { display:block; margin-top:2px; color:var(--mute); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .mrow svg.chev { flex:none; width:18px; height:18px; stroke:var(--mute); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
+    #umenu #umSet { border-bottom:1px solid var(--line); }
+    /* Settings: five icon tabs that always fit */
+    .card.segwrap { padding:6px; }
+    .seg5 { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; }
+    .seg5 button { display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; padding:9px 2px 8px; border:0; border-radius:14px; background:none; color:var(--mute); font-family:inherit; font-size:11.5px; font-weight:700; cursor:pointer; transition:background .15s, color .15s; }
+    .seg5 button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .seg5 button svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .seg5 button:hover { background:var(--soft); color:var(--ink); }
+    .seg5 button.on { background:linear-gradient(140deg,#1e6fd6,#0a52a8); color:#fff; box-shadow:0 8px 16px -10px rgba(10,82,168,.9); }
+    @media (min-width: 641px) { .seg5 button { flex-direction:row; justify-content:center; gap:8px; padding:11px 8px; font-size:13.5px; } .seg5 button svg { width:18px; height:18px; } }
+    /* Settings > Admin: manager access and erase data */
+    .accrow { padding:12px 0 6px; border-bottom:1px solid var(--line); }
+    .accw { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .accw b { display:block; font-size:14.5px; } .accw small { display:block; color:var(--mute); font-size:12px; }
+    #accSave { margin-top:14px; } #recSave { margin-top:0; }
+    .card.erase { border-color:var(--badbg); }
+    .card.erase h2::before { background:var(--bad) !important; }
+    .card.erase .btn.bad { margin-top:6px; }
+    .erwarn { margin:0; padding:10px 12px; border-radius:12px; background:var(--badbg); color:var(--bad); font-weight:700; font-size:13px; line-height:1.45; }
+    /* Settings > Account */
+    .acch { display:flex; align-items:center; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+    .acch b { display:block; font-size:18px; letter-spacing:-.01em; margin-bottom:5px; }
+    .akv > div { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; }
+    .akv > div span { color:var(--mute); } .akv > div b { text-align:right; }
+    .band .iconbtn svg { stroke-linecap:round; stroke-linejoin:round; }
     /* ---------------- dark mode (profile menu; remembered on this device). Login page always stays as is. */
     html.dark:not(.auth) { color-scheme:dark; --bg:#0b1529; --card:#131f36; --card2:#18263f; --ink:#eef2f8; --mute:#9aa7bd; --line:#26354f; --line2:#33456a; --edge:rgba(255,255,255,.07); --brand:#3b8df0; --brand1:#9ec2f3; --soft:#1a2b4a; --soft2:#22385e; --ok:#4ade80; --okbg:rgba(21,128,61,.22); --warn:#fbbf24; --warnbg:rgba(217,119,6,.2); --bad:#f87171; --badbg:rgba(220,74,61,.2); --track:#22314f; --hov:#1a2843; --tot:#17243d; --shadow:0 12px 30px -20px rgba(0,0,0,.75); --shadow2:0 20px 40px -18px rgba(0,0,0,.8); }
     html.dark:not(.auth) body::before { background:radial-gradient(900px 500px at 4% 108%,rgba(14,159,138,.2),transparent 60%),radial-gradient(900px 500px at 98% 95%,rgba(109,79,194,.24),transparent 60%),radial-gradient(900px 420px at 60% -12%,rgba(30,111,214,.32),transparent 60%); }
@@ -513,7 +538,7 @@
 <div id="app">
   <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" class="logo" role="img" aria-label="Star" viewBox="0 0 752.3 204.6"><g transform="translate(-44.76,422.73) scale(1,-1)"><path fill="currentColor" fill-rule="evenodd" d="M387.82 352.82 L438.90 352.82 C438.90 352.82 447.24 352.04 447.76 358.30 C448.28 364.55 445.68 365.86 440.72 365.86 C435.77 365.86 366.97 365.86 366.97 365.86 C366.97 365.86 353.42 363.51 345.60 354.91 C337.78 346.31 337.26 339.27 337.26 332.76 C337.26 326.24 337.26 320.51 337.26 320.51 C337.26 320.51 338.04 310.35 346.90 301.75 C355.76 293.15 365.15 293.15 372.96 293.15 C380.78 293.15 414.40 293.15 414.40 293.15 C414.40 293.15 424.57 289.76 423.78 276.72 C423.00 263.69 419.87 257.44 406.84 257.44 C393.81 257.44 349.25 257.44 349.25 257.44 C349.25 257.44 343.51 257.96 343.25 251.71 C342.99 245.45 347.68 244.67 353.16 244.67 C358.63 244.67 426.65 244.67 426.65 244.67 C439.28 246.41 452.06 252.37 456.47 265.05 C458.00 269.43 457.55 274.09 457.74 278.55 C458.06 286.05 458.05 292.94 456.62 296.79 C454.41 305.52 443.09 318.70 424.04 318.42 C405.80 318.16 392.90 318.68 387.17 318.42 C381.43 318.16 375.83 320.11 374.79 326.63 L374.27 343.18 C374.07 349.43 379.35 352.56 387.82 352.82"/><path fill="currentColor" fill-rule="evenodd" d="M511.93 396.30 L486.65 396.30 C486.65 396.30 476.87 397.08 476.87 386.91 C476.87 376.75 476.87 290.10 476.87 290.10 C476.87 290.10 479.08 263.64 494.46 253.48 C509.83 243.32 524.17 244.88 524.17 244.88 L552.71 244.88 C552.71 244.88 556.49 245.66 557.27 249.96 C558.05 254.26 555.18 257.13 550.75 257.13 C546.32 257.13 534.46 257.13 534.46 257.13 C534.46 257.13 518.83 258.69 517.65 278.63 C516.48 298.56 517.65 353.42 517.65 353.42 L537.07 353.42 C537.07 353.42 542.15 353.16 542.67 358.37 C543.19 363.58 542.54 364.89 539.68 365.41 C536.81 365.93 517.78 365.41 517.78 365.41 L517.78 391.21 C517.78 391.21 517.26 396.68 511.93 396.30"/><path fill="currentColor" fill-rule="evenodd" d="M600.49 353.61 C600.49 353.61 595.19 353.81 594.21 357.34 C593.23 360.87 593.43 365.18 597.15 365.57 C600.88 365.96 639.31 365.77 639.31 365.77 C665.06 365.77 682.79 349.58 684.21 324.00 C685.00 309.89 684.21 253.81 684.21 253.81 C684.21 253.81 684.02 245.18 675.39 245.18 C666.76 245.18 593.82 244.98 593.82 244.98 C575.85 246.70 569.31 260.02 569.31 270.28 L569.31 294.59 C569.31 309.08 582.44 322.04 597.94 322.04 L644.02 322.04 L644.02 343.61 C642.98 351.70 639.69 353.22 632.05 353.22 Z M636.12 302.31 L617.25 302.31 C617.25 302.31 607.81 302.53 607.81 294.71 C607.81 286.89 607.81 267.10 607.81 267.10 C607.81 267.10 608.04 257.89 616.56 257.89 C625.07 257.89 643.94 257.89 643.94 257.89 L643.94 292.41 C643.94 292.41 643.94 300.24 636.12 302.31"/><path fill="currentColor" fill-rule="evenodd" d="M702.98 255.14 L702.98 329.10 C705.41 347.16 724.01 364.70 741.22 364.90 L784.78 365.41 C784.78 365.41 791.60 363.89 791.09 359.10 C790.59 354.30 787.05 354.30 787.05 354.30 L754.48 354.30 C754.48 354.30 744.38 353.29 743.37 345.46 C742.36 337.64 743.37 255.01 743.37 255.01 C743.37 255.01 743.28 245.80 734.79 244.78 C727.47 244.03 711.06 244.98 711.06 244.98 C711.06 244.98 702.48 245.59 702.98 255.14"/><path fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="5" d="M276.42 416.73 L276.42 224.08"/><path fill="currentColor" d="M117.48 338.43 L137.67 399.69 L139.78 399.68 L159.30 338.43 L221.94 338.43 L222.57 336.40 L171.22 300.64 L193.00 242.64 L191.34 241.34 L137.82 277.63 L85.69 241.12 L84.01 242.40 L105.32 301.99 L50.76 336.38 L51.35 338.43 Z M158.61 336.20 L138.62 311.89 L138.69 311.81 L217.79 335.77 L218.40 336.20 Z M138.55 311.80 L138.51 311.75 L138.62 311.78 Z M138.51 311.75 L138.51 311.82 L56.95 336.20 L55.20 336.20 L107.26 303.39 L108.01 302.92 L107.90 302.61 L138.60 311.71 Z M138.51 312.03 L138.51 395.14 L119.34 336.97 L119.09 336.20 L118.29 336.20 L118.28 336.20 Z M168.57 301.50 C162.92 303.40 140.85 310.83 138.68 311.67 L138.33 311.21 L188.54 248.23 L168.84 300.67 L168.54 301.48 Z M137.62 280.20 L138.27 311.13 L89.72 246.65 L137.17 279.89 Z"/></g></svg><span class="sep"></span><div class="t" id="hTitle"><span style="display:none">Star Impex Industries LLC</span>Cash Collection<small>Cash collection</small></div></div><nav id="topnav"></nav><button class="u" id="hUser" style="display:none"></button></header>
   <div id="ushade"></div>
-  <div id="umenu"><div class="who"><span class="av big" id="umAv"></span><div><b id="umName"></b><span id="umRole"></span></div></div><button id="umPh"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="umPhT">Add profile photo</span></button><button id="umPx" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Remove photo</button><input type="file" id="umFile" accept="image/*" style="display:none"><button id="umTh"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="umThT">Dark mode</span></button><button id="umPw"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Change password</button><button id="umLo" class="lo"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 3h6v18h-6"/></svg>Logout</button></div>
+  <div id="umenu"><div class="who"><span class="av big" id="umAv"></span><div><b id="umName"></b><span id="umRole"></span></div></div><button id="umSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button><button id="umPh"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="umPhT">Add profile photo</span></button><button id="umPx" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Remove photo</button><input type="file" id="umFile" accept="image/*" style="display:none"><button id="umTh"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="umThT">Dark mode</span></button><button id="umPw"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Change password</button><button id="umLo" class="lo"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M13 3h6v18h-6"/></svg>Logout</button></div>
   <div class="shell"><aside id="side"></aside><main id="main"></main></div>
   <nav class="bottom" id="nav" style="display:none"></nav>
 </div>
@@ -572,7 +597,8 @@ var ICON = {
   users: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   vouchers: '<svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 7v10M16 7v10"/></svg>',
   refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
-  analysis: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="14" width="3" height="4" rx="1"/></svg>'
+  analysis: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="14" width="3" height="4" rx="1"/></svg>',
+  settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
 };
 
 var toastT;
@@ -595,7 +621,7 @@ function ask(title, body, opts) {
     $('#mNo').onclick = function () { done(null); };
     $('#mYes').onclick = function () {
       if (opts.input) { var v = $('#mIn').value.trim(); if (opts.required && !v) { toast(opts.required, true); return; } done(v || ''); }
-      else if (opts.fields) { var o = {}; opts.fields.forEach(function (f) { o[f.key] = f.type === 'tel' ? ccJoin('mf-' + f.key) : $('#mf-' + f.key).value.trim(); }); done(o); }
+      else if (opts.fields) { var o = {}; opts.fields.forEach(function (f) { o[f.key] = f.type === 'tel' ? ccJoin('mf-' + f.key) : f.type === 'password' ? $('#mf-' + f.key).value : $('#mf-' + f.key).value.trim(); }); done(o); }
       else done(true);
     };
   });
@@ -647,9 +673,40 @@ function showLogin(msg) {
   $('#main').innerHTML = pipesSvg() + '<div class="login"><div class="logo"><div class="mark">' + document.querySelector('header .logo').outerHTML + '</div><div class="name">' + esc($('#hTitle').firstChild.textContent) + '</div><div class="tag">Pipes &amp; Fittings · Cash Collection</div></div><div class="card"><h2>Sign in</h2><div class="lead">Use the login ID the manager gave you</div>' +
     (msg ? '<div class="box warnbox">' + esc(msg) + '</div>' : '') +
     '<label>Login ID</label><input id="lId" autocapitalize="none" autocomplete="username"><label>Password</label>' + pwField('lPw', 'current-password') +
-    '<button class="btn" id="lGo">Sign in</button></div></div>';
+    '<button class="btn" id="lGo">Sign in</button><button type="button" class="forgot" id="lForgot">Forgot password?</button></div></div>';
   $('#lGo').onclick = doLogin; $('#lPw').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
+  $('#lForgot').onclick = forgotFlow;
   bindEyes();
+}
+// Forgot password: the administrator gets a 6-digit code at the company Gmail and sets a new password with it.
+// Everyone else is reset by a manager from the Users page.
+function forgotFlow() {
+  ask('Forgot password', 'Enter your login ID. If it is the administrator login, a 6-digit code is emailed to the company Gmail.', { input: 'Login ID', value: $('#lId').value.trim(), required: 'Enter your login ID', yes: 'Email me a code' }).then(function (id) {
+    if (!id) return;
+    busy(true);
+    rpc({ fn: 'forgot', id: id }, 'forgotPasswordApi', [id]).then(function (s) {
+      busy(false);
+      var r; try { r = JSON.parse(s); } catch (e) { toast('Bad response', true); return; }
+      if (!r.ok) { toast(r.error, true); return; }
+      if (!r.data.admin) { ask('Ask your manager', 'Only the administrator password is reset by email. Your manager can reset your password from the Users page.', { noCancel: true, yes: 'OK' }); return; }
+      codeStep(id, r.data);
+    }, function (e) { busy(false); toast(e.message || 'Network error', true); });
+  });
+}
+function codeStep(id, d) {
+  ask('Enter the code', 'Code sent to <b>' + esc(d.to) + '</b>. It works for ' + d.minutes + ' minutes.', { yes: 'Save new password', fields: [{ key: 'code', label: '6-digit code', placeholder: '123456' }, { key: 'pw', label: 'New password', type: 'password' }, { key: 'pw2', label: 'Repeat new password', type: 'password' }] }).then(function (v) {
+    if (!v) return;
+    if (v.pw.length < 4) { toast('Password must be at least 4 characters', true); codeStep(id, d); return; }
+    if (v.pw !== v.pw2) { toast('Passwords do not match', true); codeStep(id, d); return; }
+    busy(true);
+    rpc({ fn: 'resetpw', id: id, code: v.code, pw: v.pw }, 'resetPasswordApi', [id, v.code, v.pw]).then(function (s) {
+      busy(false);
+      var r; try { r = JSON.parse(s); } catch (e) { toast('Bad response', true); return; }
+      if (!r.ok) { toast(r.error, true); if (/^Wrong code/.test(r.error)) codeStep(id, d); return; }
+      $('#lId').value = id; $('#lPw').value = ''; $('#lPw').focus();
+      toast('Password changed. Sign in with the new password.');
+    }, function (e) { busy(false); toast(e.message || 'Network error', true); });
+  });
 }
 var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYEOFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.3A10 10 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.2 3.7M6.6 6.6A16 16 0 0 0 2 12s3.5 6 10 6a9.7 9.7 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -715,12 +772,12 @@ function changePasswordFlow() {
   });
 }
 function avatarInner(u) {
-  var ini = String(u.name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+  var ini = String(u.name || '?').trim().split(/\s+/).filter(function (w) { return /[a-z0-9]/i.test(w[0]); }).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || '?';
   return u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc(ini);
 }
 function avatar(u, cls) { return '<span class="av ' + (cls || '') + '">' + avatarInner(u) + '</span>'; }
 function paintUser() {
-  var role = S.user.role === 'manager' ? 'Manager' : 'Sales rep';
+  var role = roleName(S.user.role);
   $('#hUser').innerHTML = avatar(S.user) + '<span class="un">' + esc(S.user.name) + '</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'; $('#hUser').style.display = '';
   $('#umAv').innerHTML = avatarInner(S.user);
   $('#umName').textContent = S.user.name; $('#umRole').textContent = (S.user.designation || role) + ' \u00b7 ' + S.user.id;
@@ -767,9 +824,10 @@ function afterLogin() {
   $('#umPx').onclick = function () { userMenu(false); ask('Remove photo', 'Remove your profile photo?', { yes: 'Remove', danger: true }).then(function (ok) { if (ok) run(call('setPhoto', { dataUrl: '' }), 'Photo removed').then(function () { S.user.photo = ''; paintUser(); }); }); };
   $('#umTh').onclick = function () { store('cc_theme', isDark() ? 'light' : 'dark'); applyTheme(); userMenu(false); };
   $('#umPw').onclick = function () { userMenu(false); changePasswordFlow(); };
+  $('#umSet').onclick = function () { userMenu(false); go('settings'); };
   $('#umLo').onclick = function () { userMenu(false); ask('Logout', 'Logout from this phone?', { yes: 'Logout', danger: true }).then(function (ok) { if (ok) logout(); }); };
   if (S.user.mustChangePw) { viewForcePw(); return; }
-  buildNav(); go(S.user.role === 'manager' ? 'dash' : 'home');
+  buildNav(); go(isMgr() ? 'dash' : 'home');
 }
 
 // ------------------------------------------------------------ modes, dates, WhatsApp helpers
@@ -843,19 +901,27 @@ function viewForcePw() {
   };
 }
 
+// ------------------------------------------------------------ roles
+// admin = everything a manager has, plus Settings > Admin (manager access, erase data) and user deactivation.
+function isMgr() { return !!S.user && (S.user.role === 'manager' || S.user.role === 'admin'); }
+function isAdmin() { return !!S.user && S.user.role === 'admin'; }
+// Key settings areas the administrator switches on per manager: app, analysis, backup, log.
+function can(k) { return !!S.user && (S.user.perms || []).indexOf(k) >= 0; }
+function roleName(r) { return r === 'admin' ? 'Administrator' : r === 'manager' ? 'Manager' : 'Sales rep'; }
+
 // ------------------------------------------------------------ navigation
 var NAV = {
-  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['history', 'History', 'history'], ['mycust', 'Customers', 'customers'], ['more', 'More', 'more']],
-  // 5th field 1 = top menu only (wide screens). On phones those pages open from tiles at the top of More,
-  // so the bottom bar keeps five tabs.
-  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['vouchers', 'Vouchers', 'vouchers', '', 1], ['more', 'More', 'more']]
+  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['history', 'History', 'history'], ['mycust', 'Customers', 'customers']],
+  // 5th field: 1 = top menu only (wide screens; on phones these pages are listed on the More page),
+  // 2 = phone bottom bar only. Settings is not a tab: it opens from the profile menu (tap your name).
+  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['vouchers', 'Vouchers', 'vouchers', '', 1], ['more', 'More', 'more', '', 2]]
 };
 function buildNav() {
-  var items = NAV[S.user.role] || NAV.rep, bottom = items.filter(function (i) { return !i[4]; });
-  S.navMore = items.filter(function (i) { return i[4]; }).map(function (i) { return i[0]; });
+  var items = isMgr() ? NAV.manager : NAV.rep, bottom = items.filter(function (i) { return i[4] !== 1; });
+  S.navMore = items.filter(function (i) { return i[4] === 1; }).map(function (i) { return i[0]; });
   function btn(i, short) { return '<button data-v="' + i[0] + '">' + ICON[i[2]] + '<span>' + (short && i[3] ? i[3] : i[1]) + '</span></button>'; }
   $('#nav').innerHTML = bottom.map(function (i) { return btn(i, true); }).join(''); $('#nav').setAttribute('data-n', bottom.length);
-  $('#side').innerHTML = ''; $('#topnav').innerHTML = items.map(function (i) { return btn(i); }).join('');
+  $('#side').innerHTML = ''; $('#topnav').innerHTML = items.filter(function (i) { return i[4] !== 2; }).map(function (i) { return btn(i); }).join('');
   $('#nav').style.display = '';
   Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
 }
@@ -1215,27 +1281,101 @@ VIEWS.mycust = function () {
   if (S.customers.length) { show2(S.customers); reload().catch(function () {}); } else run(reload());
 };
 
+// More (manager's phone bottom bar): only the pages that are not in the bottom bar. Settings, backup and the
+// activity log are under the profile menu (tap your name) > Settings.
 VIEWS.more = function () {
-  var mgr = S.user.role === 'manager';
-  // Change password, theme and logout live in the profile menu (tap your name at the top), not here.
-  // Phone and tablet: tiles for the pages that are not in the bottom bar (wide screens have them in the top menu).
-  var MT = { customers: ['Customers', 'List, areas, upload'], users: ['Users', 'Sales reps and logins'], vouchers: ['Vouchers', 'Missing voucher numbers'] };
-  var tiles = (S.navMore || []).filter(function (v) { return MT[v]; }).map(function (v) { return [v, MT[v][0], MT[v][1], ICON[v]]; });
-  if (mgr) tiles.splice(1, 0, ['cashreps', 'Cash with reps', 'Who holds what now', KIC.cash]);
-  var tileHtml = tiles.length ? '<div class="mtiles">' + tiles.map(function (t) { return '<button class="mtile" data-go="' + t[0] + '"><span class="mi">' + t[3] + '</span><span class="mt"><b>' + esc(t[1]) + '</b><small>' + esc(t[2]) + '</small></span></button>'; }).join('') + '</div>' : '';
-  set(toolbar('More', '', 'Account, backup, settings and activity') + tileHtml + '<div class="card"><h2>Account</h2><div style="display:flex;align-items:center;gap:12px">' + avatar(S.user, 'md') + '<div><b>' + esc(S.user.name) + '</b><div class="mute small">' + esc(S.user.designation || (mgr ? 'Manager' : 'Sales rep')) + ' · ' + esc(S.user.id) + (S.user.phone ? ' · ' + esc(S.user.phone) : '') + '</div></div></div>' +
-    '<p class="mute small" style="margin:12px 0 0">Change password, light or dark mode and logout: tap your name at the top of the screen.</p></div>' +
-    (mgr ? '<div class="card"><h2>Backup</h2><p class="mute">All data lives in your Google Sheet. A backup copy is made automatically every night into the "Cash Collection Backups" folder in your Drive (last 30 nights kept, plus one copy per month for a year). You can also make one now.</p>' +
-      '<button class="btn sec" id="bk">Make backup copy now</button><div id="bkres"></div>' +
-      '<h3>Export</h3><div class="row"><button class="btn sec" id="exr">Receipts CSV</button><button class="btn sec" id="exd">Deposits CSV</button></div></div>' +
-      '<div class="card"><h2>Settings</h2><div id="setf" class="mute">Loading...</div></div>' +
-      '<div class="card"><h2>Activity log <span class="sub link" id="logMore">See more ›</span></h2><div id="logf" style="display:none"></div><div id="logb" class="mute">Loading...</div></div>' : ''));
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  function row(v, title, sub, icon, col) {
+    return '<button class="mrow" data-go="' + v + '"><span class="mi" style="--c:' + col + '">' + icon + '</span><span class="mt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + CHEV + '</button>';
+  }
+  var groups = [
+    ['Cash', [row('cashreps', 'Cash with reps', 'Held by each rep now', KIC.cash, '#0e9f8a'), row('vouchers', 'Vouchers', 'Missing voucher numbers', ICON.vouchers, '#1e6fd6')]],
+    ['Team and customers', [row('customers', 'Customers', 'List, areas and upload', ICON.customers, '#6d4fc2'), row('users', 'Users', 'Sales reps and logins', ICON.users, '#d97706')]]
+  ];
+  set(toolbar('More', '', 'Pages and tools') + groups.map(function (g) { return '<div class="card mgroup"><div class="mgh">' + esc(g[0]) + '</div>' + g[1].join('') + '</div>'; }).join(''));
   $('#refresh').style.display = 'none';
   bindGo();
-  if (!mgr) return;
+};
+
+// Settings (profile menu > Settings, on phones and on Windows). Manager: the tabs the administrator has switched on
+// for them (app settings, analysis settings, backup and export, activity log) plus Account. Administrator: all of
+// them plus Admin (manager access, erase data). Sales rep: account only.
+var SLIDERS = '<svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+var CLOUD = '<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.7 8.5 4 4 0 0 1 17 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>';
+var SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+var SETTABS = [['app', 'App', SLIDERS], ['analysis', 'Analysis', ICON.analysis], ['backup', 'Backup', CLOUD], ['log', 'Activity', ICON.history], ['admin', 'Admin', SHIELD], ['account', 'Account', ICON.users]];
+function setTabs() { return SETTABS.filter(function (t) { return t[0] === 'account' || (t[0] === 'admin' ? isAdmin() : can(t[0])); }); }
+function accountCard() {
+  var role = roleName(S.user.role);
+  function kv(k, v) { return '<div><span>' + k + '</span><b>' + (v ? esc(v) : '<i class="mute">Not set</i>') + '</b></div>'; }
+  return '<div class="card acct"><div class="acch">' + avatar(S.user, 'big') + '<div><b>' + esc(S.user.name) + '</b><span class="chip plain">' + role + '</span></div></div>' +
+    '<div class="akv">' + kv('Login ID', S.user.id) + kv('Designation', S.user.designation) + kv('Phone', S.user.phone) + '</div>' +
+    '<p class="mute small" style="margin:14px 0 0">Profile photo, light or dark mode, change password and logout are in the menu under your name, top right.</p></div>';
+}
+VIEWS.settings = function (p) {
+  var tabs = isMgr() ? setTabs() : [];
+  if (tabs.length < 2) { set(toolbar('Settings', '', 'Your account') + accountCard()); $('#refresh').style.display = 'none'; return; }
+  var tab = (p && p.tab) || S.setTab || tabs[0][0];
+  if (!tabs.some(function (t) { return t[0] === tab; })) tab = tabs[0][0];
+  S.setTab = tab;
+  set(toolbar('Settings', '', isAdmin() ? 'App, analysis, backup, activity and access' : 'Your settings') + '<div class="card segwrap"><div class="seg5" style="grid-template-columns:repeat(' + tabs.length + ',minmax(0,1fr))">' + tabs.map(function (t) { return '<button data-st="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[2] + '<span>' + t[1] + '</span></button>'; }).join('') + '</div></div><div id="setb"></div>');
+  $('#refresh').style.display = 'none';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { go('settings', { tab: b.getAttribute('data-st') }); }; });
+  SETF[tab]($('#setb'));
+};
+var SETF = {};
+SETF.account = function (box) { box.innerHTML = accountCard(); };
+// Administrator: which key settings each manager may use, and erasing the data entered so far.
+SETF.admin = function (box) {
+  box.innerHTML = '<div class="card"><h2>Manager access</h2><p class="mute small" style="margin-top:-6px">Switch on what each manager may use. Managers always keep the daily pages (receipts, deposits, customers, users). Only you can deactivate users.</p><div id="acl" class="empty ld">Loading...</div></div>' +
+    '<div class="card"><h2>Password recovery</h2><p class="mute small" style="margin-top:-6px">"Forgot password?" on the login page emails a 6-digit code here, for administrator logins only. Leave blank to use the Google account that runs the app.</p>' +
+    '<label>Recovery email</label><div class="row"><div><input id="recE" type="email" autocomplete="off" placeholder="name@gmail.com"></div><div style="flex:0 0 auto"><button class="btn sec" id="recSave">Save</button></div></div><div class="mute small" id="recNow"></div></div>' +
+    '<div class="card erase"><h2>Erase data</h2><p class="mute small" style="margin-top:-6px">Removes what was entered so far, for example after testing. A backup copy is made first. Users, logins and settings are kept.</p>' +
+    '<div class="chks"><label class="chk"><input type="checkbox" id="erR">Receipts and deposits</label><label class="chk"><input type="checkbox" id="erC">Customers</label><label class="chk"><input type="checkbox" id="erL">Activity log</label></div>' +
+    '<button class="btn bad" id="erGo">Erase selected data</button><div id="erRes"></div></div>';
+  var data = null;
+  function draw() {
+    if (!data.managers.length) { $('#acl').className = 'empty'; $('#acl').textContent = 'No managers yet'; return; }
+    $('#acl').className = '';
+    $('#acl').innerHTML = data.managers.map(function (m) {
+      return '<div class="accrow"><div class="accw">' + avatar({ name: m.name }, '') + '<div><b>' + esc(m.name) + '</b><small>' + esc(m.id) + (m.active ? '' : ' · inactive') + '</small></div></div><div class="chks">' +
+        data.perms.map(function (pm) { return '<label class="chk"><input type="checkbox" data-u="' + esc(m.id) + '" data-k="' + pm.key + '"' + (m.perms.indexOf(pm.key) >= 0 ? ' checked' : '') + '>' + esc(pm.label) + '</label>'; }).join('') + '</div></div>';
+    }).join('') + '<button class="btn" id="accSave">Save access</button>';
+    $('#accSave').onclick = function () {
+      var list = data.managers.map(function (m) { return { userId: m.id, perms: Array.prototype.filter.call(document.querySelectorAll('[data-u="' + m.id + '"]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-k'); }) }; });
+      run(call('admSetAccess', { list: list }), 'Access saved').then(function (d) { data = d; draw(); });
+    };
+  }
+  function showRec() { $('#recNow').textContent = data.recoveryEmail ? 'Codes go to ' + data.recoveryEmail : 'Email permission not approved yet in the script editor.'; }
+  run(call('admAccess')).then(function (d) { data = d; draw(); showRec(); }).catch(function (e) { $('#acl').textContent = e.message; });
+  $('#recSave').onclick = function () { run(call('admSaveRecovery', { email: $('#recE').value.trim() }), 'Recovery email saved').then(function (d) { data = d; $('#recE').value = ''; showRec(); }); };
+  $('#erGo').onclick = function () {
+    var what = { receipts: $('#erR').checked, customers: $('#erC').checked, log: $('#erL').checked };
+    var names = [what.receipts && 'receipts and deposits', what.customers && 'customers', what.log && 'activity log'].filter(Boolean);
+    if (!names.length) { toast('Tick what to erase', true); return; }
+    ask('Erase ' + names.join(', '), '<p class="erwarn">This removes all ' + esc(names.join(', ')) + ' for everyone. A backup copy is saved in your Drive first.' + (what.receipts ? ' Every rep\'s cash in hand goes back to zero.' : '') + '</p>',
+      { yes: 'Erase', danger: true, fields: [{ key: 'confirm', label: 'Type ERASE to confirm', placeholder: 'ERASE' }, { key: 'password', label: 'Your password', type: 'password' }] })
+      .then(function (v) {
+        if (!v) return;
+        run(call('admErase', { what: what, confirm: v.confirm, password: v.password }), 'Data erased').then(function (d) {
+          S.cache = {}; S.customers = []; saveSnap();
+          $('#erRes').innerHTML = '<div class="box okbox">Erased: ' + esc(d.erased.join(', ')) + '. <a href="' + esc(d.url) + '" target="_blank">Open the backup copy</a></div>';
+          ['erR', 'erC', 'erL'].forEach(function (id) { $('#' + id).checked = false; });
+        });
+      });
+  };
+};
+SETF.analysis = function (box) { box.innerHTML = '<div class="card" id="anset"></div>'; anSettingsForm($('#anset')); };
+SETF.backup = function (box) {
+  box.innerHTML = '<div class="card"><h2>Backup</h2><p class="mute">All data lives in your Google Sheet. A backup copy is made automatically every night into the "Cash Collection Backups" folder in your Drive (last 30 nights kept, plus one copy per month for a year). You can also make one now.</p>' +
+    '<button class="btn sec" id="bk">Make backup copy now</button><div id="bkres"></div>' +
+    '<h3>Export</h3><div class="row"><button class="btn sec" id="exr">Receipts CSV</button><button class="btn sec" id="exd">Deposits CSV</button></div></div>';
   $('#bk').onclick = function () { run(call('mgrBackup'), 'Backup created').then(function (d) { $('#bkres').innerHTML = '<div class="box okbox">Backup copy created. <a href="' + esc(d.url) + '" target="_blank">Open it</a></div>'; }); };
   $('#exr').onclick = function () { run(call('mgrReceipts', {})).then(function (rows) { csv('receipts', ['id', 'repId', 'repName', 'customer', 'mobile', 'amount', 'mode', 'modeText', 'voucher', 'createdAt', 'confirmedAt', 'rejectedAt', 'rejectNote', 'status', 'cancelReason', 'depositId', 'originalAmount', 'amendLog'], rows); }); };
   $('#exd').onclick = function () { run(call('mgrDeposits')).then(function (rows) { csv('deposits', ['id', 'repId', 'repName', 'date', 'receiptCount', 'receiptsTotal', 'carryForwardIn', 'expected', 'deposited', 'shortfall', 'remarks', 'createdAt'], rows); }); };
+};
+SETF.app = function (box) {
+  box.innerHTML = '<div class="card"><h2>App settings</h2><div id="setf" class="mute">Loading...</div></div>';
   call('mgrSettings').then(function (s) {
     $('#setf').innerHTML = '<label>Customer WhatsApp messages</label><select id="s_cm"><option value="0"' + (s.customer_messages ? '' : ' selected') + '>Off - receipts save without a number, no message, no customer confirmation</option><option value="1"' + (s.customer_messages ? ' selected' : '') + '>On - send a WhatsApp receipt with a confirm link (number required)</option></select>' +
       '<label>Company name (shown to customers)</label><input id="s_cn" value="' + esc(s.company_name) + '">' +
@@ -1248,6 +1388,9 @@ VIEWS.more = function () {
       run(call('mgrSaveSettings', { customer_messages: $('#s_cm').value === '1', company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; S.cache = {}; saveSnap(); });
     };
   }).catch(function (e) { $('#setf').textContent = e.message; });
+};
+SETF.log = function (box) {
+  box.innerHTML = '<div class="card"><h2>Activity log <span class="sub link" id="logMore">See more ›</span></h2><div id="logf" style="display:none"></div><div id="logb" class="mute">Loading...</div></div>';
   // Activity log: the last 5 meaningful entries (logins hidden). "See more" opens filters and up to 50 entries.
   // The full log stays in the Sheet (Log tab) and in the backups.
   var LOGT = [['', 'Everything except logins'], ['receipts', 'Receipts'], ['deposits', 'Deposits'], ['customers', 'Customers'], ['users', 'Users and passwords'], ['system', 'Settings and backups'], ['logins', 'Logins'], ['all', 'Everything']];
@@ -1406,7 +1549,7 @@ VIEWS.cashreps = function () {
 
 // ---- Analysis (manager): reports in tabs. Numbers (holding period, limits, top-N, working days, default periods,
 // which reports show) come from the Analysis settings, stored as Settings keys and shared by every manager.
-var ANTABS = [['byday', 'By day'], ['holding', 'Holding'], ['cheques', 'Cheques due'], ['customers', 'Customers'], ['top', 'Top customers'], ['recon', 'Reconciliation'], ['settings', 'Settings']];
+var ANTABS = [['byday', 'By day'], ['holding', 'Holding'], ['cheques', 'Cheques due'], ['customers', 'Customers'], ['top', 'Top customers'], ['recon', 'Reconciliation']];
 var AN = {};
 function anSet() { return S.settings || {}; }
 function pill(c, t) { return '<span class="pill" style="--c:' + c + '">' + t + '</span>'; }
@@ -1436,14 +1579,17 @@ function anStart(load) { S.refreshFn = load; bindRefresh(load); load().catch(noo
 
 VIEWS.analysis = function (p) {
   var off = String(anSet().an_off || '').split(',');
-  var tabs = ANTABS.filter(function (t) { return t[0] === 'settings' || off.indexOf(t[0]) < 0; });
+  var tabs = ANTABS.filter(function (t) { return off.indexOf(t[0]) < 0; });
+  if (!tabs.length) tabs = ANTABS.slice(0, 1);
   var tab = (p && p.tab) || S.anTab || tabs[0][0];
   if (!tabs.some(function (t) { return t[0] === tab; })) tab = tabs[0][0];
   S.anTab = tab;
-  set(toolbar('Analysis', '', 'Branch reports · ' + longDate()) + '<div class="card atabwrap"><div class="atabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="anctl"></div></div><div id="an"><div class="card"><div class="empty ld">Loading...</div></div></div>');
+  // Gear: Analysis settings now live under profile menu > Settings > Analysis; this is a shortcut to them.
+  set(toolbar('Analysis', can('analysis') ? '<span class="iconbtn" data-go="settings" data-p=\'{"tab":"analysis"}\' title="Analysis settings">' + ICON.settings + '</span>' : '', 'Branch reports · ' + longDate()) + '<div class="card atabwrap"><div class="atabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="anctl"></div></div><div id="an"><div class="card"><div class="empty ld">Loading...</div></div></div>');
   Array.prototype.forEach.call(document.querySelectorAll('.atabs button'), function (b) { b.onclick = function () { go('analysis', { tab: b.getAttribute('data-t') }); }; });
   var on = document.querySelector('.atabs button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   S.renderFn = null;
+  bindGo();
   AN[tab]();
 };
 
@@ -1488,7 +1634,7 @@ AN.holding = function () {
         return '<tr><td>' + dmy(x.date) + '</td><td><b>' + esc(x.customer) + '</b></td><td>' + esc(x.repName) + '</td><td>' + MLBL[x.mode] + '</td><td>' + esc(x.voucher) + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td class="n">' + pill('#dc4a3d', x.days + ' d') + '</td></tr>';
       }).join('');
       $('#an').innerHTML = totBar([['Held over ' + n + ' days', fmt(d.late.amount)], ['Receipts over the limit', d.late.count], ['Receipts not deposited', d.total]]) +
-        '<div class="card flat">' + tbl(head, body) + '<div class="mute small anote">Not deposited = cash and cheque receipts not yet in a deposit (shortfalls carried from deposits are on the Cash with reps page). Avg days to deposit and Deposited late cover receipts deposited in the last 90 days. Holding period: ' + n + ' days (Settings tab). Tap a rep for the receipts.</div></div>' +
+        '<div class="card flat">' + tbl(head, body) + '<div class="mute small anote">Not deposited = cash and cheque receipts not yet in a deposit (shortfalls carried from deposits are on the Cash with reps page). Avg days to deposit and Deposited late cover receipts deposited in the last 90 days. Holding period: ' + n + ' days (Settings > Analysis). Tap a rep for the receipts.</div></div>' +
         sec('Receipts held longer than ' + n + ' days') + '<div class="card flat">' + (late.length ? tbl(rh, rb) : '<div class="empty">No receipt is held longer than ' + n + ' days</div>') + '</div>';
     });
   }
@@ -1557,7 +1703,7 @@ AN.customers = function () {
       }).join('');
       $('#anc').innerHTML = sec('No collection for a while') + '<div class="card flat"><div class="seg nseg"><button data-w="1" class="' + (which === 1 ? 'on' : '') + '">' + d.d1 + '+ days (' + d.over1 + ')</button><button data-w="2" class="' + (which === 2 ? 'on' : '') + '">' + d.d2 + '+ days (' + d.over2 + ')</button></div>' +
         (rows.length ? tbl(head, body) : '<div class="empty">No customer has gone ' + lim + ' days without paying</div>') +
-        '<div class="mute small anote">Customers who paid at least once and have not paid for ' + lim + ' days or more. ' + d.never + ' of ' + d.customers + ' active customers have never paid through the app. Tap a customer for the full history. Limits are set in the Settings tab.</div></div>';
+        '<div class="mute small anote">Customers who paid at least once and have not paid for ' + lim + ' days or more. ' + d.never + ' of ' + d.customers + ' active customers have never paid through the app. Tap a customer for the full history. Limits are set in Settings > Analysis.</div></div>';
       Array.prototype.forEach.call(document.querySelectorAll('.nseg button'), function (b) { b.onclick = function () { which = S.anNoc = Number(b.getAttribute('data-w')); load(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-cust]'), function (r) { r.onclick = function () { hist(r.getAttribute('data-cust')); window.scrollTo(0, 0); }; });
       stamp();
@@ -1578,7 +1724,7 @@ AN.top = function () {
         return '<tr class="click" data-topc="' + esc(x.id || '') + '"><td><b>' + esc(x.name) + '</b></td><td class="n">' + (i + 1) + '</td><td class="n">' + x.count + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td><span class="shbar"><i style="width:' + (x.amount / max * 100).toFixed(1) + '%"></i></span>' + x.share + '%</td><td>' + dmy(x.last) + '</td></tr>';
       }).join('');
       $('#an').innerHTML = totBar([['Top ' + d.n + ' · ' + rangeLabel(d.from, d.to), fmt(d.topTotal)], ['Share of all collections', d.topShare + '%'], ['All collections', fmtN(d.total)], ['Customers who paid', d.customers]]) +
-        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No collections in this period</div>') + '<div class="mute small anote">All modes, active receipts. Tap a customer for the full history. The number of customers listed is set in the Settings tab.</div></div>';
+        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No collections in this period</div>') + '<div class="mute small anote">All modes, active receipts. Tap a customer for the full history. The number of customers listed is set in Settings > Analysis.</div></div>';
       Array.prototype.forEach.call(document.querySelectorAll('[data-topc]'), function (r) { r.onclick = function () { var id = r.getAttribute('data-topc'); if (!id) return; S.anCust = id; go('analysis', { tab: 'customers' }); }; });
     });
   }
@@ -1609,29 +1755,28 @@ AN.recon = function () {
 };
 
 // Analysis settings (manager only; apply to every manager)
-AN.settings = function () {
-  $('#anctl').innerHTML = '';
+// Analysis settings form, shown on Settings > Analysis (profile menu). box = the card to fill.
+function anSettingsForm(box) {
   var s = anSet(), wd = String(s.work_days || '1,2,3,4,5,6').split(','), off = String(s.an_off || '').split(',');
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], RANGES = [['today', 'Today'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year']];
   function sel(id, v, keys) { return '<select id="' + id + '">' + RANGES.filter(function (r) { return keys.indexOf(r[0]) >= 0; }).map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === v ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>'; }
-  $('#an').innerHTML = '<div class="card"><h2>Analysis settings</h2><p class="mute small" style="margin-top:-6px">These apply to every manager.</p>' +
+  box.innerHTML = '<h2>Analysis settings</h2><p class="mute small" style="margin-top:-6px">These apply to every manager.</p>' +
     '<div class="row"><div><label>Holding period (days)</label><input id="s_hd" type="number" min="1" max="60" value="' + esc(s.holding_days || 5) + '"></div><div><label>Top customers to list</label><input id="s_tn" type="number" min="5" max="100" value="' + esc(s.top_n || 20) + '"></div></div>' +
     '<div class="row"><div><label>No collection: first limit (days)</label><input id="s_n1" type="number" min="7" max="365" value="' + esc(s.nocoll_days_1 || 60) + '"></div><div><label>No collection: second limit (days)</label><input id="s_n2" type="number" min="7" max="730" value="' + esc(s.nocoll_days_2 || 90) + '"></div></div>' +
     '<label>Working days (By day grid)</label><div class="chks">' + DAYS.map(function (n, i) { return '<label class="chk"><input type="checkbox" data-wd="' + (i + 1) + '"' + (wd.indexOf(String(i + 1)) >= 0 ? ' checked' : '') + '>' + n + '</label>'; }).join('') + '</div>' +
     '<div class="row"><div><label>By day opens on</label>' + sel('s_rb', s.an_range_byday, ['week', 'lastweek', 'month', 'lastmonth']) + '</div><div><label>Top customers opens on</label>' + sel('s_rt', s.an_range_top, ['month', 'lastmonth', 'year']) + '</div><div><label>Reconciliation opens on</label>' + sel('s_rr', s.an_range_recon, ['today', 'week', 'lastweek', 'month', 'lastmonth']) + '</div></div>' +
-    '<label>Reports shown</label><div class="chks">' + ANTABS.filter(function (t) { return t[0] !== 'settings'; }).map(function (t) { return '<label class="chk"><input type="checkbox" data-tab="' + t[0] + '"' + (off.indexOf(t[0]) < 0 ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</div>' +
+    '<label>Reports shown</label><div class="chks">' + ANTABS.map(function (t) { return '<label class="chk"><input type="checkbox" data-tab="' + t[0] + '"' + (off.indexOf(t[0]) < 0 ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</div>' +
     '<button class="btn" id="s_an">Save analysis settings</button>' +
-    '<p class="mute small">Holding period: receipts kept longer are flagged on the Holding tab and the Cash with reps page. No-collection limits: the two lists on the Customers tab. Working days: the columns of the By day grid (a day off still appears when money came in).</p></div>';
+    '<p class="mute small">Holding period: receipts kept longer are flagged on the Holding tab and the Cash with reps page. No-collection limits: the two lists on the Customers tab. Working days: the columns of the By day grid (a day off still appears when money came in).</p>';
   $('#s_an').onclick = function () {
     var wdays = Array.prototype.filter.call(document.querySelectorAll('[data-wd]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-wd'); });
     var offs = Array.prototype.filter.call(document.querySelectorAll('[data-tab]'), function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-tab'); });
     if (!wdays.length) { toast('Pick at least one working day', true); return; }
-    if (offs.length >= ANTABS.length - 1) { toast('Keep at least one report', true); return; }
+    if (offs.length >= ANTABS.length) { toast('Keep at least one report', true); return; }
     run(call('mgrSaveAnalysis', { holding_days: $('#s_hd').value, top_n: $('#s_tn').value, nocoll_days_1: $('#s_n1').value, nocoll_days_2: $('#s_n2').value, work_days: wdays.join(','), an_off: offs.join(','), an_range_byday: $('#s_rb').value, an_range_top: $('#s_rt').value, an_range_recon: $('#s_rr').value }), 'Analysis settings saved')
-      .then(function (ns) { S.settings = ns; S.anRange = null; saveSnap(); go('analysis', { tab: 'settings' }); });
+      .then(function (ns) { S.settings = ns; S.anRange = null; saveSnap(); anSettingsForm(box); });
   };
-  S.refreshFn = function () { return Promise.resolve(); }; bindRefresh(S.refreshFn);
-};
+}
 
 VIEWS.receipts = function (p) {
   set(toolbar('Receipts') + '<div class="card">' + quickBar('rq') + '<div class="filters"><div><label>From</label><input id="ff" type="date"></div><div><label>To</label><input id="ft" type="date"></div>' +
@@ -1857,18 +2002,23 @@ var DESIG = ['Sales Executive', 'Senior Sales Executive', 'Sales Representative'
 VIEWS.users = function () {
   set(toolbar('Users') + '<div class="card"><h2>Add user</h2><div class="row"><div><label>Full name</label><input id="un" placeholder="e.g. Mohammed Rafeek"></div><div><label>Designation</label><input id="ud" list="udl" autocomplete="off" placeholder="e.g. Sales Executive"><datalist id="udl">' + DESIG.map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist></div></div>' +
     '<div class="row"><div><label>Login ID</label><input id="uid" autocapitalize="none" placeholder="lowercase, e.g. rafeek"></div><div><label>Phone (optional)</label>' + ccRow('uph', '') + '</div></div>' +
-    '<div class="row"><div><label>Starting password</label><input id="up"></div><div><label>Role</label><select id="ur"><option value="rep">Sales rep</option><option value="manager">Manager</option></select></div></div>' +
+    '<div class="row"><div><label>Starting password</label><input id="up"></div><div><label>Role</label><select id="ur"><option value="rep">Sales rep</option><option value="manager">Manager</option>' + (isAdmin() ? '<option value="admin">Administrator</option>' : '') + '</select></div></div>' +
     '<p class="mute small">The user is asked to change the password at first login.</p><button class="btn" id="uadd">Add user</button></div>' + sec('Team') + '<div class="card"><h2><span>Users <span class="sub" id="ucount"></span></span></h2><div id="ul" class="empty ld">Loading...</div></div>');
   var rows = [];
+  // Managers add users, edit details and reset passwords; only the administrator deactivates or reactivates a
+  // login and changes an administrator account.
+  var RORD = { admin: 0, manager: 1, rep: 2 };
   function card(u) {
-    var me = u.id === S.user.id;
-    return '<div class="ucard' + (u.active ? '' : ' off') + '"><div class="top">' + avatar(u, 'md') + '<div style="min-width:0"><div class="nm">' + esc(u.name) + (me ? ' <span class="chip plain">you</span>' : '') + '</div><div class="ds">' + esc(u.designation || (u.role === 'manager' ? 'Manager' : 'Sales rep')) + '</div></div></div>' +
-      '<div class="facts"><span>Login ID</span><b>' + esc(u.id) + '</b><span>Role</span><b>' + (u.role === 'manager' ? 'Manager' : 'Sales rep') + (u.active ? '' : ' <span class="chip bad">Inactive</span>') + '</b>' + (u.phone ? '<span>Phone</span><b>' + esc(u.phone) + '</b>' : '') + '<span>Added</span><b>' + esc(dt(u.createdAt).slice(0, 10)) + '</b></div>' +
-      '<div class="acts"><button class="btn sm sec" data-ed="' + esc(u.id) + '">Edit</button><button class="btn sm sec" data-pw="' + esc(u.id) + '">Reset password</button>' +
-      (me ? '' : '<button class="btn sm sec ' + (u.active ? 'danger' : 'okl') + '" data-act="' + esc(u.id) + '" data-on="' + (u.active ? '0' : '1') + '">' + (u.active ? 'Deactivate' : 'Activate') + '</button>') + '</div></div>';
+    var me = u.id === S.user.id, locked = u.role === 'admin' && !isAdmin();
+    return '<div class="ucard' + (u.active ? '' : ' off') + '"><div class="top">' + avatar(u, 'md') + '<div style="min-width:0"><div class="nm">' + esc(u.name) + (me ? ' <span class="chip plain">you</span>' : '') + '</div><div class="ds">' + esc(u.designation || roleName(u.role)) + '</div></div></div>' +
+      '<div class="facts"><span>Login ID</span><b>' + esc(u.id) + '</b><span>Role</span><b>' + roleName(u.role) + (u.active ? '' : ' <span class="chip bad">Inactive</span>') + '</b>' + (u.phone ? '<span>Phone</span><b>' + esc(u.phone) + '</b>' : '') + '<span>Added</span><b>' + esc(dt(u.createdAt).slice(0, 10)) + '</b></div>' +
+      (locked ? '' : '<div class="acts"><button class="btn sm sec" data-ed="' + esc(u.id) + '">Edit</button><button class="btn sm sec" data-pw="' + esc(u.id) + '">Reset password</button>' +
+      (me || !isAdmin() ? '' : '<button class="btn sm sec ' + (u.active ? 'danger' : 'okl') + '" data-act="' + esc(u.id) + '" data-on="' + (u.active ? '0' : '1') + '">' + (u.active ? 'Deactivate' : 'Activate') + '</button>') + '</div>') + '</div>';
   }
   function draw() {
-    var sorted = rows.slice().sort(function (a, b) { return (b.active - a.active) || (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'manager' ? -1 : 1); });
+    // First administrator: a manager may add one while none exists; after that only the administrator can.
+    if (!isAdmin() && !$('#ur option[value="admin"]') && !rows.some(function (u) { return u.role === 'admin' && u.active; })) $('#ur').insertAdjacentHTML('beforeend', '<option value="admin">Administrator (first one)</option>');
+    var sorted = rows.slice().sort(function (a, b) { return (b.active - a.active) || (a.role === b.role ? a.name.localeCompare(b.name) : (RORD[a.role] || 0) - (RORD[b.role] || 0)); });
     $('#ucount').textContent = rows.filter(function (u) { return u.active; }).length + ' active';
     $('#ul').className = ''; $('#ul').innerHTML = '<div class="ugrid">' + sorted.map(card).join('') + '</div>'; stamp();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) {
