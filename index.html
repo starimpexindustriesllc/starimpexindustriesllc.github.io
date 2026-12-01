@@ -393,6 +393,38 @@
     .logl li > div { flex:1; min-width:0; font-size:13.5px; font-weight:500; overflow-wrap:anywhere; }
     .logl li > small { flex:none; color:var(--mute); font-weight:700; font-size:11.5px; white-space:nowrap; margin-top:2px; }
     .card h2 .sub.link { color:var(--brand); }
+    /* analysis page */
+    .atabwrap { padding:10px 12px; }
+    .atabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:2px; }
+    .atabs::-webkit-scrollbar { display:none; }
+    .atabs button { flex:none; padding:8px 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--card2); color:var(--mute); font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; white-space:nowrap; transition:background .15s, color .15s; }
+    .atabs button:hover { color:var(--ink); border-color:var(--line2); }
+    .atabs button.on { background:#0a52a8; border-color:#0a52a8; color:#fff; box-shadow:0 4px 10px -4px rgba(10,82,168,.6); }
+    #anctl:not(:empty) { margin-top:12px; padding-top:12px; border-top:1px solid var(--edge); }
+    #anctl label:first-child { margin-top:0; }
+    .anote { padding:10px 6px 0; }
+    table.recon th.off, table.recon td.off { background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(15,31,61,.04) 6px 12px); }
+    table.recon th.td { color:#0e9f8a; }
+    table.recon td.hc[style] { background-color:rgba(14,159,138,.12); background-color:rgba(14,159,138,calc(.06 + var(--h) * .3)); font-weight:700; }
+    table.recon tr.xd td { opacity:.55; text-decoration:line-through; }
+    table.recon tr.xd td:last-child { text-decoration:none; }
+    table.recon td.rm { white-space:normal; min-width:140px; max-width:280px; color:var(--mute); font-size:12.5px; }
+    .nseg { margin:4px 4px 10px; max-width:420px; }
+    .shbar { display:inline-block; vertical-align:middle; width:70px; height:8px; border-radius:6px; background:var(--track); overflow:hidden; margin-right:8px; }
+    .shbar i { display:block; height:100%; background:linear-gradient(90deg,#0a52a8,#2dd4bf); border-radius:6px; }
+    .chks { margin-top:2px; }
+    .chk { display:inline-flex; align-items:center; gap:7px; margin:0 6px 8px 0; padding:7px 12px; border:1.5px solid var(--line); border-radius:999px; font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; background:var(--card); }
+    .chk input { width:auto; margin:0; accent-color:#0a52a8; }
+    /* receipts not yet deposited, grouped by rep */
+    .rgrp { margin-top:12px; }
+    .rgh { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:9px 12px; background:var(--tot); border-radius:12px; }
+    .rgh .rav { margin-right:2px; }
+    .rgh .rgs { margin-left:auto; font-weight:800; font-size:16px; color:var(--brand); font-variant-numeric:tabular-nums; }
+    .phoneonly { display:none; }
+    @media (max-width: 640px) { .phoneonly { display:block; } .atabwrap { padding:8px; } .atabs button { padding:7px 12px; font-size:12.5px; } }
+    /* eight items in the manager's bottom bar */
+    nav.bottom button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    @media (max-width: 420px) { nav.bottom button { font-size:9px; letter-spacing:-.02em; padding-left:0; padding-right:0; } }
     /* ---------------- dark mode (profile menu; remembered on this device). Login page always stays as is. */
     html.dark:not(.auth) { color-scheme:dark; --bg:#0b1529; --card:#131f36; --card2:#18263f; --ink:#eef2f8; --mute:#9aa7bd; --line:#26354f; --line2:#33456a; --edge:rgba(255,255,255,.07); --brand:#3b8df0; --brand1:#9ec2f3; --soft:#1a2b4a; --soft2:#22385e; --ok:#4ade80; --okbg:rgba(21,128,61,.22); --warn:#fbbf24; --warnbg:rgba(217,119,6,.2); --bad:#f87171; --badbg:rgba(220,74,61,.2); --track:#22314f; --hov:#1a2843; --tot:#17243d; --shadow:0 12px 30px -20px rgba(0,0,0,.75); --shadow2:0 20px 40px -18px rgba(0,0,0,.8); }
     html.dark:not(.auth) body::before { background:radial-gradient(900px 500px at 4% 108%,rgba(14,159,138,.2),transparent 60%),radial-gradient(900px 500px at 98% 95%,rgba(109,79,194,.24),transparent 60%),radial-gradient(900px 420px at 60% -12%,rgba(30,111,214,.32),transparent 60%); }
@@ -453,6 +485,11 @@
     html.dark:not(.auth) a { color:#7fb3f5; }
     html.dark:not(.auth) .card.hero::before { background:linear-gradient(180deg,#5aa2f5,#1e6fd6); }
     html.dark:not(.auth) .card.hero .big { color:#7fb3f5; }
+    html.dark:not(.auth) .atabs button.on { background:#1e6fd6; border-color:#1e6fd6; }
+    html.dark:not(.auth) table.recon th.off, html.dark:not(.auth) table.recon td.off { background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.035) 6px 12px); }
+    html.dark:not(.auth) table.recon th.td { color:#2dd4bf; }
+    html.dark:not(.auth) table.recon td.hc[style] { background-color:rgba(45,212,191,calc(.06 + var(--h) * .26)); }
+    html.dark:not(.auth) .rgh .rgs { color:#7fb3f5; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   </style>
 </head>
@@ -518,7 +555,8 @@ var ICON = {
   customers: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 22 19"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   vouchers: '<svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 7v10M16 7v10"/></svg>',
-  refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>'
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+  analysis: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="14" width="3" height="4" rx="1"/></svg>'
 };
 
 var toastT;
@@ -734,10 +772,12 @@ function rangeFor(key) {
   if (key === 'lastweek') { d = new Date(n); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7); var e = new Date(d); e.setDate(e.getDate() + 6); return [ymd(d), ymd(e)]; }
   if (key === 'month') return [t.slice(0, 8) + '01', t];
   if (key === 'lastmonth') { d = new Date(n.getFullYear(), n.getMonth() - 1, 1); var e2 = new Date(n.getFullYear(), n.getMonth(), 0); return [ymd(d), ymd(e2)]; }
+  if (key === 'year') return [t.slice(0, 4) + '-01-01', t];
   return ['', ''];
 }
-var QUICK = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['all', 'All']];
-function quickBar(id) { return '<div class="quick" id="' + id + '">' + QUICK.map(function (q) { return '<button data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
+var QUICK = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year'], ['all', 'All']];
+// keys: which chips to show (default: all except This year, as on the Receipts and Deposits pages).
+function quickBar(id, keys) { return '<div class="quick" id="' + id + '">' + QUICK.filter(function (q) { return keys ? keys.indexOf(q[0]) >= 0 : q[0] !== 'year'; }).map(function (q) { return '<button data-q="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
 // Wires the quick-range chips to a From/To pair of date inputs. Exactly one chip lights up: the one pressed, or
 // (after typing dates) the first chip whose range matches. On a Monday "Today" and "This week" give the same
 // dates, so matching alone would light both.
@@ -790,7 +830,7 @@ function viewForcePw() {
 // ------------------------------------------------------------ navigation
 var NAV = {
   rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['history', 'History', 'history'], ['mycust', 'Customers', 'customers'], ['more', 'More', 'more']],
-  manager: [['dash', 'Dashboard', 'dash'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers'], ['users', 'Users', 'users'], ['vouchers', 'Vouchers', 'vouchers'], ['more', 'More', 'more']]
+  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers'], ['users', 'Users', 'users'], ['vouchers', 'Vouchers', 'vouchers'], ['more', 'More', 'more']]
 };
 function buildNav() {
   var items = NAV[S.user.role] || NAV.rep;
@@ -1336,6 +1376,235 @@ VIEWS.cashreps = function () {
   startAuto(refresh, 45);
 };
 
+// ---- Analysis (manager): reports in tabs. Numbers (holding period, limits, top-N, working days, default periods,
+// which reports show) come from the Analysis settings, stored as Settings keys and shared by every manager.
+var ANTABS = [['byday', 'By day'], ['holding', 'Holding'], ['cheques', 'Cheques due'], ['customers', 'Customers'], ['top', 'Top customers'], ['recon', 'Reconciliation'], ['settings', 'Settings']];
+var AN = {};
+function anSet() { return S.settings || {}; }
+function pill(c, t) { return '<span class="pill" style="--c:' + c + '">' + t + '</span>'; }
+function nil(v, f) { return v ? (f ? f(v) : fmtN(v)) : '<span class="nil">–</span>'; }
+function shortDate(d) { var x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + x.getDate(); }
+function dmy(d) { return d ? dt(String(d).slice(0, 10)) : ''; }
+function tbl(head, body, foot) { return '<div class="tw0"><table class="recon"><thead>' + head + '</thead><tbody>' + body + (foot || '') + '</tbody></table></div>'; }
+function noop() {}
+// Period chips + From/To inside the tab's control area. Remembers the last period per tab for this visit.
+function anPeriod(keys, def, onChange) {
+  $('#anctl').innerHTML = quickBar('aq', keys) + '<div class="filters"><div><label>From</label><input id="af" type="date"></div><div><label>To</label><input id="at" type="date"></div></div>';
+  var r = (S.anRange && S.anRange[S.anTab]) || rangeFor(def);
+  $('#af').value = r[0]; $('#at').value = r[1];
+  function ch() { if (!$('#af').value || !$('#at').value) return; S.anRange = S.anRange || {}; S.anRange[S.anTab] = [$('#af').value, $('#at').value]; onChange().catch(noop); }
+  bindQuick('aq', 'af', 'at', ch);
+  $('#af').onchange = ch; $('#at').onchange = ch;
+  return function () { return { from: $('#af').value, to: $('#at').value }; };
+}
+function anLoad(report, params, render) {
+  var box = $('#an');
+  if (!box.querySelector('table')) box.innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>';
+  return call('mgrAnalysis', Object.assign({ report: report }, params || {})).then(function (d) {
+    if (S.view !== 'analysis') return; render(d); bindGo(); stamp();
+  }, function (e) { box.innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; throw e; });
+}
+function anStart(load) { S.refreshFn = load; bindRefresh(load); load().catch(noop); }
+
+VIEWS.analysis = function (p) {
+  var off = String(anSet().an_off || '').split(',');
+  var tabs = ANTABS.filter(function (t) { return t[0] === 'settings' || off.indexOf(t[0]) < 0; });
+  var tab = (p && p.tab) || S.anTab || tabs[0][0];
+  if (!tabs.some(function (t) { return t[0] === tab; })) tab = tabs[0][0];
+  S.anTab = tab;
+  set(toolbar('Analysis', '', 'Branch reports · ' + longDate()) + '<div class="card atabwrap"><div class="atabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="anctl"></div></div><div id="an"><div class="card"><div class="empty ld">Loading...</div></div></div>');
+  Array.prototype.forEach.call(document.querySelectorAll('.atabs button'), function (b) { b.onclick = function () { go('analysis', { tab: b.getAttribute('data-t') }); }; });
+  var on = document.querySelector('.atabs button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  S.renderFn = null;
+  AN[tab]();
+};
+
+// (A) Collections per rep per day
+AN.byday = function () {
+  var get = anPeriod(['week', 'lastweek', 'month', 'lastmonth'], anSet().an_range_byday || 'week', load);
+  function load() {
+    return anLoad('byday', get(), function (d) {
+      var max = 0; d.rows.forEach(function (r) { r.cells.forEach(function (c) { if (c.amount > max) max = c.amount; }); });
+      var head = '<tr><th>Sales rep</th>' + d.dates.map(function (x) { return '<th class="n' + (x.work ? '' : ' off') + (x.date === today() ? ' td' : '') + '">' + shortDate(x.date) + '</th>'; }).join('') + '<th class="n">Total</th></tr>';
+      var body = d.rows.map(function (r, i) {
+        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, from: d.from, to: d.to })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td>' + r.cells.map(function (c, j) {
+          var x = d.dates[j];
+          return '<td class="n hc' + (x.work ? '' : ' off') + '"' + (c.amount && max ? ' style="--h:' + (c.amount / max).toFixed(2) + '" title="' + c.count + ' receipt' + (c.count === 1 ? '' : 's') + '"' : '') + '>' + (x.future ? '' : nil(c.amount)) + '</td>';
+        }).join('') + '<td class="n cl">' + fmtN(r.total) + '</td></tr>';
+      }).join('') || '<tr><td colspan="' + (d.dates.length + 2) + '"><div class="empty">No sales reps</div></td></tr>';
+      var foot = '<tr class="tot"><td>Total</td>' + d.dayTotals.map(function (v, j) { return '<td class="n">' + (d.dates[j].future ? '' : fmtN(v)) + '</td>'; }).join('') + '<td class="n cl">' + fmtN(d.total) + '</td></tr>';
+      $('#an').innerHTML = '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">' + d.count + ' receipt' + (d.count === 1 ? '' : 's') + ', all modes, ' + esc(rangeLabel(d.from, d.to)) + '. A dash means nothing was collected that day; the deeper the colour, the bigger the day. Days off are shown only when money came in. Tap a rep for the receipts.</div></div>';
+    });
+  }
+  anStart(load);
+};
+
+// (B) Holding: receipts not yet deposited, flagged after the holding period; deposit habits per rep
+AN.holding = function () {
+  $('#anctl').innerHTML = '';
+  function load() {
+    return anLoad('holding', {}, function (d) {
+      var n = d.holdingDays;
+      var head = '<tr><th>Sales rep</th><th class="n"><span class="lg">Not deposited</span><span class="sm">In hand</span></th><th class="n"><span class="lg">Held over ' + n + ' days</span><span class="sm">Over ' + n + ' d</span></th><th class="n">Oldest</th><th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Deposited late</span><span class="sm">Late</span></th></tr>';
+      var body = d.reps.map(function (r, i) {
+        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, status: 'pending' })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td>' +
+          '<td class="n">' + (r.pendingCount ? r.pendingCount + ' · ' + fmtN(r.pendingAmount) : nil(0)) + '</td>' +
+          '<td class="n">' + (r.lateCount ? pill('#dc4a3d', r.lateCount + ' · ' + fmtN(r.lateAmount)) : nil(0)) + '</td>' +
+          '<td class="n">' + (r.oldest === null ? nil(0) : pill(r.oldest > n ? '#dc4a3d' : r.oldest > 1 ? '#d97706' : '#475569', r.oldest + ' d')) + '</td>' +
+          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td>' +
+          '<td class="n">' + (r.depositedCount ? (r.lateDeposited ? pill('#d97706', r.lateDeposited + ' of ' + r.depositedCount) : '0 of ' + r.depositedCount) : nil(0)) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6"><div class="empty">No sales reps</div></td></tr>';
+      var late = d.receipts.filter(function (x) { return x.days > n; });
+      var rh = '<tr><th>Received</th><th>Customer</th><th>Sales rep</th><th>Mode</th><th>Voucher</th><th class="n">Amount</th><th class="n">Days held</th></tr>';
+      var rb = late.map(function (x) {
+        return '<tr><td>' + dmy(x.date) + '</td><td><b>' + esc(x.customer) + '</b></td><td>' + esc(x.repName) + '</td><td>' + MLBL[x.mode] + '</td><td>' + esc(x.voucher) + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td class="n">' + pill('#dc4a3d', x.days + ' d') + '</td></tr>';
+      }).join('');
+      $('#an').innerHTML = totBar([['Held over ' + n + ' days', fmt(d.late.amount)], ['Receipts over the limit', d.late.count], ['Receipts not deposited', d.total]]) +
+        '<div class="card flat">' + tbl(head, body) + '<div class="mute small anote">Not deposited = cash and cheque receipts not yet in a deposit (shortfalls carried from deposits are on the Cash with reps page). Avg days to deposit and Deposited late cover receipts deposited in the last 90 days. Holding period: ' + n + ' days (Settings tab). Tap a rep for the receipts.</div></div>' +
+        sec('Receipts held longer than ' + n + ' days') + '<div class="card flat">' + (late.length ? tbl(rh, rb) : '<div class="empty">No receipt is held longer than ' + n + ' days</div>') + '</div>';
+    });
+  }
+  anStart(load);
+};
+
+// (C) Cheques due: cheques in hand by cheque date
+AN.cheques = function () {
+  $('#anctl').innerHTML = '';
+  function status(x) {
+    if (x.days === null) return pill('#475569', 'no date');
+    if (x.days < 0) return pill('#dc4a3d', 'due ' + (-x.days) + ' d ago');
+    if (x.days === 0) return pill('#d97706', 'due today');
+    if (x.days <= 7) return pill('#6d4fc2', 'in ' + x.days + ' d');
+    return pill('#475569', 'post-dated · ' + x.days + ' d');
+  }
+  function load() {
+    return anLoad('cheques', {}, function (d) {
+      var head = '<tr><th>Cheque date</th><th>Status</th><th>Customer</th><th>Sales rep</th><th>Cheque no · bank</th><th class="n">Amount</th><th>Received</th></tr>';
+      var body = d.list.map(function (x) {
+        return '<tr><td>' + (x.chequeDate ? dmy(x.chequeDate) : '<span class="nil">–</span>') + '</td><td>' + status(x) + '</td><td><b>' + esc(x.customer) + '</b></td><td>' + esc(x.repName) + '</td><td>' + esc(x.chequeNo || '–') + (x.bank ? ' · ' + esc(x.bank) : '') + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td>' + dmy(x.received) + '</td></tr>';
+      }).join('');
+      $('#an').innerHTML = totBar([['Due now (deposit them)', fmt(d.due.amount)], ['Due in the next 7 days', fmtN(d.week.amount)], ['Post-dated, later', fmtN(d.later.amount)], ['Cheques in hand', d.count + ' · ' + fmtN(d.total)]]) +
+        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No cheques in hand</div>') + '<div class="mute small anote">Cheques received and not yet in a deposit, earliest cheque date first. "Due" means the cheque date has come and it can go to the bank.</div></div>';
+    });
+  }
+  anStart(load);
+};
+
+// (D) Customers: one customer's history, and customers with no collection for a while
+AN.customers = function () {
+  $('#anctl').innerHTML = '<label style="margin-top:0">Customer history</label><input id="acq" list="acl" autocomplete="off" placeholder="Type a customer name"><datalist id="acl"></datalist>';
+  $('#an').innerHTML = '<div id="ach"></div><div id="anc"><div class="card"><div class="empty ld">Loading...</div></div></div>';
+  var custs = S.cache.anCusts || [], which = S.anNoc || 1;
+  function fill() { $('#acl').innerHTML = custs.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); }
+  if (custs.length) fill(); else call('mgrCustomers').then(function (rows) { custs = S.cache.anCusts = rows.sort(function (a, b) { return a.name.localeCompare(b.name); }); if (S.view === 'analysis' && $('#acl')) fill(); }).catch(noop);
+  $('#acq').onchange = function () { var v = $('#acq').value.trim().toLowerCase(), c = custs.find(function (x) { return x.name.toLowerCase() === v; }); if (c) hist(c.id); };
+  function hist(id) {
+    S.anCust = id;
+    $('#ach').innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>';
+    return call('mgrAnalysis', { report: 'history', customerId: id }).then(function (d) {
+      if (S.view !== 'analysis' || !$('#ach')) return;
+      var c = d.customer;
+      var head = '<tr><th>Date</th><th>Receipt</th><th>Sales rep</th><th>Mode</th><th>Voucher</th><th class="n">Amount</th><th>Status</th></tr>';
+      var body = d.receipts.map(function (r) {
+        var stc = r.status === 'cancelled' ? pill('#dc4a3d', 'cancelled') : r.depositId ? pill('#15803d', 'deposited') : r.mode === 'other' ? pill('#6d4fc2', 'direct') : pill('#d97706', 'with rep');
+        return '<tr' + (r.status === 'cancelled' ? ' class="xd"' : '') + '><td>' + esc(dt(r.date)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(r.repName) + '</td><td>' + (r.mode === 'cash' ? 'Cash' : esc(r.modeText)) + '</td><td>' + esc(r.voucher) + '</td><td class="n cl">' + fmtN(r.amount) + '</td><td>' + stc + '</td></tr>';
+      }).join('');
+      var modes = d.byMode.filter(function (m) { return m.amount; }).map(function (m) { return MLBL[m.mode].toLowerCase() + ' ' + fmtN(m.amount); }).join(' · ');
+      $('#ach').innerHTML = '<div class="card"><h2><span>' + esc(c.name) + (c.active ? '' : ' <span class="chip bad">Removed</span>') + '</span><span class="sub link" id="achx">Close</span></h2>' +
+        '<div class="mute small" style="margin:-6px 0 10px">' + [c.rep && ('Sales rep ' + esc(c.rep)), c.area && esc(c.area), c.mobile && esc(c.mobile)].filter(Boolean).join(' · ') + '</div>' +
+        totBar([['Collected, all time', fmt(d.total)], ['Receipts', d.count], ['Last payment', d.last ? dmy(d.last) + ' · ' + d.days + ' d ago' : 'never'], ['Average receipt', d.count ? fmtN(Math.round(d.total / d.count)) : '–']]) +
+        (modes ? '<div class="mute small" style="margin:-2px 0 8px">' + modes + (d.first ? ' · paying since ' + dmy(d.first) : '') + '</div>' : '') +
+        (d.receipts.length ? tbl(head, body) : '<div class="empty">No receipts for this customer yet</div>') + '</div>';
+      $('#achx').onclick = function () { S.anCust = null; $('#ach').innerHTML = ''; $('#acq').value = ''; };
+      $('#acq').value = c.name;
+    }).catch(function (e) { $('#ach').innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; });
+  }
+  function load() {
+    var a = call('mgrAnalysis', { report: 'nocoll' }).then(function (d) {
+      if (S.view !== 'analysis' || !$('#anc')) return;
+      var lim = which === 2 ? d.d2 : d.d1, rows = d.list.filter(function (x) { return x.days >= lim; });
+      var head = '<tr><th>Customer</th><th>Sales rep</th><th>Area</th><th>Last payment</th><th class="n">Days</th><th class="n"><span class="lg">Collected before</span><span class="sm">Before</span></th></tr>';
+      var body = rows.map(function (x) {
+        return '<tr class="click" data-cust="' + esc(x.id) + '"><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.rep || '–') + '</td><td>' + esc(x.area || '–') + '</td><td>' + dmy(x.last) + '</td><td class="n">' + pill(x.days >= d.d2 ? '#dc4a3d' : '#d97706', x.days + ' d') + '</td><td class="n">' + x.count + ' · ' + fmtN(x.total) + '</td></tr>';
+      }).join('');
+      $('#anc').innerHTML = sec('No collection for a while') + '<div class="card flat"><div class="seg nseg"><button data-w="1" class="' + (which === 1 ? 'on' : '') + '">' + d.d1 + '+ days (' + d.over1 + ')</button><button data-w="2" class="' + (which === 2 ? 'on' : '') + '">' + d.d2 + '+ days (' + d.over2 + ')</button></div>' +
+        (rows.length ? tbl(head, body) : '<div class="empty">No customer has gone ' + lim + ' days without paying</div>') +
+        '<div class="mute small anote">Customers who paid at least once and have not paid for ' + lim + ' days or more. ' + d.never + ' of ' + d.customers + ' active customers have never paid through the app. Tap a customer for the full history. Limits are set in the Settings tab.</div></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.nseg button'), function (b) { b.onclick = function () { which = S.anNoc = Number(b.getAttribute('data-w')); load(); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cust]'), function (r) { r.onclick = function () { hist(r.getAttribute('data-cust')); window.scrollTo(0, 0); }; });
+      stamp();
+    });
+    return S.anCust ? Promise.all([a, hist(S.anCust)]) : a;
+  }
+  anStart(load);
+};
+
+// (E) Top customers by collection in the period
+AN.top = function () {
+  var get = anPeriod(['month', 'lastmonth', 'year'], anSet().an_range_top || 'month', load);
+  function load() {
+    return anLoad('top', get(), function (d) {
+      var max = d.list.length ? d.list[0].amount : 1;
+      var head = '<tr><th>Customer</th><th class="n">#</th><th class="n">Receipts</th><th class="n">Amount</th><th>Share</th><th>Last payment</th></tr>';
+      var body = d.list.map(function (x, i) {
+        return '<tr class="click" data-topc="' + esc(x.id || '') + '"><td><b>' + esc(x.name) + '</b></td><td class="n">' + (i + 1) + '</td><td class="n">' + x.count + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td><span class="shbar"><i style="width:' + (x.amount / max * 100).toFixed(1) + '%"></i></span>' + x.share + '%</td><td>' + dmy(x.last) + '</td></tr>';
+      }).join('');
+      $('#an').innerHTML = totBar([['Top ' + d.n + ' · ' + rangeLabel(d.from, d.to), fmt(d.topTotal)], ['Share of all collections', d.topShare + '%'], ['All collections', fmtN(d.total)], ['Customers who paid', d.customers]]) +
+        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No collections in this period</div>') + '<div class="mute small anote">All modes, active receipts. Tap a customer for the full history. The number of customers listed is set in the Settings tab.</div></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-topc]'), function (r) { r.onclick = function () { var id = r.getAttribute('data-topc'); if (!id) return; S.anCust = id; go('analysis', { tab: 'customers' }); }; });
+    });
+  }
+  anStart(load);
+};
+
+// (F) Period reconciliation per rep
+AN.recon = function () {
+  var get = anPeriod(['today', 'week', 'lastweek', 'month', 'lastmonth'], anSet().an_range_recon || 'month', load);
+  function load() {
+    return anLoad('recon', get(), function (d) {
+      var T = { o: 0, ca: 0, ch: 0, de: 0, cl: 0, sh: 0, ot: 0, cn: 0, df: 0 }, adj = d.rows.some(function (r) { return r.diff; });
+      var body = d.rows.map(function (r, i) {
+        T.o += r.opening; T.ca += r.cash; T.ch += r.cheque; T.de += r.deposited; T.cl += r.closing; T.sh += r.short; T.ot += r.other; T.cn += r.cancelled; T.df += r.diff;
+        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, from: d.from, to: d.to })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.cash) + '</td><td class="n">' + nil(r.cheque) + '</td><td class="n">' + (r.deposited ? '−' + fmtN(r.deposited) : nil(0)) + '</td>' +
+          (adj ? '<td class="n">' + nil(r.diff) + '</td>' : '') + '<td class="n cl">' + (r.closing ? fmtN(r.closing) : '<span class="nil">0</span>') + '</td>' +
+          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td><td class="n">' + (r.short ? pill(r.short > 0 ? '#dc4a3d' : '#15803d', fmtN(r.short)) : nil(0)) + '</td><td class="n">' + nil(r.other) + '</td><td class="n">' + (r.cancelledCount ? r.cancelledCount + ' · ' + fmtN(r.cancelled) : nil(0)) + '</td></tr>';
+      }).join('') || '<tr><td colspan="10"><div class="empty">No sales reps</div></td></tr>';
+      var head = '<tr class="grp"><th></th><th></th><th colspan="2" class="n">Collections</th><th></th>' + (adj ? '<th></th>' : '') + '<th></th><th></th><th colspan="3" class="n">For information</th></tr>' +
+        '<tr><th>Sales rep</th><th class="n"><span class="lg">Opening balance</span><span class="sm">Opening</span></th><th class="n">Cash</th><th class="n">Cheques</th><th class="n">Deposited</th>' + (adj ? '<th class="n">Adjustment</th>' : '') + '<th class="n"><span class="lg">Closing balance</span><span class="sm">Closing</span></th>' +
+        '<th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Short in deposits</span><span class="sm">Short</span></th><th class="n"><span class="lg">Bank transfer / other</span><span class="sm">Other</span></th><th class="n">Cancelled</th></tr>';
+      var foot = '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.ca) + '</td><td class="n">' + fmtN(T.ch) + '</td><td class="n">' + (T.de ? '−' + fmtN(T.de) : '0') + '</td>' + (adj ? '<td class="n">' + fmtN(T.df) + '</td>' : '') + '<td class="n cl">' + fmtN(T.cl) + '</td><td></td><td class="n">' + fmtN(T.sh) + '</td><td class="n">' + fmtN(T.ot) + '</td><td class="n">' + fmtN(T.cn) + '</td></tr>';
+      $('#an').innerHTML = totBar([['Closing balance · ' + rangeLabel(d.from, d.to), fmt(T.cl)], ['Opening balance', fmtN(T.o)], ['Collected (cash + cheques)', fmtN(T.ca + T.ch)], ['Deposited', fmtN(T.de)]]) +
+        '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">Opening balance + cash + cheques − deposited = closing balance. Balances are the cash and cheques a rep holds (receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Bank transfers and cancelled receipts are shown for information only; they never pass through the rep\'s hands.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') + '</div></div>';
+    });
+  }
+  anStart(load);
+};
+
+// Analysis settings (manager only; apply to every manager)
+AN.settings = function () {
+  $('#anctl').innerHTML = '';
+  var s = anSet(), wd = String(s.work_days || '1,2,3,4,5,6').split(','), off = String(s.an_off || '').split(',');
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], RANGES = [['today', 'Today'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year']];
+  function sel(id, v, keys) { return '<select id="' + id + '">' + RANGES.filter(function (r) { return keys.indexOf(r[0]) >= 0; }).map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === v ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>'; }
+  $('#an').innerHTML = '<div class="card"><h2>Analysis settings</h2><p class="mute small" style="margin-top:-6px">These apply to every manager.</p>' +
+    '<div class="row"><div><label>Holding period (days)</label><input id="s_hd" type="number" min="1" max="60" value="' + esc(s.holding_days || 5) + '"></div><div><label>Top customers to list</label><input id="s_tn" type="number" min="5" max="100" value="' + esc(s.top_n || 20) + '"></div></div>' +
+    '<div class="row"><div><label>No collection: first limit (days)</label><input id="s_n1" type="number" min="7" max="365" value="' + esc(s.nocoll_days_1 || 60) + '"></div><div><label>No collection: second limit (days)</label><input id="s_n2" type="number" min="7" max="730" value="' + esc(s.nocoll_days_2 || 90) + '"></div></div>' +
+    '<label>Working days (By day grid)</label><div class="chks">' + DAYS.map(function (n, i) { return '<label class="chk"><input type="checkbox" data-wd="' + (i + 1) + '"' + (wd.indexOf(String(i + 1)) >= 0 ? ' checked' : '') + '>' + n + '</label>'; }).join('') + '</div>' +
+    '<div class="row"><div><label>By day opens on</label>' + sel('s_rb', s.an_range_byday, ['week', 'lastweek', 'month', 'lastmonth']) + '</div><div><label>Top customers opens on</label>' + sel('s_rt', s.an_range_top, ['month', 'lastmonth', 'year']) + '</div><div><label>Reconciliation opens on</label>' + sel('s_rr', s.an_range_recon, ['today', 'week', 'lastweek', 'month', 'lastmonth']) + '</div></div>' +
+    '<label>Reports shown</label><div class="chks">' + ANTABS.filter(function (t) { return t[0] !== 'settings'; }).map(function (t) { return '<label class="chk"><input type="checkbox" data-tab="' + t[0] + '"' + (off.indexOf(t[0]) < 0 ? ' checked' : '') + '>' + t[1] + '</label>'; }).join('') + '</div>' +
+    '<button class="btn" id="s_an">Save analysis settings</button>' +
+    '<p class="mute small">Holding period: receipts kept longer are flagged on the Holding tab and the Cash with reps page. No-collection limits: the two lists on the Customers tab. Working days: the columns of the By day grid (a day off still appears when money came in).</p></div>';
+  $('#s_an').onclick = function () {
+    var wdays = Array.prototype.filter.call(document.querySelectorAll('[data-wd]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-wd'); });
+    var offs = Array.prototype.filter.call(document.querySelectorAll('[data-tab]'), function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-tab'); });
+    if (!wdays.length) { toast('Pick at least one working day', true); return; }
+    if (offs.length >= ANTABS.length - 1) { toast('Keep at least one report', true); return; }
+    run(call('mgrSaveAnalysis', { holding_days: $('#s_hd').value, top_n: $('#s_tn').value, nocoll_days_1: $('#s_n1').value, nocoll_days_2: $('#s_n2').value, work_days: wdays.join(','), an_off: offs.join(','), an_range_byday: $('#s_rb').value, an_range_top: $('#s_rt').value, an_range_recon: $('#s_rr').value }), 'Analysis settings saved')
+      .then(function (ns) { S.settings = ns; S.anRange = null; saveSnap(); go('analysis', { tab: 'settings' }); });
+  };
+  S.refreshFn = function () { return Promise.resolve(); }; bindRefresh(S.refreshFn);
+};
+
 VIEWS.receipts = function (p) {
   set(toolbar('Receipts') + '<div class="card">' + quickBar('rq') + '<div class="filters"><div><label>From</label><input id="ff" type="date"></div><div><label>To</label><input id="ft" type="date"></div>' +
     '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
@@ -1362,7 +1631,19 @@ VIEWS.receipts = function (p) {
     var act = rows.filter(function (r) { return r.status === 'active'; });
     var sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
     var byMode = ['cash', 'cheque', 'other'].map(function (m) { return [m, act.filter(function (r) { return r.mode === m; }).reduce(function (s, r) { return s + r.amount; }, 0)]; }).filter(function (x) { return x[1]; });
-    $('#rb').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', rows.length]].concat(modeTotals(act))) + '<h2><span>' + rows.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + (byMode.length > 1 ? ' (' + byMode.map(function (x) { return MLBL[x[0]] + ' ' + fmtN(x[1]); }).join(', ') + ')' : '') + '</span></h2>' + (rows.length ? '<ul class="list">' + rows.slice(0, 300).map(function (r) { return receiptItem(r, true); }).join('') + '</ul>' + (rows.length > 300 ? '<div class="empty">Showing first 300. Narrow the filter or export CSV.</div>' : '') : '<div class="empty">No receipts match</div>');
+    var listHtml;
+    if (st === 'pending' && rows.length) {
+      // Not yet deposited: one block per rep with the rep's subtotal (largest first)
+      var g = {};
+      rows.forEach(function (r) { (g[r.repId] = g[r.repId] || { name: r.repName, rows: [] }).rows.push(r); });
+      listHtml = Object.keys(g).map(function (k) { var x = g[k]; x.sum = x.rows.reduce(function (s, r) { return s + r.amount; }, 0); return x; })
+        .sort(function (a, b) { return b.sum - a.sum; }).map(function (x, i) {
+          var chq = x.rows.filter(function (r) { return r.mode === 'cheque'; }).reduce(function (s, r) { return s + r.amount; }, 0);
+          return '<div class="rgrp"><div class="rgh">' + repAv(x.name, i) + '<b>' + esc(x.name) + '</b><span class="mute small">' + x.rows.length + ' receipt' + (x.rows.length === 1 ? '' : 's') + (chq ? ' · cash ' + fmtN(x.sum - chq) + ' · cheques ' + fmtN(chq) : '') + '</span><span class="rgs">' + fmt(x.sum) + '</span></div>' +
+            '<ul class="list">' + x.rows.slice(0, 200).map(function (r) { return receiptItem(r, true); }).join('') + '</ul></div>';
+        }).join('');
+    } else listHtml = rows.length ? '<ul class="list">' + rows.slice(0, 300).map(function (r) { return receiptItem(r, true); }).join('') + '</ul>' + (rows.length > 300 ? '<div class="empty">Showing first 300. Narrow the filter or export CSV.</div>' : '') : '<div class="empty">No receipts match</div>';
+    $('#rb').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', rows.length]].concat(modeTotals(act))) + '<h2><span>' + rows.length + ' receipts' + (st === 'pending' && rows.length ? ' · by sales rep' : '') + '</span><span class="sub">active total ' + fmt(sum) + (byMode.length > 1 ? ' (' + byMode.map(function (x) { return MLBL[x[0]] + ' ' + fmtN(x[1]); }).join(', ') + ')' : '') + '</span></h2>' + listHtml;
     bindCancel();
   }
   function show(rows) {
@@ -1391,8 +1672,17 @@ VIEWS.deposits = function (p) {
     var onlyShort = $('#dsel').value === 'short', rep = $('#drp').value, f = $('#df').value, t = $('#dtt').value;
     var rows = all.filter(function (d) { return (!onlyShort || d.shortfall > 0) && (!rep || d.repId === rep) && inRange(d.date, f, t); });
     var short = rows.filter(function (d) { return d.shortfall > 0; }), dsum = rows.reduce(function (s, d) { return s + d.deposited; }, 0);
+    // Wider screens: one table row per deposit with a total row. Phones keep the cards.
+    var T = { n: 0, rt: 0, cf: 0, ex: 0, dp: 0, sf: 0 };
+    var trs = rows.map(function (d) {
+      T.n += d.receiptCount; T.rt += d.receiptsTotal; T.cf += d.carryForwardIn; T.ex += d.expected; T.dp += d.deposited; T.sf += d.shortfall;
+      return '<tr><td>' + esc(dt(d.date)) + '</td><td>' + esc(d.id) + '</td><td><b>' + esc(d.repName) + '</b></td><td class="n">' + d.receiptCount + ' \u00b7 ' + fmtN(d.receiptsTotal) + '</td><td class="n">' + nil(d.carryForwardIn) + '</td><td class="n">' + fmtN(d.expected) + '</td><td class="n cl">' + fmtN(d.deposited) + '</td>' +
+        '<td class="n">' + (d.shortfall > 0 ? pill('#dc4a3d', 'short ' + fmtN(d.shortfall)) : d.shortfall < 0 ? pill('#0a52a8', 'over ' + fmtN(-d.shortfall)) : pill('#15803d', 'full')) + '</td><td class="rm">' + esc(d.remarks || '') + '</td></tr>';
+    }).join('');
+    var table = '<div class="wideonly">' + tbl('<tr><th>Date</th><th>Deposit</th><th>Sales rep</th><th class="n">Receipts</th><th class="n">Carried in</th><th class="n">Expected</th><th class="n">Deposited</th><th class="n">Difference</th><th>Remarks</th></tr>', trs,
+      '<tr class="tot"><td>Total</td><td></td><td></td><td class="n">' + T.n + ' \u00b7 ' + fmtN(T.rt) + '</td><td class="n">' + fmtN(T.cf) + '</td><td class="n">' + fmtN(T.ex) + '</td><td class="n cl">' + fmtN(T.dp) + '</td><td class="n">' + (T.sf ? fmtN(T.sf) : '0') + '</td><td></td></tr>') + '</div>';
     $('#db').innerHTML = totBar([['Deposited \u00b7 ' + rangeLabel(f, t), fmt(dsum)], ['Deposits', rows.length], ['Short deposits', short.length], ['Short amount', fmtN(short.reduce(function (s, d) { return s + d.shortfall; }, 0))]]) + '<h2><span>' + rows.length + ' deposits</span><span class="sub">' + short.length + ' short \u00b7 total deposited ' + fmt(dsum) + '</span></h2>' +
-      (rows.length ? '<ul class="list">' + rows.map(function (d) { return depositItem(d, true); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>');
+      (rows.length ? table + '<ul class="list phoneonly">' + rows.map(function (d) { return depositItem(d, true); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>');
   }
   function show(rows) {
     all = rows;
