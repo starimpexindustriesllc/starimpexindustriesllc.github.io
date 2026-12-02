@@ -464,7 +464,12 @@
     .acch { display:flex; align-items:center; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--line); }
     .acch b { display:block; font-size:18px; letter-spacing:-.01em; margin-bottom:5px; }
     .akv > div { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px; }
-    .akv > div span { color:var(--mute); } .akv > div b { text-align:right; }
+    .akv > div span { color:var(--mute); } .akv > div b { text-align:right; min-width:0; overflow-wrap:anywhere; }
+    .ucard .facts b.em { overflow-wrap:anywhere; font-weight:600; }
+    /* "Set a new password" (first login) is drawn inside the app, so in dark mode its card follows the dark theme */
+    html.dark:not(.auth) .login .card { background:var(--card); border:1px solid var(--line); box-shadow:0 30px 60px -20px rgba(0,0,0,.7); }
+    html.dark:not(.auth) .login .card h2 { color:var(--ink); }
+    html.dark:not(.auth) .login .card .mute, html.dark:not(.auth) .login .card label { color:var(--mute); }
     .band .iconbtn svg { stroke-linecap:round; stroke-linejoin:round; }
     /* ---------------- dark mode (profile menu; remembered on this device). Login page always stays as is. */
     html.dark:not(.auth) { color-scheme:dark; --bg:#0b1529; --card:#131f36; --card2:#18263f; --ink:#eef2f8; --mute:#9aa7bd; --line:#26354f; --line2:#33456a; --edge:rgba(255,255,255,.07); --brand:#3b8df0; --brand1:#9ec2f3; --soft:#1a2b4a; --soft2:#22385e; --ok:#4ade80; --okbg:rgba(21,128,61,.22); --warn:#fbbf24; --warnbg:rgba(217,119,6,.2); --bad:#f87171; --badbg:rgba(220,74,61,.2); --track:#22314f; --hov:#1a2843; --tot:#17243d; --shadow:0 12px 30px -20px rgba(0,0,0,.75); --shadow2:0 20px 40px -18px rgba(0,0,0,.8); }
@@ -678,17 +683,17 @@ function showLogin(msg) {
   $('#lForgot').onclick = forgotFlow;
   bindEyes();
 }
-// Forgot password: the administrator gets a 6-digit code at the company Gmail and sets a new password with it.
-// Everyone else is reset by a manager from the Users page.
+// Forgot password: managers and administrators get a 6-digit code at their own email and set a new password with
+// it. Sales reps ask a manager or the administrator to reset theirs from the Users page.
 function forgotFlow() {
-  ask('Forgot password', 'Enter your login ID. If it is the administrator login, a 6-digit code is emailed to the company Gmail.', { input: 'Login ID', value: $('#lId').value.trim(), required: 'Enter your login ID', yes: 'Email me a code' }).then(function (id) {
+  ask('Forgot password', 'Enter your login ID. Managers and the administrator get a 6-digit code at their email.', { input: 'Login ID', value: $('#lId').value.trim(), required: 'Enter your login ID', yes: 'Email me a code' }).then(function (id) {
     if (!id) return;
     busy(true);
     rpc({ fn: 'forgot', id: id }, 'forgotPasswordApi', [id]).then(function (s) {
       busy(false);
       var r; try { r = JSON.parse(s); } catch (e) { toast('Bad response', true); return; }
       if (!r.ok) { toast(r.error, true); return; }
-      if (!r.data.admin) { ask('Ask your manager', 'Only the administrator password is reset by email. Your manager can reset your password from the Users page.', { noCancel: true, yes: 'OK' }); return; }
+      if (!r.data.admin) { ask('Ask your manager', 'Sales rep passwords are not reset by email. Ask your manager or the administrator to reset your password.', { noCancel: true, yes: 'OK' }); return; }
       codeStep(id, r.data);
     }, function (e) { busy(false); toast(e.message || 'Network error', true); });
   });
@@ -1309,7 +1314,7 @@ function accountCard() {
   var role = roleName(S.user.role);
   function kv(k, v) { return '<div><span>' + k + '</span><b>' + (v ? esc(v) : '<i class="mute">Not set</i>') + '</b></div>'; }
   return '<div class="card acct"><div class="acch">' + avatar(S.user, 'big') + '<div><b>' + esc(S.user.name) + '</b><span class="chip plain">' + role + '</span></div></div>' +
-    '<div class="akv">' + kv('Login ID', S.user.id) + kv('Designation', S.user.designation) + kv('Phone', S.user.phone) + '</div>' +
+    '<div class="akv">' + kv('Login ID', S.user.id) + kv('Email', S.user.email) + kv('Designation', S.user.designation) + kv('Phone', S.user.phone) + '</div>' +
     '<p class="mute small" style="margin:14px 0 0">Profile photo, light or dark mode, change password and logout are in the menu under your name, top right.</p></div>';
 }
 VIEWS.settings = function (p) {
@@ -1328,7 +1333,7 @@ SETF.account = function (box) { box.innerHTML = accountCard(); };
 // Administrator: which key settings each manager may use, and erasing the data entered so far.
 SETF.admin = function (box) {
   box.innerHTML = '<div class="card"><h2>Manager access</h2><p class="mute small" style="margin-top:-6px">Switch on what each manager may use. Managers always keep the daily pages (receipts, deposits, customers, users). Only you can deactivate users.</p><div id="acl" class="empty ld">Loading...</div></div>' +
-    '<div class="card"><h2>Password recovery</h2><p class="mute small" style="margin-top:-6px">"Forgot password?" on the login page emails a 6-digit code here, for administrator logins only. Leave blank to use the Google account that runs the app.</p>' +
+    '<div class="card"><h2>Password recovery</h2><p class="mute small" style="margin-top:-6px">"Forgot password?" on the login page emails a 6-digit code to the manager\'s or administrator\'s own email (Users page). This address is only used when that person has no email yet. Leave blank to use the Google account that runs the app.</p>' +
     '<label>Recovery email</label><div class="row"><div><input id="recE" type="email" autocomplete="off" placeholder="name@gmail.com"></div><div style="flex:0 0 auto"><button class="btn sec" id="recSave">Save</button></div></div><div class="mute small" id="recNow"></div></div>' +
     '<div class="card erase"><h2>Erase data</h2><p class="mute small" style="margin-top:-6px">Removes what was entered so far, for example after testing. A backup copy is made first. Users, logins and settings are kept.</p>' +
     '<div class="chks"><label class="chk"><input type="checkbox" id="erR">Receipts and deposits</label><label class="chk"><input type="checkbox" id="erC">Customers</label><label class="chk"><input type="checkbox" id="erL">Activity log</label></div>' +
@@ -2001,8 +2006,9 @@ function parseCustomers(text) {
 var DESIG = ['Sales Executive', 'Senior Sales Executive', 'Sales Representative', 'Collection Executive', 'Branch Manager', 'Accountant', 'Driver'];
 VIEWS.users = function () {
   set(toolbar('Users') + '<div class="card"><h2>Add user</h2><div class="row"><div><label>Full name</label><input id="un" placeholder="e.g. Mohammed Rafeek"></div><div><label>Designation</label><input id="ud" list="udl" autocomplete="off" placeholder="e.g. Sales Executive"><datalist id="udl">' + DESIG.map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist></div></div>' +
-    '<div class="row"><div><label>Login ID</label><input id="uid" autocapitalize="none" placeholder="lowercase, e.g. rafeek"></div><div><label>Phone (optional)</label>' + ccRow('uph', '') + '</div></div>' +
-    '<div class="row"><div><label>Starting password</label><input id="up"></div><div><label>Role</label><select id="ur"><option value="rep">Sales rep</option><option value="manager">Manager</option>' + (isAdmin() ? '<option value="admin">Administrator</option>' : '') + '</select></div></div>' +
+    '<div class="row"><div><label>Login ID</label><input id="uid" autocapitalize="none" placeholder="lowercase, e.g. rafeek"></div><div><label>Email (optional)</label><input id="uem" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="name@gmail.com"></div></div>' +
+    '<div class="row"><div><label>Phone (optional)</label>' + ccRow('uph', '') + '</div><div><label>Starting password</label><input id="up"></div></div>' +
+    '<div class="row"><div><label>Role</label><select id="ur"><option value="rep">Sales rep</option><option value="manager">Manager</option>' + (isAdmin() ? '<option value="admin">Administrator</option>' : '') + '</select></div></div>' +
     '<p class="mute small">The user is asked to change the password at first login.</p><button class="btn" id="uadd">Add user</button></div>' + sec('Team') + '<div class="card"><h2><span>Users <span class="sub" id="ucount"></span></span></h2><div id="ul" class="empty ld">Loading...</div></div>');
   var rows = [];
   // Managers add users, edit details and reset passwords; only the administrator deactivates or reactivates a
@@ -2011,7 +2017,7 @@ VIEWS.users = function () {
   function card(u) {
     var me = u.id === S.user.id, locked = u.role === 'admin' && !isAdmin();
     return '<div class="ucard' + (u.active ? '' : ' off') + '"><div class="top">' + avatar(u, 'md') + '<div style="min-width:0"><div class="nm">' + esc(u.name) + (me ? ' <span class="chip plain">you</span>' : '') + '</div><div class="ds">' + esc(u.designation || roleName(u.role)) + '</div></div></div>' +
-      '<div class="facts"><span>Login ID</span><b>' + esc(u.id) + '</b><span>Role</span><b>' + roleName(u.role) + (u.active ? '' : ' <span class="chip bad">Inactive</span>') + '</b>' + (u.phone ? '<span>Phone</span><b>' + esc(u.phone) + '</b>' : '') + '<span>Added</span><b>' + esc(dt(u.createdAt).slice(0, 10)) + '</b></div>' +
+      '<div class="facts"><span>Login ID</span><b>' + esc(u.id) + '</b><span>Role</span><b>' + roleName(u.role) + (u.active ? '' : ' <span class="chip bad">Inactive</span>') + '</b><span>Email</span><b class="em">' + (u.email ? esc(u.email) : '<i class="mute">Not set</i>') + '</b>' + (u.phone ? '<span>Phone</span><b>' + esc(u.phone) + '</b>' : '') + '<span>Added</span><b>' + esc(dt(u.createdAt).slice(0, 10)) + '</b></div>' +
       (locked ? '' : '<div class="acts"><button class="btn sm sec" data-ed="' + esc(u.id) + '">Edit</button><button class="btn sm sec" data-pw="' + esc(u.id) + '">Reset password</button>' +
       (me || !isAdmin() ? '' : '<button class="btn sm sec ' + (u.active ? 'danger' : 'okl') + '" data-act="' + esc(u.id) + '" data-on="' + (u.active ? '0' : '1') + '">' + (u.active ? 'Deactivate' : 'Activate') + '</button>') + '</div>') + '</div>';
   }
@@ -2022,11 +2028,7 @@ VIEWS.users = function () {
     $('#ucount').textContent = rows.filter(function (u) { return u.active; }).length + ' active';
     $('#ul').className = ''; $('#ul').innerHTML = '<div class="ugrid">' + sorted.map(card).join('') + '</div>'; stamp();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-ed'), u = rows.find(function (x) { return x.id === id; });
-        ask('Edit ' + u.name, 'Login ID <b>' + esc(u.id) + '</b> and the role cannot be changed. Receipts already entered keep the name as it was.', { yes: 'Save', fields: [{ key: 'name', label: 'Full name', value: u.name }, { key: 'designation', label: 'Designation', value: u.designation, list: DESIG, placeholder: 'e.g. Sales Executive' }, { key: 'phone', label: 'Phone (optional)', value: u.phone, type: 'tel', placeholder: '05x xxx xxxx' }] })
-          .then(function (v) { if (!v) return; if (!v.name) { toast('Name is required', true); return; } run(call('mgrUpdateUser', { userId: id, name: v.name, designation: v.designation, phone: v.phone }), 'User updated').then(function () { if (id === S.user.id) { S.user.name = v.name; S.user.designation = v.designation; S.user.phone = v.phone; paintUser(); } reload(); }); });
-      };
+      b.onclick = function () { editUser(b.getAttribute('data-ed')); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-pw]'), function (b) {
       b.onclick = function () { var id = b.getAttribute('data-pw'); ask('Reset password for ' + id, 'They will be asked to change it at next login.', { input: 'New password', required: 'Enter a password', yes: 'Reset' }).then(function (pw) { if (pw === null) return; run(call('mgrResetPassword', { userId: id, password: pw }), 'Password reset'); }); };
@@ -2035,9 +2037,22 @@ VIEWS.users = function () {
       b.onclick = function () { var id = b.getAttribute('data-act'), on = b.getAttribute('data-on') === '1'; ask((on ? 'Activate ' : 'Deactivate ') + id, on ? 'The user can login again.' : 'The user cannot login. All their records are kept.', { yes: on ? 'Activate' : 'Deactivate', danger: !on }).then(function (ok) { if (ok) run(call('mgrSetUserActive', { userId: id, active: on }), 'Done').then(reload); }); };
     });
   }
+  var MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function editUser(id, pre) {
+    var u = rows.find(function (x) { return x.id === id; }); pre = pre || u;
+    ask('Edit ' + u.name, 'Login ID <b>' + esc(u.id) + '</b> and the role cannot be changed. Receipts already entered keep the name as it was.', { yes: 'Save', fields: [{ key: 'name', label: 'Full name', value: pre.name }, { key: 'email', label: 'Email (optional)', value: pre.email, placeholder: 'name@gmail.com' }, { key: 'designation', label: 'Designation', value: pre.designation, list: DESIG, placeholder: 'e.g. Sales Executive' }, { key: 'phone', label: 'Phone (optional)', value: pre.phone, type: 'tel', placeholder: '05x xxx xxxx' }] })
+      .then(function (v) {
+        if (!v) return;
+        if (!v.name) { toast('Name is required', true); editUser(id, v); return; }
+        if (v.email && !MAILRE.test(v.email)) { toast('Email: enter a full address, for example name@gmail.com', true); editUser(id, v); return; }
+        run(call('mgrUpdateUser', { userId: id, name: v.name, email: v.email, designation: v.designation, phone: v.phone }), 'User updated').then(function () { if (id === S.user.id) { S.user.name = v.name; S.user.email = v.email; S.user.designation = v.designation; S.user.phone = v.phone; paintUser(); saveSnap(); } reload(); });
+      });
+  }
   function reload() { return run(call('mgrUsers')).then(function (r) { rows = r; draw(); }); }
   $('#uadd').onclick = function () {
-    run(call('mgrAddUser', { userId: $('#uid').value, name: $('#un').value, designation: $('#ud').value, phone: ccJoin('uph'), password: $('#up').value, role: $('#ur').value }), 'User added').then(function () { $('#uid').value = $('#un').value = $('#up').value = $('#ud').value = $('#uph').value = ''; reload(); });
+    var em = $('#uem').value.trim();
+    if (em && !MAILRE.test(em)) { toast('Email: enter a full address, for example name@gmail.com', true); $('#uem').focus(); return; }
+    run(call('mgrAddUser', { userId: $('#uid').value, name: $('#un').value, email: $('#uem').value.trim(), designation: $('#ud').value, phone: ccJoin('uph'), password: $('#up').value, role: $('#ur').value }), 'User added').then(function () { $('#uid').value = $('#un').value = $('#uem').value = $('#up').value = $('#ud').value = $('#uph').value = ''; reload(); });
   };
   S.refreshFn = reload; bindRefresh(reload);
   reload();
