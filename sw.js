@@ -1,7 +1,7 @@
-// Service worker for the installed app. build-pages.ps1 replaces b623971708 with a hash of index.html,
+// Service worker for the installed app. build-pages.ps1 replaces 5814d3747a with a hash of index.html,
 // so every upload is a new version: the browser installs it in the background and the page shows
 // "App updated. Tap here to reload." Data calls (POST to Apps Script) never touch the cache.
-var BUILD = 'b623971708';
+var BUILD = '5814d3747a';
 var SHELL = 'cc-shell-' + BUILD;
 var EXT = 'cc-ext';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './icon-180.png'];
