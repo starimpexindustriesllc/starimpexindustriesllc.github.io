@@ -371,8 +371,9 @@
     /* bottom row */
     .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:4px; }
     .row3 .card { margin:0; }
+    .row3.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
     @media (max-width: 1099px) { .row3 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width: 700px) { .row3 { grid-template-columns:minmax(0,1fr); gap:14px; } }
+    @media (max-width: 700px) { .row3, .row3.two { grid-template-columns:minmax(0,1fr); gap:14px; } }
     .ck { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--brand); margin-bottom:12px; }
     .ring { display:flex; align-items:center; gap:16px; margin-bottom:10px; }
     .ring svg { width:96px; height:96px; flex:none; }
@@ -412,6 +413,15 @@
     table.recon tr.xd td:last-child { text-decoration:none; }
     table.recon td.rm { white-space:normal; min-width:140px; max-width:280px; color:var(--mute); font-size:12.5px; }
     .nseg { margin:4px 4px 10px; max-width:420px; }
+    .anmode { display:flex; align-items:center; gap:10px; margin:0 2px 10px; } .anmode .seg { margin:0; flex:0 1 300px; } .anmode .seg button { padding:7px 6px; font-size:13px; }
+    .anmode > span { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+    /* v22 petty cash */
+    .pc-run { font-size:11.5px; color:var(--mute); font-weight:600; margin-top:2px; }
+    .pc-cat { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:6px; }
+    .pc-cat button { border:1px solid var(--line); background:var(--card); border-radius:12px; padding:10px 4px; font:inherit; font-size:12px; font-weight:700; color:var(--ink); cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pc-cat button.on { border-color:var(--brand); background:var(--soft); color:var(--brand); box-shadow:0 0 0 2px rgba(10,82,168,.12) inset; }
+    .item .l1 .amt.in { color:var(--ok); }
+    @media (max-width: 360px) { .pc-cat { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     .shbar { display:inline-block; vertical-align:middle; width:70px; height:8px; border-radius:6px; background:var(--track); overflow:hidden; margin-right:8px; }
     .shbar i { display:block; height:100%; background:linear-gradient(90deg,#0a52a8,#2dd4bf); border-radius:6px; }
     .chks { margin-top:2px; }
@@ -564,7 +574,7 @@
 <div id="modal"><div class="box"><h2 id="mTitle"></h2><div id="mBody" class="mute"></div><div id="mInput"></div><div class="acts"><button class="btn sec" id="mNo">Cancel</button><button class="btn" id="mYes">OK</button></div></div></div>
 <script>window.CC_API='https://script.google.com/macros/s/AKfycbze8SR5UP-5emDIWiptVkb58yP5oAIF_Q_JFpidHoRxF1lsoX-1CtWR1ZG7rL7XG2NF/exec';</script>
 <script>
-var S = { token: null, user: null, settings: null, customers: [], view: '', params: null, timer: null, cache: {} };
+var S = { token: null, user: null, settings: null, customers: [], view: '', params: null, timer: null, cache: {}, rcpt: {} };
 // Excel library (900 KB) is fetched only when the manager downloads or uploads an Excel file.
 var xlsxP = null;
 function loadXLSX() {
@@ -624,6 +634,7 @@ var ICON = {
   customers: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 22 19"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   vouchers: '<svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 7v10M16 7v10"/></svg>',
+  petty: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 2 3"/></svg>',
   refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
   analysis: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="14" width="3" height="4" rx="1"/></svg>',
   settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
@@ -939,13 +950,14 @@ function roleName(r) { return r === 'admin' ? 'Administrator' : r === 'manager' 
 
 // ------------------------------------------------------------ navigation
 var NAV = {
-  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['history', 'History', 'history'], ['mycust', 'Customers', 'customers']],
+  // v22 rep phone bar: Home · Receipt · Deposit · Petty cash · More (History and Customers are on the More page).
+  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['petty', 'Petty cash', 'petty'], ['history', 'History', 'history', '', 1], ['mycust', 'Customers', 'customers', '', 1], ['more', 'More', 'more', '', 2]],
   // 5th field: 1 = top menu only (wide screens; on phones these pages are listed on the More page),
   // 2 = phone bottom bar only. Settings is not a tab: it opens from the profile menu (tap your name).
-  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['vouchers', 'Vouchers', 'vouchers', '', 1], ['more', 'More', 'more', '', 2]]
+  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['vouchers', 'Vouchers', 'vouchers', '', 1], ['petty', 'Petty cash', 'petty', '', 1], ['more', 'More', 'more', '', 2]]
 };
 function buildNav() {
-  var items = isMgr() ? NAV.manager : NAV.rep, bottom = items.filter(function (i) { return i[4] !== 1; });
+  var items = (isMgr() ? NAV.manager : NAV.rep).filter(function (i) { return i[0] !== 'petty' || !isMgr() || can('petty'); }), bottom = items.filter(function (i) { return i[4] !== 1; });
   S.navMore = items.filter(function (i) { return i[4] === 1; }).map(function (i) { return i[0]; });
   function btn(i, short) { return '<button data-v="' + i[0] + '">' + ICON[i[2]] + '<span>' + (short && i[3] ? i[3] : i[1]) + '</span></button>'; }
   $('#nav').innerHTML = bottom.map(function (i) { return btn(i, true); }).join(''); $('#nav').setAttribute('data-n', bottom.length);
@@ -954,10 +966,10 @@ function buildNav() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
 }
 function go(v, params) {
-  S.view = v; S.params = params || null;
+  S.prevView = S.view; S.view = v; S.params = params || null;
   // In the bottom bar, More stays lit while a page opened from its tiles is showing.
-  var viaMore = (S.navMore || []).indexOf(v) >= 0;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { var bv = b.getAttribute('data-v'); b.className = bv === v || (viaMore && bv === 'more' && b.parentNode.id === 'nav') ? 'on' : ''; });
+  var lit = v === 'pettyadd' || v === 'pettyrep' ? 'petty' : v, viaMore = (S.navMore || []).indexOf(lit) >= 0;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { var bv = b.getAttribute('data-v'); b.className = bv === lit || (viaMore && bv === 'more' && b.parentNode.id === 'nav') ? 'on' : ''; });
   window.scrollTo(0, 0);
   stopAuto();
   var fn = VIEWS[v]; if (fn) fn(params || {});
@@ -1000,6 +1012,69 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 // ------------------------------------------------------------ shared renderers
 // Customer WhatsApp messages on/off (manager setting). Off: no number needed, no message, no confirmation states.
 function msgOn() { return !!(S.settings && S.settings.customer_messages); }
+// v22 settings: voucher number Optional / Required (administrator), banks for the cheque list, petty cash categories.
+function voucherReq() { return !!(S.settings && S.settings.voucher_required); }
+function bankList() { return (S.settings && S.settings.bank_list) || []; }
+function pettyCats() { var c = S.settings && S.settings.petty_cats; return c && c.length ? c : ['Fuel', 'Parking', 'Salik', 'Taxi', 'Food', 'Courier', 'Printing', 'Others']; }
+function vno(v) { return String(v == null ? '' : v).trim(); }
+
+// ------------------------------------------------------------ customer search (v22)
+// Spaces and the marks . - & ' / are ignored, so "abctrading", "abc trading" and "a.b.c" all find "A.B.C Trading";
+// words may come in any order; names that start with what was typed come first. Numbers match on digits only,
+// so 050..., 0501234567 and +971 50... all find the same customer.
+function sqz(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s.\-&'\/]+/g, ''); }
+function phoneCore(d) {
+  var cc = String((S.settings && S.settings.country_code) || '971');
+  d = String(d || '').replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.indexOf(cc) === 0 && d.length > cc.length) d = d.slice(cc.length);
+  return d.replace(/^0+/, '');
+}
+// 3 = the name starts with the text, 2 = the name holds it (or every word), 1 = found in the other fields or a number.
+function qScore(q, name, others, phones) {
+  var nq = sqz(q); if (!nq) return 1;
+  var nn = sqz(name);
+  if (nn.indexOf(nq) === 0) return 3;
+  if (nn.indexOf(nq) >= 0) return 2;
+  var words = String(q).toLowerCase().split(/\s+/).map(sqz).filter(Boolean);
+  if (words.length > 1 && words.every(function (w) { return nn.indexOf(w) >= 0; })) return 2;
+  var hay = nn + '|' + (others || []).map(sqz).join('|');
+  if (words.every(function (w) { return hay.indexOf(w) >= 0; })) return 1;
+  var raw = String(q).trim(), cc = String((S.settings && S.settings.country_code) || '971');
+  if (/^[+\d][\d\s\-()]*$/.test(raw) && (phones || []).length) {
+    var dg = raw.replace(/\D/g, ''), dq = phoneCore(raw);
+    if (!dg) return 0;
+    if (cc.indexOf(dg) === 0 || ('00' + cc).indexOf(dg) === 0) return phones.some(function (p) { return !!phoneCore(p); }) ? 1 : 0;
+    if (dq && phones.some(function (p) { return phoneCore(p).indexOf(dq) >= 0; })) return 1;
+  }
+  return 0;
+}
+// fields(x) -> [name, [other text], [numbers]]. keep = keep the list order (dated lists); else best match first.
+function qFilter(list, q, fields, limit, keep) {
+  if (!String(q || '').trim()) return limit ? list.slice(0, limit) : list.slice();
+  var out = [];
+  list.forEach(function (x, i) { var f = fields(x), s = qScore(q, f[0], f[1], f[2]); if (s) out.push({ x: x, s: s, n: String(f[0] || '').toLowerCase(), i: i }); });
+  if (!keep) out.sort(function (a, b) { return b.s - a.s || (a.n < b.n ? -1 : a.n > b.n ? 1 : a.i - b.i); });
+  out = out.map(function (o) { return o.x; });
+  return limit ? out.slice(0, limit) : out;
+}
+function custFields(c) { return [c.name, [c.area, c.id], (c.mobiles || []).map(function (m) { return m.mobile; }).concat(c.mobile ? [c.mobile] : [])]; }
+// The app's own suggestion list under an input (in place of the browser's datalist). onPick(item) on a tap,
+// onPick(null) when the text is changed or cleared.
+function typeahead(inp, box, items, fields, label, onPick) {
+  inp.oninput = function () {
+    var q = inp.value.trim();
+    onPick(null);
+    if (!q) { box.innerHTML = ''; return; }
+    var m = qFilter(items(), q, fields, 12);
+    box.innerHTML = '<div class="sug">' + (m.length ? m.map(function (x, i) { return '<div data-ti="' + i + '">' + label(x) + '</div>'; }).join('') : '<div class="mute">No match</div>') + '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ti]'), function (el) {
+      el.onmousedown = function (e) { e.preventDefault(); };
+      el.onclick = function () { var x = m[+el.getAttribute('data-ti')]; inp.value = fields(x)[0]; box.innerHTML = ''; onPick(x); };
+    });
+  };
+  inp.onblur = function () { setTimeout(function () { box.innerHTML = ''; }, 150); };
+}
 function statusChip(r) {
   if (r.status === 'cancelled') return '<span class="chip bad">Cancelled</span>';
   if (!msgOn()) return '';
@@ -1009,34 +1084,23 @@ function statusChip(r) {
   return '<span class="chip warn">Awaiting customer</span>';
 }
 function receiptItem(r, mgr) {
+  S.rcpt[r.id] = r;
   return '<li class="item">' + itemIcon(r.status === 'cancelled' ? 'off' : r.mode === 'cheque' ? 'chq' : r.mode === 'other' ? 'oth' : 'cash') + '<div class="bd"><div class="l1"><span>' + esc(r.customer) + '</span><span class="amt">' + fmt(r.amount) + '</span></div>' +
-    '<div class="l2"><span>' + esc(r.id) + ' \u00b7 Voucher <b>' + esc(r.voucher) + '</b>' + (mgr ? ' \u00b7 ' + esc(r.repName) : '') + '</span><span>' + modeChip(r) + ' ' + (r.amendCount ? '<span class="chip info">Corrected</span> ' : '') + statusChip(r) + '</span></div>' +
+    '<div class="l2"><span>' + esc(r.id) + ' \u00b7 ' + (vno(r.voucher) ? 'Voucher <b>' + esc(r.voucher) + '</b>' : '<span class="mute">No voucher</span>') + (mgr ? ' \u00b7 ' + esc(r.repName) : '') + '</span><span>' + modeChip(r) + ' ' + (r.amendCount ? '<span class="chip info">Corrected</span> ' : '') + statusChip(r) + '</span></div>' +
     '<div class="meta">' + (r.mode !== 'cash' ? '<b>Details</b><span>' + esc(r.modeText) + '</span>' : '') +
     '<b>Entered by rep</b><span>' + esc(dt(r.createdAt)) + (msgOn() && r.mobiles && r.mobiles.length > 1 ? ' <span class="mute">\u00b7 sent to ' + esc(r.mobile) + '</span>' : '') + '</span>' +
     (r.needsConfirm ? '<b>Confirmed by customer</b><span>' + (r.confirmedAt ? esc(dt(r.confirmedAt)) : '<span class="mute">not yet</span>') + '</span>' : '') +
-    (r.rejectedAt && !r.confirmedAt ? '<b style="color:var(--bad)">Rejected by customer</b><span style="color:var(--bad)">' + esc(dt(r.rejectedAt)) + (r.rejectNote ? '<br>' + esc(r.rejectNote) : '') + (!mgr && r.canAmend ? '<br><span class="mute">Check with the customer, correct the amount and send the WhatsApp again.</span>' : '') + '</span>' : '') +
-    (r.amendCount ? '<b>Amount corrected</b><span>' + esc(dt(r.amendedAt)) + '<br>was ' + fmt(r.originalAmount) + (r.amendCount > 1 ? ' (' + r.amendCount + ' changes)' : '') + (mgr ? '<div class="small mute" style="white-space:pre-line;word-break:break-word">' + esc(r.amendLog) + '</div>' : '') + '</span>' : '') +
+    (r.rejectedAt && !r.confirmedAt ? '<b style="color:var(--bad)">Rejected by customer</b><span style="color:var(--bad)">' + esc(dt(r.rejectedAt)) + (r.rejectNote ? '<br>' + esc(r.rejectNote) : '') + (!mgr && r.canAmend ? '<br><span class="mute">Check with the customer, correct the receipt and send the WhatsApp again.</span>' : '') + '</span>' : '') +
+    (r.amendCount ? '<b>Corrected</b><span>' + esc(dt(r.amendedAt)) + (r.originalAmount !== null && r.originalAmount !== r.amount ? '<br>amount was ' + fmt(r.originalAmount) : '') + (r.amendCount > 1 ? ' (' + r.amendCount + ' corrections)' : '') + '<div class="small mute" style="white-space:pre-line;word-break:break-word">' + esc(r.amendLog) + '</div></span>' : '') +
     (r.depositId ? '<b>Deposit</b><span>' + esc(r.depositId) + '</span>' : '') +
     (r.cancelReason ? '<b>Cancelled</b><span>by ' + esc(r.cancelledBy) + ' on ' + esc(dt(r.cancelledAt)) + ': ' + esc(r.cancelReason) + '</span>' : '') + '</div>' +
     ((r.whatsapp && !mgr) || (mgr && r.status === 'active') ? '<div class="l2" style="margin-top:8px">' +
       (r.whatsapp && !mgr ? '<a href="' + esc(r.whatsapp) + '" target="_blank" class="link" data-wa="' + esc(r.id) + '">' + waLabel(r) + '</a>' : '<span></span>') +
-      (!mgr && r.canAmend ? '<button class="btn sm ' + (r.rejectedAt ? 'bad' : 'sec') + '" data-amend="' + esc(r.id) + '" data-amt="' + r.amount + '">Correct amount</button>' : '') +
+      (!mgr && r.canAmend ? '<button class="btn sm ' + (r.rejectedAt ? 'bad' : 'sec') + '" data-amend="' + esc(r.id) + '">Correct receipt</button>' : '') +
       (mgr && r.status === 'active' ? '<button class="btn sm bad" data-cancel="' + esc(r.id) + '">Cancel receipt</button>' : '') + '</div>' : '') + '</div></li>';
 }
-// Rep-side correction of a wrong amount. Allowed only while the customer has not confirmed and the
-// receipt is not in a deposit; the server enforces the same. After the change the rep must resend WhatsApp.
-function amendFlow(id, currentAmount) {
-  return ask('Correct amount of ' + id, 'Current amount <b>' + fmt(currentAmount) + '</b>.<br>The old amount stays on record. After saving, send the corrected WhatsApp message to the customer.',
-    { fields: [{ key: 'amount', label: 'Correct amount (' + cur() + ')', type: 'number', value: String(currentAmount) }, { key: 'reason', label: 'Reason for the correction' }], yes: 'Save correction' })
-    .then(function (o) {
-      if (!o) return null;
-      var a = Number(o.amount);
-      if (!(a > 0)) { toast('Enter a valid amount', true); return null; }
-      if (a === Number(currentAmount)) { toast('The amount is unchanged', true); return null; }
-      if (!o.reason) { toast('Please give the reason for the correction', true); return null; }
-      return run(call('amendReceipt', { receiptId: id, amount: a, reason: o.reason }), 'Amount corrected. Now send the corrected WhatsApp.').then(function (r) { S.cache.home = null; return r; });
-    });
-}
+// v22 rep-side correction of any detail (customer, number, mode, cheque details, amount, voucher) until the receipt
+// is in a deposit; cheques at any time. It opens the receipt form filled in; the server checks the same rules.
 // Rep adds an extra WhatsApp number to one of their own customers. Resolves with the new numbers list.
 function addNumberFlow(c) {
   return ask('Add number for ' + c.name, 'Add another WhatsApp number for this customer (for example the accountant or owner). The manager can see and edit all numbers.',
@@ -1063,10 +1127,12 @@ function editNumberFlow(c, m) {
       });
     });
 }
-function bindAmend(after) {
+function bindAmend() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-amend]'), function (b) {
     b.onclick = function () {
-      amendFlow(b.getAttribute('data-amend'), Number(b.getAttribute('data-amt'))).then(function (r) { if (r) (after || function () { go(S.view, S.params); })(r); });
+      var r = S.rcpt[b.getAttribute('data-amend')]; if (!r) return;
+      if (S.view !== 'receipt') S.corrBack = S.view;
+      go('receipt', { correct: r });
     };
   });
 }
@@ -1075,18 +1141,19 @@ function depositItem(d, mgr) {
   return '<li class="item">' + itemIcon('dep') + '<div class="bd"><div class="l1"><span>' + esc(dt(d.date)) + (mgr ? ' <span class="chip plain">' + esc(d.repName) + '</span>' : '') + '</span><span class="amt">' + fmt(d.deposited) + '</span></div>' +
     '<div class="l2"><span>' + esc(d.id) + ' \u00b7 ' + d.receiptCount + ' receipts ' + fmt(d.receiptsTotal) + (d.carryForwardIn ? ' \u00b7 carried ' + fmt(d.carryForwardIn) : '') + ' \u00b7 expected ' + fmt(d.expected) + '</span>' +
     (short ? '<span class="chip bad">Short ' + fmt(d.shortfall) + '</span>' : over ? '<span class="chip info">Over ' + fmt(-d.shortfall) + '</span>' : '<span class="chip ok">Full</span>') + '</div>' +
-    (d.remarks ? '<div class="meta"><b>Remarks</b><span>' + esc(d.remarks) + '</span></div>' : '') + '</div></li>';
+    (d.remarks || d.chequesIn ? '<div class="meta">' + (d.remarks ? '<b>Remarks</b><span>' + esc(d.remarks) + '</span>' : '') +
+      (d.chequesIn ? '<b>Cheques</b><span class="mute">' + fmt(d.chequesIn) + ' in cheques left out (figures are cash only)</span>' : '') + '</div>' : '') + '</div></li>';
 }
 function stateCard(st, title) {
   var days = st.daysSinceDeposit !== null ? st.daysSinceDeposit : st.oldestCashDays;
   var daysLabel = st.daysSinceDeposit !== null ? 'days since last deposit (' + dt(st.lastDepositDate) + ')' : (st.oldestCashDays !== null ? 'days holding cash (first receipt ' + dt(st.oldestCashDate) + ')' : 'no cash collected yet');
-  return '<div class="card hero"><h2>' + esc(title || 'Cash and cheques in hand') + '</h2><div class="big">' + fmt(st.cashInHand) + '</div>' +
-    '<div class="mute">' + st.pendingCount + ' receipt' + (st.pendingCount === 1 ? '' : 's') + ' since last deposit = ' + fmt(st.pendingSum) +
-    (st.pendingCheque ? ' (cash ' + fmt(st.pendingCash) + ' + ' + st.pendingChequeCount + ' cheque' + (st.pendingChequeCount === 1 ? '' : 's') + ' ' + fmt(st.pendingCheque) + ')' : '') +
+  // v22: cash only (cheques are recorded but not deposited through the app).
+  return '<div class="card hero"><h2>' + esc(title || 'Cash in hand') + '</h2><div class="big">' + fmt(st.cashInHand) + '</div>' +
+    '<div class="mute">' + st.pendingCount + ' cash receipt' + (st.pendingCount === 1 ? '' : 's') + ' since last deposit = ' + fmt(st.pendingSum) +
     (st.carryForward ? '<br>' + (st.carryForward > 0 ? 'Previous deposit short by ' : 'Previous deposit over by ') + fmt(Math.abs(st.carryForward)) + ' (carried forward)' : '') + '</div>' +
     '<div class="tiles" style="margin-top:12px"><div class="tile' + (days >= 7 ? ' bad' : '') + '"><div class="v">' + (days === null ? '-' : days) + '</div><div class="k">' + esc(daysLabel) + '</div></div>' +
     (msgOn() ? '<div class="tile' + (st.unconfirmedPending ? ' warn' : ' ok') + '"><div class="v">' + st.unconfirmedPending + '</div><div class="k">cash receipts not yet confirmed by customer</div></div>' +
-    (st.rejectedPending ? '<div class="tile bad"><div class="v">' + st.rejectedPending + '</div><div class="k">rejected by customer - correct and resend</div></div>' : '') : '<div class="tile"><div class="v">' + st.pendingChequeCount + '</div><div class="k">cheques in hand</div></div>') + '</div></div>';
+    (st.rejectedPending ? '<div class="tile bad"><div class="v">' + st.rejectedPending + '</div><div class="k">rejected by customer - correct and resend</div></div>' : '') : '<div class="tile"><div class="v">' + st.pendingCount + '</div><div class="k">cash receipts to deposit</div></div>') + '</div></div>';
 }
 function bindCancel() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
@@ -1117,38 +1184,59 @@ VIEWS.home = function () {
   startAuto(refresh, 45);
 };
 
-VIEWS.receipt = function () {
-  set(toolbar('New receipt') + '<div class="card">' +
+// New receipt, and (v22) Correct receipt: the same form filled in with the receipt's details (p.correct = the receipt).
+// Cash or cheque only. The bank is picked from the list in Settings (or typed when the list is empty / "Other bank").
+VIEWS.receipt = function (p) {
+  var orig = (p && p.correct) || null, od = (orig && orig.details) || {}, banks = bankList();
+  var bankBox = banks.length ? '<select id="banksel"><option value="">Pick the bank</option>' + banks.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '<option value="__other">Other bank (type name)</option></select><input id="bank" autocomplete="off" placeholder="Type the bank name" style="display:none;margin-top:8px">'
+    : '<input id="bank" autocomplete="off" placeholder="e.g. ADCB">';
+  set(toolbar(orig ? 'Correct receipt' : 'New receipt', '', orig ? orig.id + ' · entered ' + dt(orig.createdAt) : null) + '<div class="card">' +
+    (orig ? '<div class="box infobox">Change what is wrong and give the reason. The old details stay on record' + (msgOn() ? ' and the customer gets a corrected WhatsApp' : '') + '.</div>' : '') +
     '<label>Customer (type name or mobile)</label><input id="cq" autocomplete="off" placeholder="Start typing..."><div id="sug"></div><div id="selc"></div>' +
-    '<label>Mode of collection</label><div class="seg" id="mode"><button data-m="cash" class="on">Cash</button><button data-m="cheque">Cheque</button><button data-m="other">Other</button></div>' +
-    '<div id="mcheque" style="display:none"><div class="row"><div><label>Cheque number</label><input id="chq" autocomplete="off" inputmode="numeric"></div><div><label>Bank</label><input id="bank" autocomplete="off" placeholder="e.g. ADCB"></div></div><label>Cheque date</label><input id="chd" type="date" value="' + today() + '"></div>' +
-    '<div id="mother" style="display:none"><div class="row"><div><label>Mode (e.g. Bank transfer, Card)</label><input id="mname" autocomplete="off"></div><div><label>Reference (optional)</label><input id="mref" autocomplete="off"></div></div></div>' +
+    '<label>Mode of collection</label><div class="seg" id="mode"><button data-m="cash" class="on">Cash</button><button data-m="cheque">Cheque</button></div>' +
+    '<div id="mcheque" style="display:none"><div class="row"><div><label>Cheque number</label><input id="chq" autocomplete="off" inputmode="numeric"></div><div><label>Bank</label>' + bankBox + '</div></div><label>Cheque date</label><input id="chd" type="date" value="' + today() + '"></div>' +
     '<label id="amtl">Cash amount (' + esc(cur()) + ')</label><input id="amt" type="number" inputmode="decimal" min="1" step="1" placeholder="0">' +
-    '<label>Voucher number (from receipt book)</label><input id="vno" autocomplete="off" placeholder="e.g. 1045">' +
-    '<div id="modeHint" class="mute small" style="margin-top:10px">' + (msgOn() ? 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.' : 'Cash is counted for your bank deposit.') + '</div>' +
-    '<button class="btn" id="save">Save receipt</button></div>');
+    '<label>' + (voucherReq() ? 'Voucher number (from receipt book)' : 'Voucher number (optional)') + '</label><input id="vno" autocomplete="off" placeholder="e.g. 1045">' +
+    (orig ? '<label>Reason for the correction</label><input id="why" autocomplete="off" placeholder="e.g. wrong amount typed">' : '') +
+    '<div id="modeHint" class="mute small" style="margin-top:10px"></div>' +
+    '<button class="btn" id="save">' + (orig ? 'Save correction' : 'Save receipt') + '</button>' + (orig ? '<button class="btn sec" id="cback">Back</button>' : '') + '</div>');
   var selected = null, loading = !customersFresh(), mode = 'cash', mobile = null;
   var cq = $('#cq'), sug = $('#sug');
-  var HINT = msgOn() ? { cash: 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.',
-    cheque: 'Cheque: the customer gets a WhatsApp acknowledgement (no confirmation needed). Cheques are counted for your bank deposit.',
-    other: 'Other modes (bank transfer, card, ...): recorded with the reference; the customer gets a WhatsApp acknowledgement. Not part of the deposit.' }
-    : { cash: 'Cash is counted for your bank deposit.', cheque: 'Cheques are counted for your bank deposit.', other: 'Other modes (bank transfer, card, ...): recorded with the reference. Not part of the deposit.' };
-  Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (b) {
-    b.onclick = function () {
-      mode = b.getAttribute('data-m');
-      Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (x) { x.className = x === b ? 'on' : ''; });
-      $('#mcheque').style.display = mode === 'cheque' ? '' : 'none'; $('#mother').style.display = mode === 'other' ? '' : 'none';
-      $('#amtl').textContent = (mode === 'cash' ? 'Cash amount' : mode === 'cheque' ? 'Cheque amount' : 'Amount') + ' (' + cur() + ')';
-      $('#modeHint').textContent = HINT[mode];
-    };
-  });
+  var HINT = { cash: msgOn() ? 'Cash: the customer gets a WhatsApp with a link to confirm the amount. Cash is counted for your bank deposit.' : 'Cash is counted for your bank deposit.',
+    cheque: (msgOn() ? 'Cheque: the customer gets a WhatsApp acknowledgement (no confirmation needed). ' : '') + 'Cheques are recorded here but are not part of your bank deposit.' };
+  function setMode(m) {
+    mode = m;
+    Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (x) { x.className = x.getAttribute('data-m') === m ? 'on' : ''; });
+    $('#mcheque').style.display = mode === 'cheque' ? '' : 'none';
+    $('#amtl').textContent = (mode === 'cash' ? 'Cash amount' : 'Cheque amount') + ' (' + cur() + ')';
+    $('#modeHint').textContent = HINT[mode];
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#mode button'), function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
+  var bs = $('#banksel');
+  if (bs) bs.onchange = function () { $('#bank').style.display = bs.value === '__other' ? '' : 'none'; if (bs.value === '__other') $('#bank').focus(); };
+  function bankVal() { return bs && bs.value !== '__other' ? bs.value : $('#bank').value.trim(); }
+  function setBank(b) {
+    if (!bs) { $('#bank').value = b || ''; return; }
+    if (!b) { bs.value = ''; return; }
+    if (banks.indexOf(b) >= 0) bs.value = b; else { bs.value = '__other'; $('#bank').value = b; $('#bank').style.display = ''; }
+  }
+  setMode('cash');
+  if (orig) {
+    selected = S.customers.find(function (c) { return c.id === orig.customerId; }) || { id: orig.customerId, name: orig.customer, mobiles: orig.mobiles || [], mobile: orig.mobile, own: true, rep: S.user.id, area: '' };
+    mobile = orig.mobile || null;
+    setMode(orig.mode === 'cheque' ? 'cheque' : 'cash');
+    if (orig.mode === 'cheque') { $('#chq').value = od.chequeNo || ''; setBank(od.bank || ''); $('#chd').value = od.chequeDate || ''; }
+    $('#amt').value = orig.amount; $('#vno').value = vno(orig.voucher);
+    cq.style.display = 'none'; showSel();
+    $('#cback').onclick = function () { go(S.corrBack || 'home'); };
+  }
   getCustomers().then(function (c) { loading = false; if (cq.value) cq.oninput(); if (selected) { var s2 = c.find(function (x) { return x.id === selected.id; }); if (s2) { selected = s2; showSel(); } } }, function (e) { loading = false; if (!S.customers.length) toast(e.message, true); });
   function showSel() {
     if (!selected) { $('#selc').innerHTML = ''; return; }
     var ms = (selected.mobiles || []).filter(function (m) { return m.mobile; });
     if (!mobile || !ms.some(function (m) { return m.mobile === mobile; })) mobile = ms.length ? ms[0].mobile : null;
     var canAdd = selected.own || !selected.rep;
-    $('#selc').innerHTML = '<div class="sel"><div><b>' + esc(selected.name) + '</b><div class="mute small">' + (selected.area ? esc(selected.area) + ' \u00b7 ' : '') + (ms.length ? ms.length + ' number' + (ms.length === 1 ? '' : 's') : 'no WhatsApp number yet') + (selected.rep ? ' \u00b7 rep ' + esc(selected.rep) : ' \u00b7 no rep assigned') + '</div></div><span class="link" id="clr">Change</span></div>' +
+    $('#selc').innerHTML = '<div class="sel"><div><b>' + esc(selected.name) + '</b><div class="mute small">' + (selected.area ? esc(selected.area) + ' · ' : '') + (ms.length ? ms.length + ' number' + (ms.length === 1 ? '' : 's') : 'no WhatsApp number yet') + (selected.rep ? ' · rep ' + esc(selected.rep) : ' · no rep assigned') + '</div></div><span class="link" id="clr">Change</span></div>' +
       (msgOn() ? '<div class="numpick"><label>Send WhatsApp to</label>' + (ms.length ? ms.map(function (m, i) { return '<label class="opt' + (m.mobile === mobile ? ' on' : '') + '"><input type="radio" name="num" value="' + esc(m.mobile) + '"' + (m.mobile === mobile ? ' checked' : '') + '>' + esc(m.mobile) + '<span class="lb">' + esc(m.label) + '</span></label>'; }).join('') : '<div class="box warnbox">No WhatsApp number saved for this customer. Add the number before saving the receipt.</div>') +
       '<div style="margin-top:8px">' + (canAdd ? '<span class="link" id="addnum">' + (ms.length ? '+ Add another number for this customer' : '+ Add WhatsApp number for this customer') + '</span>' : '<span class="mute small">This customer is assigned to another rep; ask the manager to add a number.</span>') + '</div></div>'
       : (!ms.length && canAdd ? '<div class="mute small" style="margin-top:6px">No number saved. Not needed to save the receipt. <span class="link" id="addnum">Add a number</span></div>' : ''));
@@ -1157,49 +1245,75 @@ VIEWS.receipt = function () {
     var an = $('#addnum'); if (an) an.onclick = function () { addNumberFlow(selected).then(function (ms2) { if (ms2) { selected.mobiles = ms2; mobile = ms2[ms2.length - 1].mobile; showSel(); } }); };
   }
   cq.oninput = function () {
-    var q = cq.value.trim().toLowerCase();
+    var q = cq.value.trim();
     if (!q) { sug.innerHTML = ''; return; }
     if (loading && !S.customers.length) { sug.innerHTML = '<div class="sug"><div class="mute">Loading customer list...</div></div>'; return; }
-    var m = S.customers.filter(function (c) { return c.name.toLowerCase().indexOf(q) >= 0 || String(c.mobile).indexOf(q) >= 0; }).slice(0, 12);
-    sug.innerHTML = m.length ? '<div class="sug">' + m.map(function (c, i) { return '<div data-i="' + i + '">' + esc(c.name) + (c.own ? '' : ' <span class="chip plain">other rep</span>') + '<small>' + (c.mobile ? esc(c.mobile) : 'no number yet') + (c.area ? ' \u00b7 ' + esc(c.area) : '') + '</small></div>'; }).join('') + '</div>' : '<div class="sug"><div class="mute">Not in your customer list. Ask the manager to add this customer or assign it to you.</div></div>';
+    var m = qFilter(S.customers, q, custFields, 12);
+    sug.innerHTML = m.length ? '<div class="sug">' + m.map(function (c, i) { return '<div data-i="' + i + '">' + esc(c.name) + (c.own ? '' : ' <span class="chip plain">other rep</span>') + '<small>' + (c.mobile ? esc(c.mobile) : 'no number yet') + (c.area ? ' · ' + esc(c.area) : '') + '</small></div>'; }).join('') + '</div>' : '<div class="sug"><div class="mute">Not in your customer list. Ask the manager to add this customer or assign it to you.</div></div>';
     Array.prototype.forEach.call(sug.querySelectorAll('[data-i]'), function (el) {
       el.onclick = function () { selected = m[+el.getAttribute('data-i')]; sug.innerHTML = ''; cq.style.display = 'none'; showSel(); $('#amt').focus(); };
     });
   };
+  // What a correction changes, in words, for the confirmation box.
+  function changes(p2) {
+    var ch = [], d0 = orig.mode === 'cheque' ? od : {};
+    function c(label, a, b) { a = a == null ? '' : String(a); b = b == null ? '' : String(b); if (a !== b) ch.push(label + ': ' + (a || '-') + ' → ' + (b || '-')); }
+    if (p2.customerId !== orig.customerId) ch.push('Customer: ' + orig.customer + ' → ' + selected.name);
+    else if (msgOn()) c('WhatsApp number', orig.mobile, p2.mobile);
+    c('Mode', orig.mode === 'cheque' ? 'Cheque' : 'Cash', p2.mode === 'cheque' ? 'Cheque' : 'Cash');
+    c('Cheque number', d0.chequeNo, p2.chequeNo); c('Bank', d0.bank, p2.bank); c('Cheque date', d0.chequeDate ? dt(d0.chequeDate) : '', p2.chequeDate ? dt(p2.chequeDate) : '');
+    if (Number(orig.amount) !== p2.amount) ch.push('Amount: ' + fmt(orig.amount) + ' → ' + fmt(p2.amount));
+    c('Voucher', vno(orig.voucher), p2.voucherNo);
+    return ch;
+  }
   $('#save').onclick = function () {
     if (!selected) { toast('Select a customer from the list', true); return; }
     if (!mobile && msgOn()) { toast('Add a WhatsApp number for this customer first', true); return; }
     var amt = Number($('#amt').value), v = $('#vno').value.trim();
-    var p = { customerId: selected.id, amount: amt, voucherNo: v, mode: mode, mobile: mobile || '' };
-    if (mode === 'cheque') { p.chequeNo = $('#chq').value.trim(); p.bank = $('#bank').value.trim(); p.chequeDate = $('#chd').value; if (!p.chequeNo) { toast('Enter the cheque number', true); return; } if (!p.bank) { toast('Enter the bank name', true); return; } }
-    if (mode === 'other') { p.modeName = $('#mname').value.trim(); p.reference = $('#mref').value.trim(); if (!p.modeName) { toast('Enter the mode of payment', true); return; } }
+    var p2 = { customerId: selected.id, amount: amt, voucherNo: v, mode: mode, mobile: mobile || '' };
+    if (mode === 'cheque') { p2.chequeNo = $('#chq').value.trim(); p2.bank = bankVal(); p2.chequeDate = $('#chd').value; if (!p2.chequeNo) { toast('Enter the cheque number', true); return; } if (!p2.bank) { toast(bs && bs.value !== '__other' ? 'Pick the bank' : 'Type the bank name', true); if (!bs || bs.value === '__other') $('#bank').focus(); return; } }
+    else { p2.chequeNo = ''; p2.bank = ''; p2.chequeDate = ''; }
     if (!(amt > 0)) { toast('Enter the amount', true); return; }
-    if (!v) { toast('Enter the voucher number', true); return; }
-    var what = mode === 'cash' ? 'Cash' : mode === 'cheque' ? 'Cheque ' + esc(p.chequeNo) + ', ' + esc(p.bank) + (p.chequeDate ? ', dated ' + esc(dt(p.chequeDate)) : '') : esc(p.modeName) + (p.reference ? ' ' + esc(p.reference) : '');
-    ask('Confirm receipt', '<b>' + esc(selected.name) + '</b><br>' + fmt(amt) + ' \u00b7 ' + what + '<br>Voucher ' + esc(v) + (msgOn() ? '<br>WhatsApp to ' + esc(mobile) : '') + '<br><br>' + (mode === 'cash' && msgOn() ? 'The amount can be corrected later only until the customer confirms it. ' : 'The amount can be corrected later until it is deposited. ') + 'The voucher number, mode and customer cannot be changed.', { yes: 'Save' }).then(function (ok) {
+    if (!v && voucherReq()) { toast('Enter the voucher number', true); return; }
+    if (orig) {
+      var why = $('#why').value.trim(), ch = changes(p2);
+      if (!ch.length) { toast('Nothing was changed', true); return; }
+      if (!why) { toast('Please give the reason for the correction', true); $('#why').focus(); return; }
+      p2.receiptId = orig.id; p2.reason = why;
+      var reconf = orig.confirmedAt && (p2.customerId !== orig.customerId || Number(orig.amount) !== amt || p2.mode !== orig.mode);
+      ask('Save correction', 'Changes to <b>' + esc(orig.id) + '</b>:<br>' + ch.map(esc).join('<br>') + '<br><br>Reason: ' + esc(why) + (reconf ? '<br><br>The customer confirmed the earlier details, so they will be asked to confirm again.' : ''), { yes: 'Save correction' }).then(function (ok) {
+        if (!ok) return;
+        run(call('correctReceipt', p2)).then(function (r) { S.cache.home = null; S.cache.hist_r = null; showSaved(r); });
+      });
+      return;
+    }
+    var what = mode === 'cash' ? 'Cash' : 'Cheque ' + esc(p2.chequeNo) + ', ' + esc(p2.bank) + (p2.chequeDate ? ', dated ' + esc(dt(p2.chequeDate)) : '');
+    ask('Confirm receipt', '<b>' + esc(selected.name) + '</b><br>' + fmt(amt) + ' · ' + what + '<br>' + (v ? 'Voucher ' + esc(v) : 'No voucher number') + (msgOn() ? '<br>WhatsApp to ' + esc(mobile) : '') + '<br><br>' + (mode === 'cash' ? 'If something is wrong you can correct it later, until it is deposited.' : 'If something is wrong you can correct it later.'), { yes: 'Save' }).then(function (ok) {
       if (!ok) return;
-      run(call('createReceipt', p)).then(function (r) { S.cache.home = null; showSaved(r); });
+      run(call('createReceipt', p2)).then(function (r) { S.cache.home = null; showSaved(r); });
     });
   };
   function showSaved(r) {
-    set(toolbar(r.amendCount ? 'Receipt corrected' : 'Receipt saved') + '<div class="card"><div class="box okbox">Receipt <b>' + esc(r.id) + '</b> ' + (r.amendCount ? 'corrected at ' + esc(dt(r.amendedAt)) + '. Send the corrected message now.' : 'saved at ' + esc(dt(r.createdAt))) + '</div>' +
-      '<h3>Receipt</h3><div><b>' + esc(r.customer) + '</b>' + (r.mobile ? ' \u00b7 ' + esc(r.mobile) : '') + '</div><div class="big">' + fmt(r.amount) + '</div><div class="mute">' + (r.mode !== 'cash' ? esc(r.modeText) : 'Cash') + ' \u00b7 Voucher ' + esc(r.voucher) + (r.amendCount ? ' \u00b7 originally ' + fmt(r.originalAmount) : '') + '</div>' +
-      (r.whatsapp ? '<a class="btn" href="' + esc(r.whatsapp) + '" target="_blank" data-wa="' + esc(r.id) + '">' + (r.amendCount ? 'Send corrected WhatsApp to customer' : r.needsConfirm ? 'Send WhatsApp to customer' : 'Send WhatsApp acknowledgement') + '</a>' +
+    S.rcpt[r.id] = r;
+    var corr = !!(orig || r.changes);
+    set(toolbar(corr ? 'Receipt corrected' : 'Receipt saved') + '<div class="card"><div class="box okbox">Receipt <b>' + esc(r.id) + '</b> ' + (corr ? 'corrected at ' + esc(dt(r.amendedAt)) + (r.whatsapp ? '. Send the corrected message now.' : '.') : 'saved at ' + esc(dt(r.createdAt))) + '</div>' +
+      (r.changes && r.changes.length ? '<div class="mute small" style="margin:-4px 0 10px">' + r.changes.map(esc).join('<br>') + '</div>' : '') +
+      '<h3>Receipt</h3><div><b>' + esc(r.customer) + '</b>' + (r.mobile ? ' · ' + esc(r.mobile) : '') + '</div><div class="big">' + fmt(r.amount) + '</div><div class="mute">' + (r.mode !== 'cash' ? esc(r.modeText) : 'Cash') + ' · ' + (vno(r.voucher) ? 'Voucher ' + esc(r.voucher) : 'No voucher number') + '</div>' +
+      (r.whatsapp ? '<a class="btn" href="' + esc(r.whatsapp) + '" target="_blank" data-wa="' + esc(r.id) + '">' + (corr ? 'Send corrected WhatsApp to customer' : r.needsConfirm ? 'Send WhatsApp to customer' : 'Send WhatsApp acknowledgement') + '</a>' +
       '<p class="mute small">' + (r.needsConfirm ? 'WhatsApp opens with the message ready. Press send. The customer opens the link and presses Confirm (or Reject if the amount is wrong).' : 'WhatsApp opens with the acknowledgement ready. Press send. No confirmation is needed for this mode.') + '</p>' : '') +
-      (r.canAmend ? '<button class="btn sec" data-amend="' + esc(r.id) + '" data-amt="' + r.amount + '">Wrong amount? Correct it</button>' : '') +
+      (r.canAmend ? '<button class="btn sec" data-amend="' + esc(r.id) + '">Something wrong? Correct it</button>' : '') +
       '<button class="btn sec" id="again">Enter another receipt</button><button class="btn sec" id="homeb">Back to home</button></div>');
     $('#again').onclick = function () { go('receipt'); }; $('#homeb').onclick = function () { go('home'); };
-    bindAmend(showSaved); bindWa([r]);
-  };
-  setTimeout(function () { cq.focus(); }, 100);
+    bindAmend(); bindWa([r]);
+  }
+  if (!orig) setTimeout(function () { cq.focus(); }, 100);
 };
 
 VIEWS.deposit = function () {
   set('<div class="empty ld">Loading...</div>');
   run(call('depositPreview')).then(function (st) {
     set(toolbar('Bank deposit') + stateCard(st, 'Expected deposit') +
-      '<div class="card"><h2>Enter deposit made at the bank / CDM</h2>' +
-      (st.pendingCheque ? '<p class="mute small">Expected = cash ' + fmt(st.pendingCash) + ' + cheques ' + fmt(st.pendingCheque) + (st.carryForward ? ' + carried forward ' + fmt(st.carryForward) : '') + '. Deposit the cheques together with the cash.</p>' : '') +
+      '<div class="card"><h2>Enter cash deposited at the bank / CDM</h2>' +
       '<label>Deposit date</label><input id="dd" type="date" value="' + today() + '" max="' + today() + '">' +
       '<label>Amount deposited (' + esc(cur()) + ')</label><input id="da" type="number" inputmode="decimal" min="0" step="1" placeholder="0">' +
       '<div id="diff"></div>' +
@@ -1231,7 +1345,7 @@ VIEWS.history = function () {
   function render() {
     set(toolbar('My history') + '<div class="tabs"><button id="tr" class="' + (tab === 'r' ? 'on' : '') + '">Receipts</button><button id="td" class="' + (tab === 'd' ? 'on' : '') + '">Deposits</button></div>' +
       '<div class="card">' + quickBar('hq') + '<div class="filters"><div><label>From</label><input id="hf" type="date" value="' + f + '"></div><div><label>To</label><input id="ht" type="date" value="' + t + '"></div>' +
-      (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer or voucher" value="' + esc(q) + '"></div>' : '') +
+      (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Cash not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes (old)</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer, voucher or number" value="' + esc(q) + '"></div>' : '') +
       '</div></div><div class="card" id="hbody"><div class="empty ld">Loading...</div></div>');
     $('#tr').onclick = function () { tab = 'r'; render(); }; $('#td').onclick = function () { tab = 'd'; render(); };
     bindQuick('hq', 'hf', 'ht', draw);
@@ -1242,17 +1356,16 @@ VIEWS.history = function () {
   function draw() {
     f = $('#hf').value; t = $('#ht').value;
     if (tab === 'r') {
-      st = $('#hs').value; q = $('#hqs').value.trim().toLowerCase();
-      var list = rows.filter(function (r) {
+      st = $('#hs').value; q = $('#hqs').value.trim();
+      var list = qFilter(rows.filter(function (r) {
         if (!inRange(r.createdAt, f, t)) return false;
         if (st === 'unconf' && !(r.needsConfirm && !r.confirmedAt && r.status === 'active')) return false;
         if (st === 'rejected' && !(r.rejectedAt && !r.confirmedAt && r.status === 'active')) return false;
         if (st === 'conf' && !r.confirmedAt) return false;
-        if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode === 'other')) return false;
+        if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode !== 'cash')) return false;
         if ((st === 'cash' || st === 'cheque' || st === 'other') && r.mode !== st) return false;
-        if (q && (r.customer + ' ' + r.voucher + ' ' + r.id).toLowerCase().indexOf(q) < 0) return false;
         return true;
-      });
+      }), q, function (r) { return [r.customer, [r.voucher, r.id, r.modeText], [r.mobile]]; }, 0, true);
       var act = list.filter(function (r) { return r.status === 'active'; }), sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
       $('#hbody').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', list.length]].concat(modeTotals(act))) + '<h2><span>' + list.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + '</span></h2>' + (list.length ? '<ul class="list">' + list.map(function (r) { return receiptItem(r); }).join('') + '</ul>' : '<div class="empty">No receipts match</div>');
       bindAmend(function () { loadTab(); }); bindWa(list);
@@ -1279,11 +1392,7 @@ VIEWS.mycust = function () {
   set(toolbar('My customers') + '<div class="card"><div class="filters"><div><label>Search</label><input id="mq" placeholder="Name, number or area"></div><div><label>Show</label><select id="ms"><option value="all">All customers</option><option value="nonum">Without WhatsApp number</option></select></div></div></div>' +
     sec('Customers') + '<div class="card" id="mcl"><div class="empty ld">Loading...</div></div>');
   function render() {
-    var rows = all.filter(function (c) {
-      if (show === 'nonum' && (c.mobiles || []).length) return false;
-      if (q && (c.name + ' ' + (c.mobiles || []).map(function (m) { return m.mobile; }).join(' ') + ' ' + c.area).toLowerCase().indexOf(q) < 0) return false;
-      return true;
-    });
+    var rows = qFilter(all.filter(function (c) { return !(show === 'nonum' && (c.mobiles || []).length); }), q, custFields);
     var noNum = all.filter(function (c) { return !(c.mobiles || []).length; }).length;
     $('#mcl').innerHTML = '<h2><span>' + rows.length + ' of ' + all.length + ' customers</span><span class="sub">' + (noNum ? '<span class="chip warn">' + noNum + ' without number</span>' : '<span class="chip ok">all have a number</span>') + '</span></h2>' +
       (rows.length ? '<ul class="list">' + rows.map(function (c, i) {
@@ -1303,10 +1412,210 @@ VIEWS.mycust = function () {
   }
   function show2(c) { all = c.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }); render(); }
   function reload() { return getCustomers(true).then(show2); }
-  $('#mq').oninput = function () { q = $('#mq').value.trim().toLowerCase(); render(); };
+  $('#mq').oninput = function () { q = $('#mq').value.trim(); render(); };
   $('#ms').onchange = function () { show = $('#ms').value; render(); };
   S.refreshFn = reload; bindRefresh(reload);
   if (S.customers.length) { show2(S.customers); reload().catch(function () {}); } else run(reload());
+};
+
+// ------------------------------------------------------------ petty cash (v22)
+// Kept apart from collections and deposits. Managers give the opening balance and top-ups (and record cash returned);
+// reps enter their expenses with Bill yes / no. Balance = opening + top-ups - expenses - returned (may go below zero).
+// A rep may edit or delete an expense until the manager's next top-up.
+var PTOPUP = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>';
+var PSPEND = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/></svg>';
+function monthLabel(m) { var d = new Date(m + '-01T12:00:00'); return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+function monthOpts(first, last, sel) {
+  var out = [], m = last;
+  if (!first || first > last) first = last;
+  for (var i = 0; i < 60 && m >= first; i++) {
+    out.push('<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + monthLabel(m) + '</option>');
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1; if (mo === 0) { y--; mo = 12; } m = y + '-' + ('0' + mo).slice(-2);
+  }
+  if (sel && sel < first) out.push('<option value="' + sel + '" selected>' + monthLabel(sel) + '</option>');
+  return out.join('');
+}
+function pettyItem(x, opts) {
+  opts = opts || {};
+  var inn = x.type === 'topup' || x.type === 'opening', exp = x.type === 'expense';
+  var chip = exp ? (x.bill ? '<span class="chip info">Bill</span>' : '<span class="chip warn">No bill</span>') : x.type === 'return' ? '<span class="chip plain">Returned</span>' : '<span class="chip ok">' + (x.type === 'opening' ? 'Opening' : 'Top-up') + '</span>';
+  var sub = [dt(x.date), opts.rep ? x.repName : '', x.details].filter(Boolean).join(' · ');
+  return '<li class="item"><span class="ic ' + (inn ? 'dep' : 'oth') + '">' + (inn ? PTOPUP : PSPEND) + '</span><div class="bd">' +
+    '<div class="l1"><span>' + esc(exp ? x.category : x.typeLabel) + '</span><span class="amt' + (inn ? ' in' : '') + '">' + (inn ? '+ ' : '− ') + fmtN(x.amount) + '</span></div>' +
+    '<div class="l2"><span>' + esc(sub) + '</span><span>' + chip + '</span></div>' +
+    (x.balanceAfter !== null && x.balanceAfter !== undefined ? '<div class="pc-run">Balance after: ' + fmt(x.balanceAfter) + '</div>' : '') +
+    (x.editLog && !opts.rep ? '<div class="small mute" style="white-space:pre-line;word-break:break-word;margin-top:2px">' + esc(x.editLog) + '</div>' : '') +
+    (x.canEdit ? '<div class="l2" style="margin-top:6px"><span class="mute small">You can change this until the next top-up</span><button class="btn sm sec" data-pe="' + esc(x.id) + '">Edit</button></div>' : '') +
+    (x.canDelete ? '<div class="l2" style="margin-top:6px"><span></span><button class="btn sm sec" data-pd="' + esc(x.id) + '">Delete entry</button></div>' : '') +
+    '</div></li>';
+}
+function pettyTotals(v) {
+  var t = v.totals;
+  return '<div class="mute small" style="margin:-4px 0 8px">Brought forward ' + fmtN(v.opening) + (t.topups ? ' · given +' + fmtN(t.topups) : '') + ' · expenses −' + fmtN(t.expenses) + (t.returned ? ' · returned −' + fmtN(t.returned) : '') + ' · closing <b>' + fmtN(v.closing) + '</b></div>';
+}
+function negBox(bal, who) { return bal < 0 ? '<div class="box badbox" style="margin-top:10px">Petty cash is below zero by ' + fmt(-bal) + '. ' + (who === 'rep' ? 'Ask the manager for a top-up.' : 'A top-up is due.') + '</div>' : ''; }
+
+// Rep: the Petty cash tab (bottom bar on phones).
+VIEWS.petty = function (p) {
+  if (isMgr()) return VIEWS.pettymgr(p || {});
+  var month = (p && p.month) || S.pettyMonth || '';
+  function render(v) {
+    S.pettyMonth = v.month; S.cache.petty = v;
+    var lt = v.lastTopup;
+    set(toolbar('Petty cash', '', 'Separate from collections') +
+      '<div class="card hero"><h2>Petty cash with you</h2><div class="big"' + (v.balance < 0 ? ' style="color:var(--bad)"' : '') + '>' + fmt(v.balance) + '</div>' +
+      '<div class="mute">' + (lt ? 'Last top-up ' + fmt(lt.amount) + ' on ' + esc(dt(lt.date)) + ' · spent ' + fmt(v.since.amount) + ' since then' : 'No top-up yet' + (v.since.count ? ' · spent ' + fmt(v.since.amount) : '')) + '</div>' +
+      '<div class="tiles" style="margin-top:12px"><div class="tile"><div class="v">' + v.since.count + '</div><div class="k">expenses since last top-up</div></div><div class="tile' + (v.since.noBill ? ' warn' : '') + '"><div class="v">' + v.since.noBill + '</div><div class="k">without bill</div></div></div>' + negBox(v.balance, 'rep') + '</div>' +
+      '<div class="row"><button class="btn" id="padd">+ Add expense</button><select id="pm" style="margin-top:12px">' + monthOpts(v.first, v.thisMonth, v.month) + '</select></div>' +
+      sec('Statement · ' + monthLabel(v.month)) + '<div class="card">' + pettyTotals(v) + (v.entries.length ? '<ul class="list">' + v.entries.map(function (x) { return pettyItem(x, { rep: false }); }).join('') + '</ul>' : '<div class="empty">No petty cash entries in ' + esc(monthLabel(v.month)) + '</div>') + '</div>');
+    $('#padd').onclick = function () { go('pettyadd'); };
+    $('#pm').onchange = function () { month = $('#pm').value; run(load()); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pe]'), function (b) {
+      b.onclick = function () { var x = v.entries.find(function (e) { return e.id === b.getAttribute('data-pe'); }); if (x) go('pettyadd', { entry: x }); };
+    });
+    stamp(); bindRefresh(load);
+  }
+  function load() { return call('pettyMine', { month: month }).then(function (v) { if (S.view === 'petty') render(v); }); }
+  S.refreshFn = load;
+  if (S.cache.petty && (!month || S.cache.petty.month === month)) { render(S.cache.petty); load().catch(noop); }
+  else { set('<div class="empty ld">Loading...</div>'); run(load()); }
+};
+
+// Rep: add or edit an expense (p.entry = the expense being edited).
+VIEWS.pettyadd = function (p) {
+  var e = (p && p.entry) || null, v = S.cache.petty, bal0 = v ? v.balance : null, cats = pettyCats().slice();
+  if (e && cats.indexOf(e.category) < 0) cats.push(e.category);
+  var cat = e ? e.category : '', bill = e ? e.bill : null;
+  set(toolbar(e ? 'Edit expense' : 'Add expense', '', bal0 === null ? 'Petty cash' : 'Petty cash balance ' + fmt(bal0)) + '<div class="card">' +
+    '<label style="margin-top:0">Date</label><input id="pdte" type="date" max="' + today() + '" value="' + esc(e ? e.date : today()) + '">' +
+    '<label>Category</label><div class="pc-cat" id="pcat">' + cats.map(function (c) { return '<button data-c="' + esc(c) + '" class="' + (c === cat ? 'on' : '') + '">' + esc(c) + '</button>'; }).join('') + '</div>' +
+    '<label>Amount (' + esc(cur()) + ')</label><input id="pamt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + (e ? e.amount : '') + '">' +
+    '<label>Details</label><input id="pdet" autocomplete="off" maxlength="200" placeholder="e.g. ENOC Al Quoz, visit to Al Noor Trading" value="' + esc(e ? e.details : '') + '">' +
+    '<label>Bill / supporting</label><div class="seg" id="pbill"><button data-b="1" class="' + (bill === true ? 'on' : '') + '">Bill: yes</button><button data-b="0" class="' + (bill === false ? 'on' : '') + '">No bill</button></div>' +
+    '<div id="pafter"></div>' +
+    '<button class="btn" id="psave">' + (e ? 'Save changes' : 'Save expense') + '</button>' + (e ? '<button class="btn sec" id="pdel">Delete expense</button>' : '') + '<button class="btn sec" id="pback">Back</button>' +
+    '<div class="mute small" style="margin-top:8px">You can correct or delete this until the manager gives your next top-up.</div></div>');
+  $('#refresh').style.display = 'none';
+  function after() {
+    if (bal0 === null) return;
+    var a = Number($('#pamt').value) || 0, nb = Math.round((bal0 + (e ? e.amount : 0) - a) * 100) / 100;
+    $('#pafter').innerHTML = a ? '<div class="box ' + (nb < 0 ? 'badbox' : 'okbox') + '" style="margin-top:12px">Balance after this expense: <b>' + fmt(nb) + '</b>' + (nb < 0 ? ' (below zero - tell the manager)' : '') + '</div>' : '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#pcat button'), function (b) { b.onclick = function () { cat = b.getAttribute('data-c'); Array.prototype.forEach.call(document.querySelectorAll('#pcat button'), function (x) { x.className = x === b ? 'on' : ''; }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('#pbill button'), function (b) { b.onclick = function () { bill = b.getAttribute('data-b') === '1'; Array.prototype.forEach.call(document.querySelectorAll('#pbill button'), function (x) { x.className = x === b ? 'on' : ''; }); }; });
+  $('#pamt').oninput = after; after();
+  $('#pback').onclick = function () { go('petty'); };
+  $('#psave').onclick = function () {
+    var a = Number($('#pamt').value), d = $('#pdte').value, det = $('#pdet').value.trim();
+    if (!d) { toast('Pick the date', true); return; }
+    if (d > today()) { toast('The date cannot be in the future', true); return; }
+    if (!cat) { toast('Pick a category', true); return; }
+    if (!(a > 0)) { toast('Enter the amount', true); $('#pamt').focus(); return; }
+    if (/^others?$/i.test(cat) && !det) { toast('Add details for "' + cat + '"', true); $('#pdet').focus(); return; }
+    if (bill === null) { toast('Bill: choose yes or no', true); return; }
+    var pl = { date: d, category: cat, amount: a, details: det, bill: bill };
+    if (e) pl.entryId = e.id;
+    run(call(e ? 'pettyEdit' : 'pettyAdd', pl), e ? 'Expense updated' : 'Expense saved').then(function (nv) { S.cache.petty = nv; S.pettyMonth = nv.month; if (nv.balance < 0) toast('Petty cash is now below zero: ' + fmt(nv.balance), true); go('petty', { month: nv.month }); }, noop);
+  };
+  if (e) $('#pdel').onclick = function () {
+    ask('Delete expense', 'Delete <b>' + esc(e.category) + ' ' + fmt(e.amount) + '</b> of ' + esc(dt(e.date)) + '? The manager can still see it in the records.', { yes: 'Delete', danger: true }).then(function (ok) {
+      if (!ok) return;
+      run(call('pettyDelete', { entryId: e.id }), 'Expense deleted').then(function (nv) { S.cache.petty = nv; go('petty', { month: nv.month }); }, noop);
+    });
+  };
+};
+
+// Manager: give a top-up / opening balance / record cash returned. reps: [{repId, repName}].
+function pettyEntryFlow(reps, repId, type) {
+  if (!reps.length) { toast('No sales reps yet', true); return Promise.resolve(null); }
+  return ask(type === 'opening' ? 'Opening balance' : type === 'return' ? 'Cash returned' : 'Give top-up', 'Petty cash given to (or returned by) a sales rep. Separate from collections and deposits.', {
+    yes: 'Save', fields: [
+      { key: 'rep', label: 'Sales rep', options: reps.map(function (r) { return [r.repId, r.repName]; }), value: repId || reps[0].repId },
+      { key: 'type', label: 'Entry', options: [['topup', 'Top-up (cash given to the rep)'], ['opening', 'Opening balance'], ['return', 'Cash returned by the rep']], value: type || 'topup' },
+      { key: 'date', label: 'Date', type: 'date', value: today() },
+      { key: 'amount', label: 'Amount (' + cur() + ')', type: 'number' },
+      { key: 'details', label: 'Details (optional)', placeholder: 'e.g. Cash given at office' }]
+  }).then(function (o) {
+    if (!o) return null;
+    if (!(Number(o.amount) > 0)) { toast('Enter a valid amount', true); return null; }
+    if (!o.date || o.date > today()) { toast('Pick a date (not in the future)', true); return null; }
+    return run(call('mgrPettyEntry', { repId: o.rep, type: o.type, date: o.date, amount: Number(o.amount), details: o.details }), o.type === 'topup' ? 'Top-up saved' : o.type === 'opening' ? 'Opening balance saved' : 'Cash returned saved').catch(function () { return null; });
+  });
+}
+function pettyCsv(month) {
+  return run(call('mgrPetty', { month: month, entries: true })).catch(function () { return null; }).then(function (d) {
+    if (!d) return;
+    csv('petty-cash-' + month, ['date', 'repName', 'typeLabel', 'category', 'details', 'in', 'out', 'bill', 'id', 'createdBy', 'createdAt', 'editLog'], d.entries.map(function (x) {
+      var inn = x.type === 'topup' || x.type === 'opening';
+      return Object.assign({}, x, { 'in': inn ? x.amount : '', out: inn ? '' : x.amount, bill: x.type === 'expense' ? (x.bill ? 'Yes' : 'No') : '' });
+    }));
+  });
+}
+
+// Manager: petty cash overview (top menu on wider screens, More page on phones). Needs the "Petty cash" access.
+VIEWS.pettymgr = function (p) {
+  var month = (p && p.month) || S.pettyMgrMonth || '';
+  function render(d) {
+    S.pettyMgrMonth = d.month; S.cache.pettymgr = d;
+    var cur0 = d.month === d.thisMonth, ml = monthLabel(d.month), ret = d.reps.some(function (r) { return r.returned; });
+    var T = { o: 0, t: 0, e: 0, r: 0, b: 0, n: 0 };
+    var rows = d.reps.map(function (r, i) {
+      var bal = cur0 ? r.balance : r.balanceEnd;
+      T.o += r.opening; T.t += r.topups; T.e += r.expenses; T.r += r.returned; T.b += bal; T.n += r.noBill;
+      return '<tr class="click" data-go="pettyrep" data-p=\'' + esc(JSON.stringify({ repId: r.repId, month: d.month })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.topups) + '</td><td class="n">' + (r.expenses ? '−' + fmtN(r.expenses) : nil(0)) + '</td>' +
+        (ret ? '<td class="n">' + (r.returned ? '−' + fmtN(r.returned) : nil(0)) + '</td>' : '') +
+        '<td class="n cl">' + (bal < 0 ? pill('#dc4a3d', fmtN(bal)) : fmtN(bal)) + '</td><td class="n">' + (r.noBill ? pill('#d97706', r.noBill) : nil(0)) + '</td><td class="n"><span class="link small" data-top="' + esc(r.repId) + '">Top-up</span></td></tr>';
+    }).join('') || '<tr><td colspan="8"><div class="empty">No sales reps yet</div></td></tr>';
+    var catMax = d.byCat.length ? d.byCat[0].amount : 1;
+    set(toolbar('Petty cash', '<button class="btn sm" id="ptop" style="width:auto;margin:0">+ Give top-up</button>', ml + ' · ' + d.reps.length + ' sales rep' + (d.reps.length === 1 ? '' : 's')) +
+      '<div class="kpis5">' + kpi('#0a52a8', 'cash', 'Petty cash with reps', fmt(d.withReps), d.repsWith + ' rep' + (d.repsWith === 1 ? '' : 's') + ' · tap a rep for the statement') +
+      kpi('#dc4a3d', 'week', 'Spent in ' + ml, fmt(d.spent), d.spentCount + ' expense' + (d.spentCount === 1 ? '' : 's')) +
+      kpi('#d97706', 'chq', 'Without bill', String(d.noBill), fmtN(d.noBillAmount) + ' in ' + ml) + '</div>' +
+      '<div class="card"><div class="filters"><div><label>Month</label><select id="pmm">' + monthOpts(d.first, d.thisMonth, d.month) + '</select></div><div><label>&nbsp;</label><button class="btn sec" id="pcsv" style="margin:0">Export month (CSV)</button></div></div></div>' +
+      sec('Sales reps · petty cash ' + ml) + '<div class="card flat"><div class="tw0"><table class="recon"><thead><tr><th>Sales rep</th><th class="n"><span class="lg">Brought fwd ' + esc(dt(d.month + '-01').slice(0, 5)) + '</span><span class="sm">B/f</span></th><th class="n">Given</th><th class="n"><span class="lg">Expenses</span><span class="sm">Spent</span></th>' + (ret ? '<th class="n">Returned</th>' : '') + '<th class="n"><span class="lg">' + (cur0 ? 'Balance now' : 'Balance at month end') + '</span><span class="sm">Balance</span></th><th class="n">No bill</th><th></th></tr></thead><tbody>' + rows +
+      (d.reps.length ? '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.t) + '</td><td class="n">−' + fmtN(T.e) + '</td>' + (ret ? '<td class="n">−' + fmtN(T.r) + '</td>' : '') + '<td class="n cl">' + fmtN(T.b) + '</td><td class="n">' + T.n + '</td><td></td></tr>' : '') + '</tbody></table></div>' +
+      '<div class="mute small" style="padding:10px 4px 0">Brought forward + given (opening balance and top-ups) − expenses − cash returned = balance with the rep. Separate from cash collections and deposits. Tap a rep for the statement.</div></div>' +
+      '<div class="row3 two"><div class="card"><div class="ck">Spending by category · ' + esc(ml) + '</div>' + (d.byCat.length ? d.byCat.map(function (c) { return '<div class="hbar"><span class="hn" title="' + esc(c.category) + '">' + esc(c.category) + '</span><span class="hb"><i style="width:' + (c.amount / catMax * 100) + '%"></i></span><span class="ha">' + fmtN(c.amount) + '</span></div>'; }).join('') : '<div class="empty">No expenses in ' + esc(ml) + '</div>') + '</div>' +
+      '<div class="card"><div class="ck">Latest expenses</div>' + (d.latest.length ? '<ul class="list">' + d.latest.map(function (x) { return pettyItem(x, { rep: true }); }).join('') + '</ul>' : '<div class="empty">No expenses in ' + esc(ml) + '</div>') + '</div></div>');
+    $('#pmm').onchange = function () { month = $('#pmm').value; run(load()); };
+    $('#pcsv').onclick = function () { pettyCsv(d.month); };
+    $('#ptop').onclick = function () { pettyEntryFlow(d.reps, '', 'topup').then(function (r) { if (r) run(load()); }); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-top]'), function (el) { el.onclick = function (ev) { ev.stopPropagation(); pettyEntryFlow(d.reps, el.getAttribute('data-top'), 'topup').then(function (r) { if (r) run(load()); }); }; });
+    bindGo(); stamp(); bindRefresh(load);
+  }
+  function load() { return call('mgrPetty', { month: month }).then(function (d) { if (S.view === 'petty' || S.view === 'pettymgr') render(d); }); }
+  S.refreshFn = load;
+  if (S.cache.pettymgr && (!month || S.cache.pettymgr.month === month)) { render(S.cache.pettymgr); load().catch(noop); }
+  else { set('<div class="empty ld">Loading...</div>'); run(load()); }
+};
+
+// Manager: one rep's petty cash statement for a month, with top-up / opening / returned and delete.
+VIEWS.pettyrep = function (p) {
+  var repId = p.repId, month = p.month || '';
+  function render(v) {
+    var lt = v.lastTopup, reps = [{ repId: v.repId, repName: v.repName }];
+    set(toolbar(v.repName + ' · petty cash', '<span class="link bl" data-go="petty">‹ Petty cash</span>', monthLabel(v.month)) +
+      '<div class="card hero"><h2>Balance with ' + esc(v.repName.split(' ')[0]) + '</h2><div class="big"' + (v.balance < 0 ? ' style="color:var(--bad)"' : '') + '>' + fmt(v.balance) + '</div>' +
+      '<div class="mute">' + (lt ? 'Last top-up ' + fmt(lt.amount) + ' on ' + esc(dt(lt.date)) + ' · spent ' + fmt(v.since.amount) + ' since then' : 'No top-up yet') + '</div>' +
+      '<div class="tiles" style="margin-top:12px"><div class="tile"><div class="v">' + v.totals.count + '</div><div class="k">expenses in ' + esc(monthLabel(v.month)) + '</div></div><div class="tile' + (v.totals.noBill ? ' warn' : '') + '"><div class="v">' + v.totals.noBill + '</div><div class="k">without bill' + (v.totals.noBill ? ' (' + fmtN(v.totals.noBillAmount) + ')' : '') + '</div></div></div>' + negBox(v.balance, 'mgr') + '</div>' +
+      '<div class="row"><button class="btn" id="rtop">+ Top-up</button><button class="btn sec" id="rmore">Opening / returned</button></div>' +
+      '<div class="card"><div class="filters"><div><label>Month</label><select id="rpm">' + monthOpts(v.first, v.thisMonth, v.month) + '</select></div></div></div>' +
+      sec('Statement · ' + monthLabel(v.month)) + '<div class="card">' + pettyTotals(v) + (v.entries.length ? '<ul class="list">' + v.entries.map(function (x) { return pettyItem(x, { rep: false }); }).join('') + '</ul>' : '<div class="empty">No petty cash entries in ' + esc(monthLabel(v.month)) + '</div>') + '</div>');
+    $('#rpm').onchange = function () { month = $('#rpm').value; run(load()); };
+    $('#rtop').onclick = function () { pettyEntryFlow(reps, v.repId, 'topup').then(function (r) { if (r) { month = r.view.month; render(r.view); } }); };
+    $('#rmore').onclick = function () { pettyEntryFlow(reps, v.repId, 'return').then(function (r) { if (r) { month = r.view.month; render(r.view); } }); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pd]'), function (b) {
+      b.onclick = function () {
+        var x = v.entries.find(function (e) { return e.id === b.getAttribute('data-pd'); }); if (!x) return;
+        ask('Delete entry', 'Delete <b>' + esc(x.type === 'expense' ? x.category : x.typeLabel) + ' ' + fmt(x.amount) + '</b> of ' + esc(dt(x.date)) + '? It stays in the sheet marked as deleted.', { input: 'Reason', required: 'Please give the reason', yes: 'Delete', danger: true })
+          .then(function (why) { if (why === null) return; run(call('mgrPettyDelete', { entryId: x.id, reason: why }), 'Entry deleted').then(render, noop); });
+      };
+    });
+    bindGo(); stamp(); bindRefresh(load);
+  }
+  function load() { return call('mgrPettyRep', { repId: repId, month: month }).then(function (v) { if (S.view === 'pettyrep') render(v); }); }
+  S.refreshFn = load;
+  set('<div class="empty ld">Loading...</div>'); run(load());
 };
 
 // More (manager's phone bottom bar): only the pages that are not in the bottom bar. Settings, backup and the
@@ -1316,8 +1625,10 @@ VIEWS.more = function () {
   function row(v, title, sub, icon, col) {
     return '<button class="mrow" data-go="' + v + '"><span class="mi" style="--c:' + col + '">' + icon + '</span><span class="mt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + CHEV + '</button>';
   }
-  var groups = [
-    ['Cash', [row('cashreps', 'Cash with reps', 'Held by each rep now', KIC.cash, '#0e9f8a'), row('vouchers', 'Vouchers', 'Missing voucher numbers', ICON.vouchers, '#1e6fd6')]],
+  var groups = !isMgr() ? [
+    ['Receipts and customers', [row('history', 'History', 'All your receipts and deposits', ICON.history, '#1e6fd6'), row('mycust', 'Customers', 'Your customers and WhatsApp numbers', ICON.customers, '#6d4fc2')]]
+  ] : [
+    ['Cash', [row('cashreps', 'Cash with reps', 'Held by each rep now', KIC.cash, '#0e9f8a'), row('vouchers', 'Vouchers', 'Missing voucher numbers', ICON.vouchers, '#1e6fd6')].concat(can('petty') ? [row('petty', 'Petty cash', 'Balances, top-ups and expenses', ICON.petty, '#0891b2')] : [])],
     ['Team and customers', [row('customers', 'Customers', 'List, areas and upload', ICON.customers, '#6d4fc2'), row('users', 'Users', 'Sales reps and logins', ICON.users, '#d97706')]]
   ];
   set(toolbar('More', '', 'Pages and tools') + groups.map(function (g) { return '<div class="card mgroup"><div class="mgh">' + esc(g[0]) + '</div>' + g[1].join('') + '</div>'; }).join(''));
@@ -1357,9 +1668,12 @@ SETF.account = function (box) { box.innerHTML = accountCard(); };
 // Administrator: which key settings each manager may use, and erasing the data entered so far.
 SETF.admin = function (box) {
   box.innerHTML = '<div class="card"><h2>Manager access</h2><p class="mute small" style="margin-top:-6px">Switch on what each manager may use. Managers always keep the daily pages (receipts, deposits, customers, users). Only you can deactivate users. Email settings are in the Email tab.</p><div id="acl" class="empty ld">Loading...</div></div>' +
+    '<div class="card"><h2>Receipts</h2><p class="mute small" style="margin-top:-6px">Only you can change this.</p><label>Voucher number on receipts</label><select id="vreq"><option value="0"' + (voucherReq() ? '' : ' selected') + '>Optional - reps may leave it blank</option><option value="1"' + (voucherReq() ? ' selected' : '') + '>Required - a receipt cannot be saved without it</option></select>' +
+    '<button class="btn" id="vreqGo">Save</button><p class="mute small hint">Either way a voucher number can be used only once per rep. Receipts without a number show "No voucher".</p></div>' +
     '<div class="card erase"><h2>Erase data</h2><p class="mute small" style="margin-top:-6px">Removes what was entered so far, for example after testing. A backup copy is made first. Users, logins and settings are kept.</p>' +
-    '<div class="chks"><label class="chk"><input type="checkbox" id="erR">Receipts and deposits</label><label class="chk"><input type="checkbox" id="erC">Customers</label><label class="chk"><input type="checkbox" id="erL">Activity log</label></div>' +
+    '<div class="chks"><label class="chk"><input type="checkbox" id="erR">Receipts and deposits</label><label class="chk"><input type="checkbox" id="erP">Petty cash</label><label class="chk"><input type="checkbox" id="erC">Customers</label><label class="chk"><input type="checkbox" id="erL">Activity log</label></div>' +
     '<button class="btn bad" id="erGo">Erase selected data</button><div id="erRes"></div></div>';
+  $('#vreqGo').onclick = function () { run(call('admSetVoucher', { required: $('#vreq').value === '1' }), 'Saved').then(function (ns) { S.settings = ns; saveSnap(); }); };
   var data = null;
   function draw() {
     if (!data.managers.length) { $('#acl').className = 'empty'; $('#acl').textContent = 'No managers yet'; return; }
@@ -1375,8 +1689,8 @@ SETF.admin = function (box) {
   }
   run(call('admAccess')).then(function (d) { data = d; draw(); }).catch(function (e) { $('#acl').textContent = e.message; });
   $('#erGo').onclick = function () {
-    var what = { receipts: $('#erR').checked, customers: $('#erC').checked, log: $('#erL').checked };
-    var names = [what.receipts && 'receipts and deposits', what.customers && 'customers', what.log && 'activity log'].filter(Boolean);
+    var what = { receipts: $('#erR').checked, petty: $('#erP').checked, customers: $('#erC').checked, log: $('#erL').checked };
+    var names = [what.receipts && 'receipts and deposits', what.petty && 'petty cash', what.customers && 'customers', what.log && 'activity log'].filter(Boolean);
     if (!names.length) { toast('Tick what to erase', true); return; }
     ask('Erase ' + names.join(', '), '<p class="erwarn">This removes all ' + esc(names.join(', ')) + ' for everyone. A backup copy is saved in your Drive first.' + (what.receipts ? ' Every rep\'s cash in hand goes back to zero.' : '') + '</p>',
       { yes: 'Erase', danger: true, fields: [{ key: 'confirm', label: 'Type ERASE to confirm', placeholder: 'ERASE' }, { key: 'password', label: 'Your password', type: 'password' }] })
@@ -1385,7 +1699,7 @@ SETF.admin = function (box) {
         run(call('admErase', { what: what, confirm: v.confirm, password: v.password }), 'Data erased').then(function (d) {
           S.cache = {}; S.customers = []; saveSnap();
           $('#erRes').innerHTML = '<div class="box okbox">Erased: ' + esc(d.erased.join(', ')) + '. <a href="' + esc(d.url) + '" target="_blank">Open the backup copy</a></div>';
-          ['erR', 'erC', 'erL'].forEach(function (id) { $('#' + id).checked = false; });
+          ['erR', 'erP', 'erC', 'erL'].forEach(function (id) { $('#' + id).checked = false; });
         });
       });
   };
@@ -1467,7 +1781,8 @@ SETF.analysis = function (box) { box.innerHTML = '<div class="card" id="anset"><
 SETF.backup = function (box) {
   box.innerHTML = '<div class="card"><h2>Backup</h2><p class="mute">All data lives in your Google Sheet. A backup copy is made automatically every night into the "Cash Collection Backups" folder in your Drive (last 30 nights kept, plus one copy per month for a year). You can also make one now.</p>' +
     '<button class="btn sec" id="bk">Make backup copy now</button><div id="bkres"></div>' +
-    '<h3>Export</h3><div class="row"><button class="btn sec" id="exr">Receipts CSV</button><button class="btn sec" id="exd">Deposits CSV</button></div></div>';
+    '<h3>Export</h3><div class="row"><button class="btn sec" id="exr">Receipts CSV</button><button class="btn sec" id="exd">Deposits CSV</button></div>' +
+    (can('petty') ? '<p class="mute small hint">Petty cash: export a month from the Petty cash page.</p>' : '') + '</div>';
   $('#bk').onclick = function () { run(call('mgrBackup'), 'Backup created').then(function (d) { $('#bkres').innerHTML = '<div class="box okbox">Backup copy created. <a href="' + esc(d.url) + '" target="_blank">Open it</a></div>'; }); };
   $('#exr').onclick = function () { run(call('mgrReceipts', {})).then(function (rows) { csv('receipts', ['id', 'repId', 'repName', 'customer', 'mobile', 'amount', 'mode', 'modeText', 'voucher', 'createdAt', 'confirmedAt', 'rejectedAt', 'rejectNote', 'status', 'cancelReason', 'depositId', 'originalAmount', 'amendLog'], rows); }); };
   $('#exd').onclick = function () { run(call('mgrDeposits')).then(function (rows) { csv('deposits', ['id', 'repId', 'repName', 'date', 'receiptCount', 'receiptsTotal', 'carryForwardIn', 'expected', 'deposited', 'shortfall', 'remarks', 'createdAt'], rows); }); };
@@ -1480,10 +1795,15 @@ SETF.app = function (box) {
       '<label>Country code for WhatsApp (UAE = 971, India = 91)</label><input id="s_cc" value="' + esc(s.country_code) + '">' +
       '<label>Currency label</label><input id="s_cu" value="' + esc(s.currency) + '">' +
       '<label>WhatsApp message for CASH (leave blank for default). Placeholders: {customer} {company} {amount} {date} {voucher} {rep} {link}</label><textarea id="s_mt">' + esc(s.message_template) + '</textarea>' +
-      '<label>WhatsApp acknowledgement for cheque / other modes (leave blank for default). Placeholders as above plus {mode}</label><textarea id="s_at">' + esc(s.ack_template) + '</textarea>' +
+      '<label>WhatsApp acknowledgement for cheques (leave blank for default). Placeholders as above plus {mode}</label><textarea id="s_at">' + esc(s.ack_template) + '</textarea>' +
+      '<p class="mute small hint">When a receipt has no voucher number, the line with {voucher} is left out of the message.</p>' +
+      '<label>Banks for cheques (one per line, shown in this order)</label><textarea id="s_bk" rows="6" placeholder="e.g.&#10;Emirates NBD&#10;ADCB&#10;Mashreq">' + esc((s.bank_list || []).join('\n')) + '</textarea>' +
+      '<p class="mute small hint">Reps pick the bank from this list; the last choice is always "Other bank (type name)". Leave it empty and reps type the bank name.</p>' +
+      '<label>Petty cash categories (one per line)</label><textarea id="s_pc" rows="6">' + esc((s.petty_cats || []).join('\n')) + '</textarea>' +
+      '<p class="mute small hint">Shown to reps when they add a petty cash expense. Leave empty for the standard list.</p>' +
       '<button class="btn" id="s_go">Save settings</button><p class="mute small">App link: <a href="' + esc(s.appUrl) + '" target="_blank">' + esc(s.appUrl) + '</a></p>';
     $('#s_go').onclick = function () {
-      run(call('mgrSaveSettings', { customer_messages: $('#s_cm').value === '1', company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; S.cache = {}; saveSnap(); });
+      run(call('mgrSaveSettings', { customer_messages: $('#s_cm').value === '1', company_name: $('#s_cn').value, country_code: $('#s_cc').value, currency: $('#s_cu').value, message_template: $('#s_mt').value, ack_template: $('#s_at').value, bank_list: $('#s_bk').value, petty_cats: $('#s_pc').value }), 'Settings saved').then(function (ns) { S.settings = ns; S.customers = []; S.cache = {}; saveSnap(); SETF.app(box); });
     };
   }).catch(function (e) { $('#setf').textContent = e.message; });
 };
@@ -1491,8 +1811,8 @@ SETF.log = function (box) {
   box.innerHTML = '<div class="card"><h2>Activity log <span class="sub link" id="logMore">See more ›</span></h2><div id="logf" style="display:none"></div><div id="logb" class="mute">Loading...</div></div>';
   // Activity log: the last 5 meaningful entries (logins hidden). "See more" opens filters and up to 50 entries.
   // The full log stays in the Sheet (Log tab) and in the backups.
-  var LOGT = [['', 'Everything except logins'], ['receipts', 'Receipts'], ['deposits', 'Deposits'], ['customers', 'Customers'], ['users', 'Users and passwords'], ['system', 'Settings and backups'], ['logins', 'Logins'], ['all', 'Everything']];
-  var LOGC = { receipts: '#0e9f8a', deposits: '#15803d', customers: '#6d4fc2', users: '#d97706', system: '#475569', logins: '#94a3b8' };
+  var LOGT = [['', 'Everything except logins'], ['receipts', 'Receipts'], ['deposits', 'Deposits'], ['petty', 'Petty cash'], ['customers', 'Customers'], ['users', 'Users and passwords'], ['system', 'Settings and backups'], ['logins', 'Logins'], ['all', 'Everything']];
+  var LOGC = { receipts: '#0e9f8a', deposits: '#15803d', petty: '#0891b2', customers: '#6d4fc2', users: '#d97706', system: '#475569', logins: '#94a3b8' };
   function loadLog(p) {
     $('#logb').innerHTML = '<div class="empty ld">Loading...</div>';
     return call('mgrLog', p).then(function (rows) {
@@ -1547,16 +1867,16 @@ VIEWS.dash = function () {
     if (d.now) setNow(d.now);
     if (!d.week) { set(toolbar('Dashboard') + '<div class="card"><div class="empty ld">Loading...</div></div>'); return; } // older cached copy
     var t = d.today || today(), reps = d.reps.filter(function (r) { return r.active || r.closing || r.collToday || r.depToday; });
-    var byMode = d.todayByMode.filter(function (m) { return m.amount; }).map(function (m) { return MLBL[m.mode].toLowerCase() + ' ' + fmtN(m.amount); }).join(' · ');
+    // v22: cash only. Cheques are recorded but not deposited; Analysis (Cheque / All) shows them.
+    var nToday = d.todayCount !== undefined ? d.todayCount : null;
     var wk = d.week, change = pct(wk.total, wk.lastToDate), elapsed = wk.days.filter(function (x) { return x.amount !== null; }).length;
     var unconf = d.reps.reduce(function (s, r) { return s + r.unconfirmedPending; }, 0);
     // KPI strip
     var html = toolbar('Dashboard', '', longDate() + ' · ' + reps.length + ' sales rep' + (reps.length === 1 ? '' : 's')) + '<div class="kpis5">' +
       kpi('#0a52a8', 'cash', 'Cash with reps', fmt(d.totalCashInHand), d.repsHolding + ' rep' + (d.repsHolding === 1 ? '' : 's') + ' holding · tap for each', 'cashreps') +
-      kpi('#0e9f8a', 'today', 'Collected today', fmt(d.todayCollected), byMode || 'nothing yet today', 'receipts', { from: t, to: t }) +
-      kpi('#6d4fc2', 'week', 'This week', fmt(wk.total), 'same days last week ' + fmtN(wk.lastToDate), 'receipts', { from: wk.start, to: t }) +
+      kpi('#0e9f8a', 'today', 'Cash collected today', fmt(d.todayCollected), d.todayCollected ? (nToday !== null ? nToday + ' cash receipt' + (nToday === 1 ? '' : 's') : 'cash receipts') : 'nothing yet today', 'receipts', { from: t, to: t, mode: 'cash' }) +
+      kpi('#6d4fc2', 'week', 'Cash this week', fmt(wk.total), 'same days last week ' + fmtN(wk.lastToDate), 'receipts', { from: wk.start, to: t, mode: 'cash' }) +
       kpi('#15803d', 'dep', 'Deposited this week', fmt(d.depWeek.amount), d.depWeek.count + ' deposit' + (d.depWeek.count === 1 ? '' : 's') + (d.depWeek.short ? ' · <span class="pill" style="--c:#dc4a3d">' + d.depWeek.short + ' short</span>' : ''), 'deposits', { from: wk.start, to: t }) +
-      kpi('#d97706', 'chq', 'Cheques in hand', fmt(d.cheques.amount), d.cheques.count ? d.cheques.count + ' cheque' + (d.cheques.count === 1 ? '' : 's') + (d.cheques.nextDue ? ' · next dated ' + dt(d.cheques.nextDue) : '') : 'none', 'receipts', { status: 'pending', mode: 'cheque' }) +
       (msgOn() ? kpi(unconf ? '#dc4a3d' : '#475569', 'conf', 'Not confirmed by customer', String(unconf), (d.totalRejected || 0) + ' rejected', 'receipts', { status: 'unconf' }) : '') +
       '</div>';
     // Today's cash reconciliation per rep
@@ -1575,27 +1895,23 @@ VIEWS.dash = function () {
       '<div class="mute small" style="padding:10px 4px 0">Opening shortfall + opening receipts + collections today − deposits today = closing balance. Tap a rep for the receipts not yet deposited.</div></div></div>';
     // This week: one bar per day with the amount written above it
     var max = Math.max.apply(null, wk.days.map(function (x) { return x.amount || 0; }).concat([1]));
-    html += '<div>' + sec('Collections · this week') + '<div class="card"><div class="wchart">' + wk.days.map(function (x) {
+    html += '<div>' + sec('Cash collections · this week') + '<div class="card"><div class="wchart">' + wk.days.map(function (x) {
       var dd = new Date(x.date + 'T12:00:00'), lbl = dd.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + dd.getDate(), fut = x.amount === null;
       return '<div class="wb' + (x.date === t ? ' t' : '') + (fut ? ' f' : '') + (x.amount ? '' : ' z') + '"><b>' + (fut ? '' : fmtN(x.amount)) + '</b><i style="height:calc((100% - 46px) * ' + (x.amount ? Math.max(0.03, x.amount / max) : 0.015).toFixed(3) + ')"></i><small>' + lbl + '</small></div>';
     }).join('') + '</div><div class="wfoot"><span>Week total <b>' + fmt(wk.total) + '</b></span><span>Daily average <b>' + fmtN(Math.round(wk.total / Math.max(1, elapsed))) + '</b></span>' +
       (change === null ? '<span class="pill" style="--c:#475569">nothing same days last week</span>' : '<span class="pill" style="--c:' + (change >= 0 ? '#15803d' : '#dc4a3d') + '">' + (change >= 0 ? '+' : '') + change + '% vs same days last week</span>') + '</div></div></div></div>';
-    // Bottom row: this month's ring, collection by mode this week, top customers this month
+    // Bottom row: this month's ring and top customers this month (cash)
     var mc = d.month.collected, md = Math.min(d.month.deposited, mc), share = mc ? Math.round(md / mc * 100) : 0;
     var C = 2 * Math.PI * 15.9, segD = mc ? md / mc * C : 0, segH = mc ? Math.min(d.totalCashInHand, Math.max(0, mc - md)) / mc * C : 0;
-    var modeMax = Math.max.apply(null, wk.byMode.map(function (m) { return m.amount; }).concat([1])), MC = { cash: '#0e9f8a', cheque: '#d97706', other: '#6d4fc2' };
     var topMax = d.top.length ? d.top[0].amount : 1;
-    html += '<div class="row3">' +
-      '<div class="card"><div class="ck">Collected vs deposited · this month</div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" class="rtrack" stroke-width="4"/>' +
+    html += '<div class="row3 two">' +
+      '<div class="card"><div class="ck">Cash collected this month</div><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" class="rtrack" stroke-width="4"/>' +
       (segD ? '<circle cx="18" cy="18" r="15.9" fill="none" stroke="#15803d" stroke-width="4" stroke-dasharray="' + segD.toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(-90 18 18)"/>' : '') +
       (segH ? '<circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e6fd6" stroke-width="4" stroke-dasharray="' + segH.toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-segD).toFixed(2) + '" transform="rotate(-90 18 18)"/>' : '') +
-      '<text x="18" y="20.6" text-anchor="middle" font-size="7.5" font-weight="800">' + share + '%</text></svg><div class="leg"><div><i style="background:#15803d"></i>Deposited <b>' + fmtN(d.month.deposited) + '</b></div><div><i style="background:#1e6fd6"></i>With reps now <b>' + fmtN(d.totalCashInHand) + '</b></div><div><i class="lt"></i>Collected <b>' + fmtN(mc) + '</b></div></div></div><div class="mute small">Cash and cheques collected this month; ring shows the share already deposited.</div></div>' +
-      '<div class="card"><div class="ck">Collection by mode · this week</div>' + wk.byMode.map(function (m) {
-        return '<div class="hbar"><span class="hn">' + (m.mode === 'other' ? 'Bank transfer / other' : MLBL[m.mode]) + '</span><span class="hb"><i style="width:' + (m.amount / modeMax * 100) + '%;background:' + MC[m.mode] + '"></i></span><span class="ha">' + fmtN(m.amount) + '</span></div>';
-      }).join('') + '<div class="mute small" style="margin-top:8px">' + wk.count + ' receipt' + (wk.count === 1 ? '' : 's') + (wk.count ? ' · average ' + fmtN(Math.round(wk.total / wk.count)) : '') + '</div></div>' +
-      '<div class="card"><div class="ck">Top customers · this month</div>' + (d.top.length ? d.top.map(function (c) {
+      '<text x="18" y="20.6" text-anchor="middle" font-size="7.5" font-weight="800">' + share + '%</text></svg><div class="leg"><div><i style="background:#15803d"></i>Deposited <b>' + fmtN(d.month.deposited) + '</b></div><div><i style="background:#1e6fd6"></i>With reps now <b>' + fmtN(d.totalCashInHand) + '</b></div><div><i class="lt"></i>Collected <b>' + fmtN(mc) + '</b></div></div></div><div class="mute small">Cash collected this month; the ring shows the share already deposited.</div></div>' +
+      '<div class="card"><div class="ck">Top customers · cash this month</div>' + (d.top.length ? d.top.map(function (c) {
         return '<div class="hbar"><span class="hn" title="' + esc(c.name) + '">' + esc(c.name) + '</span><span class="hb"><i style="width:' + (c.amount / topMax * 100) + '%"></i></span><span class="ha">' + fmtN(c.amount) + '</span></div>';
-      }).join('') : '<div class="empty">No collections this month yet</div>') + '<div class="link small" style="margin-top:8px;display:inline-block" data-go="receipts" data-p=\'' + esc(JSON.stringify({ from: d.month.start, to: t })) + '\'>All receipts this month ›</div></div></div>';
+      }).join('') : '<div class="empty">No collections this month yet</div>') + '<div class="link small" style="margin-top:8px;display:inline-block" data-go="receipts" data-p=\'' + esc(JSON.stringify({ from: d.month.start, to: t, mode: 'cash' })) + '\'>Cash receipts this month ›</div></div></div>';
     set(html);
     bindGo(); stamp(); bindRefresh(refresh);
   }
@@ -1621,10 +1937,10 @@ VIEWS.cashreps = function () {
       var lastDep = r.lastDepositDate ? esc(dt(r.lastDepositDate)) + (r.lastDepositShort > 0 ? ' <span class="pill" style="--c:#dc4a3d">short ' + fmtN(r.lastDepositShort) + '</span>' : '') : '<span class="nil">none yet</span>';
       // phone: one card per rep
       cards += '<div class="rcard click"' + go + '><div class="rc1">' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b><span class="rct">' + fmtN(r.cashInHand) + '</span></div>' +
-        '<div class="rc2"><span>' + (r.pendingCount ? r.pendingCount + ' receipt' + (r.pendingCount === 1 ? '' : 's') + ' ' + fmtN(r.pendingSum) : 'No receipts pending') + (r.pendingCheque ? ' (cheques ' + fmtN(r.pendingCheque) + ')' : '') + '</span>' +
+        '<div class="rc2"><span>' + (r.pendingCount ? r.pendingCount + ' cash receipt' + (r.pendingCount === 1 ? '' : 's') + ' ' + fmtN(r.pendingSum) : 'No cash receipts pending') + '</span>' +
         (cfPill ? '<span>shortfall ' + cfPill + '</span>' : '') + (dPill ? '<span>held ' + dPill + '</span>' : '') + '</div><div class="rc3">Last deposit ' + lastDep + '</div></div>';
       return '<tr class="click"' + go + '><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td>' +
-        '<td class="n">' + (r.pendingCount ? r.pendingCount + ' · ' + fmtN(r.pendingSum) : dash0(0)) + '</td><td class="n">' + dash0(r.pendingCash) + '</td><td class="n">' + dash0(r.pendingCheque) + '</td>' +
+        '<td class="n">' + (r.pendingCount ? r.pendingCount + ' · ' + fmtN(r.pendingSum) : dash0(0)) + '</td>' +
         '<td class="n">' + (cfPill || dash0(0)) + '</td>' +
         '<td class="n cl">' + (r.cashInHand ? fmtN(r.cashInHand) : '<span class="nil">0</span>') + '</td>' +
         '<td class="n">' + (dPill || dash0(0)) + '</td>' +
@@ -1632,10 +1948,10 @@ VIEWS.cashreps = function () {
     }).join('');
     set(toolbar('Cash with reps', '<span class="link bl" data-go="dash">‹ Dashboard</span>', 'Total ' + fmt(d.totalCashInHand) + ' · ' + d.repsHolding + ' rep' + (d.repsHolding === 1 ? '' : 's') + ' holding') +
       (cards ? '<div class="rcards">' + cards + '<div class="rcard rtot"><div class="rc1"><b>Total in hand</b><span class="rct">' + fmtN(T.ch) + '</span></div><div class="rc3">' + T.n + ' receipt' + (T.n === 1 ? '' : 's') + ' pending ' + fmtN(T.ps) + (T.cf ? ' + shortfall carried ' + fmtN(T.cf) : '') + '</div></div></div>' : '') +
-      '<div class="card flat' + (cards ? ' wideonly' : '') + '"><div class="tw0"><table class="recon"><thead><tr><th>Sales rep</th><th class="n">Pending receipts</th><th class="n">Cash</th><th class="n">Cheques</th><th class="n">Carried shortfall</th><th class="n">Total in hand</th><th class="n">Days held</th><th>Last deposit</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="8"><div class="empty">No sales reps yet</div></td></tr>') +
-      '<tr class="tot"><td>Total</td><td class="n">' + T.n + ' · ' + fmtN(T.ps) + '</td><td class="n">' + fmtN(T.pc) + '</td><td class="n">' + fmtN(T.pq) + '</td><td class="n">' + fmtN(T.cf) + '</td><td class="n cl">' + fmtN(T.ch) + '</td><td></td><td></td></tr></tbody></table></div>' +
-      '<div class="mute small" style="padding:10px 4px 0">Total in hand = receipts not yet deposited + shortfall carried from the last deposit. Days held counts from the oldest receipt not yet deposited. Tap a rep to see those receipts.</div></div>');
+      '<div class="card flat' + (cards ? ' wideonly' : '') + '"><div class="tw0"><table class="recon"><thead><tr><th>Sales rep</th><th class="n">Cash receipts not deposited</th><th class="n">Carried shortfall</th><th class="n">Total in hand</th><th class="n">Days held</th><th>Last deposit</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6"><div class="empty">No sales reps yet</div></td></tr>') +
+      '<tr class="tot"><td>Total</td><td class="n">' + T.n + ' · ' + fmtN(T.ps) + '</td><td class="n">' + fmtN(T.cf) + '</td><td class="n cl">' + fmtN(T.ch) + '</td><td></td><td></td></tr></tbody></table></div>' +
+      '<div class="mute small" style="padding:10px 4px 0">Total in hand = cash receipts not yet deposited + shortfall carried from the last deposit. Cheques are not part of the deposit. Days held counts from the oldest cash receipt not yet deposited. Tap a rep to see those receipts.</div></div>');
     bindGo(); stamp(); bindRefresh(refresh);
   }
   function refresh() { return call('mgrDashboard').then(function (d) { S.cache.dash = d; if (S.view === 'cashreps') render(d); }); }
@@ -1666,25 +1982,33 @@ function anPeriod(keys, def, onChange) {
   $('#af').onchange = ch; $('#at').onchange = ch;
   return function () { return { from: $('#af').value, to: $('#at').value }; };
 }
+// v22: Cash | Cheque | All switch. Cash every time the page is opened; kept while moving between the report tabs.
+var ANMODE = [['cash', 'Cash'], ['cheque', 'Cheque'], ['all', 'All']];
+function anMode() { return S.anMode || 'cash'; }
+function anModeWord() { return anMode() === 'cash' ? 'cash receipts' : anMode() === 'cheque' ? 'cheques' : 'all modes'; }
 function anLoad(report, params, render) {
   var box = $('#an');
   if (!box.querySelector('table')) box.innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>';
-  return call('mgrAnalysis', Object.assign({ report: report }, params || {})).then(function (d) {
+  return call('mgrAnalysis', Object.assign({ report: report, mode: anMode() }, params || {})).then(function (d) {
     if (S.view !== 'analysis') return; render(d); bindGo(); stamp();
   }, function (e) { box.innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; throw e; });
 }
 function anStart(load) { S.refreshFn = load; bindRefresh(load); load().catch(noop); }
 
 VIEWS.analysis = function (p) {
-  var off = String(anSet().an_off || '').split(',');
-  var tabs = ANTABS.filter(function (t) { return off.indexOf(t[0]) < 0; });
-  if (!tabs.length) tabs = ANTABS.slice(0, 1);
+  if (S.prevView !== 'analysis') S.anMode = (p && p.mode) || 'cash';
+  var off = String(anSet().an_off || '').split(','), mode = anMode();
+  // Holding and Reconciliation are about the cash deposit (hidden on Cheque); Cheques due shows on Cheque and All.
+  var hide = mode === 'cash' ? ['cheques'] : mode === 'cheque' ? ['holding', 'recon'] : [];
+  var tabs = ANTABS.filter(function (t) { return off.indexOf(t[0]) < 0 && hide.indexOf(t[0]) < 0; });
+  if (!tabs.length) tabs = ANTABS.filter(function (t) { return hide.indexOf(t[0]) < 0; }).slice(0, 1);
   var tab = (p && p.tab) || S.anTab || tabs[0][0];
   if (!tabs.some(function (t) { return t[0] === tab; })) tab = tabs[0][0];
   S.anTab = tab;
   // Gear: Analysis settings now live under profile menu > Settings > Analysis; this is a shortcut to them.
-  set(toolbar('Analysis', can('analysis') ? '<span class="iconbtn" data-go="settings" data-p=\'{"tab":"analysis"}\' title="Analysis settings">' + ICON.settings + '</span>' : '', 'Branch reports · ' + longDate()) + '<div class="card atabwrap"><div class="atabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="anctl"></div></div><div id="an"><div class="card"><div class="empty ld">Loading...</div></div></div>');
+  set(toolbar('Analysis', can('analysis') ? '<span class="iconbtn" data-go="settings" data-p=\'{"tab":"analysis"}\' title="Analysis settings">' + ICON.settings + '</span>' : '', 'Branch reports · ' + longDate()) + '<div class="card atabwrap"><div class="anmode"><span>Show</span><div class="seg" id="anm">' + ANMODE.map(function (m) { return '<button data-m="' + m[0] + '" class="' + (m[0] === mode ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div><div class="atabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="anctl"></div></div><div id="an"><div class="card"><div class="empty ld">Loading...</div></div></div>');
   Array.prototype.forEach.call(document.querySelectorAll('.atabs button'), function (b) { b.onclick = function () { go('analysis', { tab: b.getAttribute('data-t') }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('#anm button'), function (b) { b.onclick = function () { S.anMode = b.getAttribute('data-m'); go('analysis', { tab: S.anTab }); }; });
   var on = document.querySelector('.atabs button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   S.renderFn = null;
   bindGo();
@@ -1705,7 +2029,7 @@ AN.byday = function () {
         }).join('') + '<td class="n cl">' + fmtN(r.total) + '</td></tr>';
       }).join('') || '<tr><td colspan="' + (d.dates.length + 2) + '"><div class="empty">No sales reps</div></td></tr>';
       var foot = '<tr class="tot"><td>Total</td>' + d.dayTotals.map(function (v, j) { return '<td class="n">' + (d.dates[j].future ? '' : fmtN(v)) + '</td>'; }).join('') + '<td class="n cl">' + fmtN(d.total) + '</td></tr>';
-      $('#an').innerHTML = '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">' + d.count + ' receipt' + (d.count === 1 ? '' : 's') + ', all modes, ' + esc(rangeLabel(d.from, d.to)) + '. A dash means nothing was collected that day; the deeper the colour, the bigger the day. Days off are shown only when money came in. Tap a rep for the receipts.</div></div>';
+      $('#an').innerHTML = '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">' + d.count + ' receipt' + (d.count === 1 ? '' : 's') + ', ' + anModeWord() + ', ' + esc(rangeLabel(d.from, d.to)) + '. A dash means nothing was collected that day; the deeper the colour, the bigger the day. Days off are shown only when money came in. Tap a rep for the receipts.</div></div>';
     });
   }
   anStart(load);
@@ -1732,14 +2056,14 @@ AN.holding = function () {
         return '<tr><td>' + dmy(x.date) + '</td><td><b>' + esc(x.customer) + '</b></td><td>' + esc(x.repName) + '</td><td>' + MLBL[x.mode] + '</td><td>' + esc(x.voucher) + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td class="n">' + pill('#dc4a3d', x.days + ' d') + '</td></tr>';
       }).join('');
       $('#an').innerHTML = totBar([['Held over ' + n + ' days', fmt(d.late.amount)], ['Receipts over the limit', d.late.count], ['Receipts not deposited', d.total]]) +
-        '<div class="card flat">' + tbl(head, body) + '<div class="mute small anote">Not deposited = cash and cheque receipts not yet in a deposit (shortfalls carried from deposits are on the Cash with reps page). Avg days to deposit and Deposited late cover receipts deposited in the last 90 days. Holding period: ' + n + ' days (Settings > Analysis). Tap a rep for the receipts.</div></div>' +
+        '<div class="card flat">' + tbl(head, body) + '<div class="mute small anote">Not deposited = cash receipts not yet in a deposit; cheques are not deposited through the app (shortfalls carried from deposits are on the Cash with reps page). Avg days to deposit and Deposited late cover receipts deposited in the last 90 days. Holding period: ' + n + ' days (Settings > Analysis). Tap a rep for the receipts.</div></div>' +
         sec('Receipts held longer than ' + n + ' days') + '<div class="card flat">' + (late.length ? tbl(rh, rb) : '<div class="empty">No receipt is held longer than ' + n + ' days</div>') + '</div>';
     });
   }
   anStart(load);
 };
 
-// (C) Cheques due: cheques in hand by cheque date
+// (C) Cheques due: cheques by cheque date (v22: cheques are recorded, not deposited through the app)
 AN.cheques = function () {
   $('#anctl').innerHTML = '';
   function status(x) {
@@ -1755,8 +2079,8 @@ AN.cheques = function () {
       var body = d.list.map(function (x) {
         return '<tr><td>' + (x.chequeDate ? dmy(x.chequeDate) : '<span class="nil">–</span>') + '</td><td>' + status(x) + '</td><td><b>' + esc(x.customer) + '</b></td><td>' + esc(x.repName) + '</td><td>' + esc(x.chequeNo || '–') + (x.bank ? ' · ' + esc(x.bank) : '') + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td>' + dmy(x.received) + '</td></tr>';
       }).join('');
-      $('#an').innerHTML = totBar([['Due now (deposit them)', fmt(d.due.amount)], ['Due in the next 7 days', fmtN(d.week.amount)], ['Post-dated, later', fmtN(d.later.amount)], ['Cheques in hand', d.count + ' · ' + fmtN(d.total)]]) +
-        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No cheques in hand</div>') + '<div class="mute small anote">Cheques received and not yet in a deposit, earliest cheque date first. "Due" means the cheque date has come and it can go to the bank.</div></div>';
+      $('#an').innerHTML = totBar([['Dated today or earlier', fmt(d.due.amount)], ['Due in the next 7 days', fmtN(d.week.amount)], ['Post-dated, later', fmtN(d.later.amount)], ['Cheques listed', d.count + ' · ' + fmtN(d.total)]]) +
+        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No cheques</div>') + '<div class="mute small anote">Active cheque receipts, earliest cheque date first: cheques dated in the last 90 days (or received in that time if there is no date) and every post-dated cheque. "Due" means the cheque date has come.</div></div>';
     });
   }
   anStart(load);
@@ -1764,27 +2088,27 @@ AN.cheques = function () {
 
 // (D) Customers: one customer's history, and customers with no collection for a while
 AN.customers = function () {
-  $('#anctl').innerHTML = '<label style="margin-top:0">Customer history</label><input id="acq" list="acl" autocomplete="off" placeholder="Type a customer name"><datalist id="acl"></datalist>';
+  $('#anctl').innerHTML = '<label style="margin-top:0">Customer history</label><input id="acq" autocomplete="off" placeholder="Type a customer name or number"><div id="acs"></div>';
   $('#an').innerHTML = '<div id="ach"></div><div id="anc"><div class="card"><div class="empty ld">Loading...</div></div></div>';
   var custs = S.cache.anCusts || [], which = S.anNoc || 1;
-  function fill() { $('#acl').innerHTML = custs.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); }
-  if (custs.length) fill(); else call('mgrCustomers').then(function (rows) { custs = S.cache.anCusts = rows.sort(function (a, b) { return a.name.localeCompare(b.name); }); if (S.view === 'analysis' && $('#acl')) fill(); }).catch(noop);
-  $('#acq').onchange = function () { var v = $('#acq').value.trim().toLowerCase(), c = custs.find(function (x) { return x.name.toLowerCase() === v; }); if (c) hist(c.id); };
+  if (!custs.length) call('mgrCustomers').then(function (rows) { custs = S.cache.anCusts = rows.sort(function (a, b) { return a.name.localeCompare(b.name); }); }).catch(noop);
+  typeahead($('#acq'), $('#acs'), function () { return custs; }, custFields,
+    function (c) { return esc(c.name) + (c.active === false ? ' <span class="chip bad">Removed</span>' : '') + '<small>' + [c.mobile, c.area].filter(Boolean).map(esc).join(' · ') + '</small>'; }, function (c) { if (c) hist(c.id); });
   function hist(id) {
     S.anCust = id;
     $('#ach').innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>';
-    return call('mgrAnalysis', { report: 'history', customerId: id }).then(function (d) {
+    return call('mgrAnalysis', { report: 'history', customerId: id, mode: anMode() }).then(function (d) {
       if (S.view !== 'analysis' || !$('#ach')) return;
       var c = d.customer;
       var head = '<tr><th>Date</th><th>Receipt</th><th>Sales rep</th><th>Mode</th><th>Voucher</th><th class="n">Amount</th><th>Status</th></tr>';
       var body = d.receipts.map(function (r) {
-        var stc = r.status === 'cancelled' ? pill('#dc4a3d', 'cancelled') : r.depositId ? pill('#15803d', 'deposited') : r.mode === 'other' ? pill('#6d4fc2', 'direct') : pill('#d97706', 'with rep');
-        return '<tr' + (r.status === 'cancelled' ? ' class="xd"' : '') + '><td>' + esc(dt(r.date)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(r.repName) + '</td><td>' + (r.mode === 'cash' ? 'Cash' : esc(r.modeText)) + '</td><td>' + esc(r.voucher) + '</td><td class="n cl">' + fmtN(r.amount) + '</td><td>' + stc + '</td></tr>';
+        var stc = r.status === 'cancelled' ? pill('#dc4a3d', 'cancelled') : r.depositId ? pill('#15803d', 'deposited') : r.mode === 'other' ? pill('#6d4fc2', 'direct') : r.mode === 'cheque' ? pill('#6d4fc2', 'cheque') : pill('#d97706', 'with rep');
+        return '<tr' + (r.status === 'cancelled' ? ' class="xd"' : '') + '><td>' + esc(dt(r.date)) + '</td><td>' + esc(r.id) + '</td><td>' + esc(r.repName) + '</td><td>' + (r.mode === 'cash' ? 'Cash' : esc(r.modeText)) + '</td><td>' + (vno(r.voucher) ? esc(r.voucher) : '<span class="nil">–</span>') + '</td><td class="n cl">' + fmtN(r.amount) + '</td><td>' + stc + '</td></tr>';
       }).join('');
       var modes = d.byMode.filter(function (m) { return m.amount; }).map(function (m) { return MLBL[m.mode].toLowerCase() + ' ' + fmtN(m.amount); }).join(' · ');
       $('#ach').innerHTML = '<div class="card"><h2><span>' + esc(c.name) + (c.active ? '' : ' <span class="chip bad">Removed</span>') + '</span><span class="sub link" id="achx">Close</span></h2>' +
         '<div class="mute small" style="margin:-6px 0 10px">' + [c.rep && ('Sales rep ' + esc(c.rep)), c.area && esc(c.area), c.mobile && esc(c.mobile)].filter(Boolean).join(' · ') + '</div>' +
-        totBar([['Collected, all time', fmt(d.total)], ['Receipts', d.count], ['Last payment', d.last ? dmy(d.last) + ' · ' + d.days + ' d ago' : 'never'], ['Average receipt', d.count ? fmtN(Math.round(d.total / d.count)) : '–']]) +
+        totBar([['Collected, all time (' + anModeWord() + ')', fmt(d.total)], ['Receipts', d.count], ['Last payment', d.last ? dmy(d.last) + ' · ' + d.days + ' d ago' : 'never'], ['Average receipt', d.count ? fmtN(Math.round(d.total / d.count)) : '–']]) +
         (modes ? '<div class="mute small" style="margin:-2px 0 8px">' + modes + (d.first ? ' · paying since ' + dmy(d.first) : '') + '</div>' : '') +
         (d.receipts.length ? tbl(head, body) : '<div class="empty">No receipts for this customer yet</div>') + '</div>';
       $('#achx').onclick = function () { S.anCust = null; $('#ach').innerHTML = ''; $('#acq').value = ''; };
@@ -1792,7 +2116,7 @@ AN.customers = function () {
     }).catch(function (e) { $('#ach').innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; });
   }
   function load() {
-    var a = call('mgrAnalysis', { report: 'nocoll' }).then(function (d) {
+    var a = call('mgrAnalysis', { report: 'nocoll', mode: anMode() }).then(function (d) {
       if (S.view !== 'analysis' || !$('#anc')) return;
       var lim = which === 2 ? d.d2 : d.d1, rows = d.list.filter(function (x) { return x.days >= lim; });
       var head = '<tr><th>Customer</th><th>Sales rep</th><th>Area</th><th>Last payment</th><th class="n">Days</th><th class="n"><span class="lg">Collected before</span><span class="sm">Before</span></th></tr>';
@@ -1801,7 +2125,7 @@ AN.customers = function () {
       }).join('');
       $('#anc').innerHTML = sec('No collection for a while') + '<div class="card flat"><div class="seg nseg"><button data-w="1" class="' + (which === 1 ? 'on' : '') + '">' + d.d1 + '+ days (' + d.over1 + ')</button><button data-w="2" class="' + (which === 2 ? 'on' : '') + '">' + d.d2 + '+ days (' + d.over2 + ')</button></div>' +
         (rows.length ? tbl(head, body) : '<div class="empty">No customer has gone ' + lim + ' days without paying</div>') +
-        '<div class="mute small anote">Customers who paid at least once and have not paid for ' + lim + ' days or more. ' + d.never + ' of ' + d.customers + ' active customers have never paid through the app. Tap a customer for the full history. Limits are set in Settings > Analysis.</div></div>';
+        '<div class="mute small anote">Customers who paid at least once (' + anModeWord() + ') and have not paid for ' + lim + ' days or more. ' + d.never + ' of ' + d.customers + ' active customers have no ' + anModeWord() + ' in the app. Tap a customer for the full history. Limits are set in Settings > Analysis.</div></div>';
       Array.prototype.forEach.call(document.querySelectorAll('.nseg button'), function (b) { b.onclick = function () { which = S.anNoc = Number(b.getAttribute('data-w')); load(); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-cust]'), function (r) { r.onclick = function () { hist(r.getAttribute('data-cust')); window.scrollTo(0, 0); }; });
       stamp();
@@ -1822,31 +2146,32 @@ AN.top = function () {
         return '<tr class="click" data-topc="' + esc(x.id || '') + '"><td><b>' + esc(x.name) + '</b></td><td class="n">' + (i + 1) + '</td><td class="n">' + x.count + '</td><td class="n cl">' + fmtN(x.amount) + '</td><td><span class="shbar"><i style="width:' + (x.amount / max * 100).toFixed(1) + '%"></i></span>' + x.share + '%</td><td>' + dmy(x.last) + '</td></tr>';
       }).join('');
       $('#an').innerHTML = totBar([['Top ' + d.n + ' · ' + rangeLabel(d.from, d.to), fmt(d.topTotal)], ['Share of all collections', d.topShare + '%'], ['All collections', fmtN(d.total)], ['Customers who paid', d.customers]]) +
-        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No collections in this period</div>') + '<div class="mute small anote">All modes, active receipts. Tap a customer for the full history. The number of customers listed is set in Settings > Analysis.</div></div>';
+        '<div class="card flat">' + (d.list.length ? tbl(head, body) : '<div class="empty">No collections in this period</div>') + '<div class="mute small anote">Active receipts, ' + anModeWord() + '. Tap a customer for the full history. The number of customers listed is set in Settings > Analysis.</div></div>';
       Array.prototype.forEach.call(document.querySelectorAll('[data-topc]'), function (r) { r.onclick = function () { var id = r.getAttribute('data-topc'); if (!id) return; S.anCust = id; go('analysis', { tab: 'customers' }); }; });
     });
   }
   anStart(load);
 };
 
-// (F) Period reconciliation per rep
+// (F) Period reconciliation per rep (v22: cash only; cheques are shown for information)
 AN.recon = function () {
   var get = anPeriod(['today', 'week', 'lastweek', 'month', 'lastmonth'], anSet().an_range_recon || 'month', load);
   function load() {
     return anLoad('recon', get(), function (d) {
-      var T = { o: 0, ca: 0, ch: 0, de: 0, cl: 0, sh: 0, ot: 0, cn: 0, df: 0 }, adj = d.rows.some(function (r) { return r.diff; });
+      var T = { o: 0, ca: 0, de: 0, cl: 0, sh: 0, chq: 0, cn: 0, df: 0 }, adj = d.rows.some(function (r) { return r.diff; });
       var body = d.rows.map(function (r, i) {
-        T.o += r.opening; T.ca += r.cash; T.ch += r.cheque; T.de += r.deposited; T.cl += r.closing; T.sh += r.short; T.ot += r.other; T.cn += r.cancelled; T.df += r.diff;
-        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, from: d.from, to: d.to })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.cash) + '</td><td class="n">' + nil(r.cheque) + '</td><td class="n">' + (r.deposited ? '−' + fmtN(r.deposited) : nil(0)) + '</td>' +
+        var chq = (r.cheque || 0) + (r.other || 0);
+        T.o += r.opening; T.ca += r.cash; T.de += r.deposited; T.cl += r.closing; T.sh += r.short; T.chq += chq; T.cn += r.cancelled; T.df += r.diff;
+        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, from: d.from, to: d.to, mode: 'cash' })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.cash) + '</td><td class="n">' + (r.deposited ? '−' + fmtN(r.deposited) : nil(0)) + '</td>' +
           (adj ? '<td class="n">' + nil(r.diff) + '</td>' : '') + '<td class="n cl">' + (r.closing ? fmtN(r.closing) : '<span class="nil">0</span>') + '</td>' +
-          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td><td class="n">' + (r.short ? pill(r.short > 0 ? '#dc4a3d' : '#15803d', fmtN(r.short)) : nil(0)) + '</td><td class="n">' + nil(r.other) + '</td><td class="n">' + (r.cancelledCount ? r.cancelledCount + ' · ' + fmtN(r.cancelled) : nil(0)) + '</td></tr>';
-      }).join('') || '<tr><td colspan="10"><div class="empty">No sales reps</div></td></tr>';
-      var head = '<tr class="grp"><th></th><th></th><th colspan="2" class="n">Collections</th><th></th>' + (adj ? '<th></th>' : '') + '<th></th><th></th><th colspan="3" class="n">For information</th></tr>' +
-        '<tr><th>Sales rep</th><th class="n"><span class="lg">Opening balance</span><span class="sm">Opening</span></th><th class="n">Cash</th><th class="n">Cheques</th><th class="n">Deposited</th>' + (adj ? '<th class="n">Adjustment</th>' : '') + '<th class="n"><span class="lg">Closing balance</span><span class="sm">Closing</span></th>' +
-        '<th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Short in deposits</span><span class="sm">Short</span></th><th class="n"><span class="lg">Bank transfer / other</span><span class="sm">Other</span></th><th class="n">Cancelled</th></tr>';
-      var foot = '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.ca) + '</td><td class="n">' + fmtN(T.ch) + '</td><td class="n">' + (T.de ? '−' + fmtN(T.de) : '0') + '</td>' + (adj ? '<td class="n">' + fmtN(T.df) + '</td>' : '') + '<td class="n cl">' + fmtN(T.cl) + '</td><td></td><td class="n">' + fmtN(T.sh) + '</td><td class="n">' + fmtN(T.ot) + '</td><td class="n">' + fmtN(T.cn) + '</td></tr>';
-      $('#an').innerHTML = totBar([['Closing balance · ' + rangeLabel(d.from, d.to), fmt(T.cl)], ['Opening balance', fmtN(T.o)], ['Collected (cash + cheques)', fmtN(T.ca + T.ch)], ['Deposited', fmtN(T.de)]]) +
-        '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">Opening balance + cash + cheques − deposited = closing balance. Balances are the cash and cheques a rep holds (receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Bank transfers and cancelled receipts are shown for information only; they never pass through the rep\'s hands.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') + '</div></div>';
+          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td><td class="n">' + (r.short ? pill(r.short > 0 ? '#dc4a3d' : '#15803d', fmtN(r.short)) : nil(0)) + '</td><td class="n">' + nil(chq) + '</td><td class="n">' + (r.cancelledCount ? r.cancelledCount + ' · ' + fmtN(r.cancelled) : nil(0)) + '</td></tr>';
+      }).join('') || '<tr><td colspan="9"><div class="empty">No sales reps</div></td></tr>';
+      var head = '<tr class="grp"><th></th><th></th><th></th><th></th>' + (adj ? '<th></th>' : '') + '<th></th><th></th><th colspan="3" class="n">For information</th></tr>' +
+        '<tr><th>Sales rep</th><th class="n"><span class="lg">Opening balance</span><span class="sm">Opening</span></th><th class="n"><span class="lg">Cash collected</span><span class="sm">Cash</span></th><th class="n">Deposited</th>' + (adj ? '<th class="n">Adjustment</th>' : '') + '<th class="n"><span class="lg">Closing balance</span><span class="sm">Closing</span></th>' +
+        '<th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Short in deposits</span><span class="sm">Short</span></th><th class="n"><span class="lg">Cheques received</span><span class="sm">Cheques</span></th><th class="n"><span class="lg">Cash cancelled</span><span class="sm">Cancelled</span></th></tr>';
+      var foot = '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.ca) + '</td><td class="n">' + (T.de ? '−' + fmtN(T.de) : '0') + '</td>' + (adj ? '<td class="n">' + fmtN(T.df) + '</td>' : '') + '<td class="n cl">' + fmtN(T.cl) + '</td><td></td><td class="n">' + fmtN(T.sh) + '</td><td class="n">' + fmtN(T.chq) + '</td><td class="n">' + fmtN(T.cn) + '</td></tr>';
+      $('#an').innerHTML = totBar([['Closing balance · ' + rangeLabel(d.from, d.to), fmt(T.cl)], ['Opening balance', fmtN(T.o)], ['Cash collected', fmtN(T.ca)], ['Deposited', fmtN(T.de)]]) +
+        '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">Opening balance + cash collected − deposited = closing balance. Balances are the cash a rep holds (cash receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Cheques are recorded but not deposited through the app, so they are shown for information only, with cancelled cash receipts.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') + '</div></div>';
     });
   }
   anStart(load);
@@ -1878,27 +2203,26 @@ function anSettingsForm(box) {
 
 VIEWS.receipts = function (p) {
   set(toolbar('Receipts') + '<div class="card">' + quickBar('rq') + '<div class="filters"><div><label>From</label><input id="ff" type="date"></div><div><label>To</label><input id="ft" type="date"></div>' +
-    '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
-    '<div><label>Mode</label><select id="fm"><option value="">All modes</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div>' +
-    '<div><label>Customer</label><input id="fc" list="fcl" autocomplete="off" placeholder="All customers"><datalist id="fcl"></datalist></div></div>' +
-    '<label>Search customer / voucher / receipt no / cheque no</label><input id="fq" placeholder="Type to filter"></div><div class="card" id="rb"><div class="empty ld">Loading...</div></div>');
-  var all = [];
+    '<div><label>Rep</label><select id="fr"><option value="">All reps</option></select></div><div><label>Status</label><select id="fs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Not confirmed by customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Cash not yet deposited</option><option value="cancelled">Cancelled</option></select></div>' +
+    '<div><label>Mode</label><select id="fm"><option value="">All modes</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="other">Other (old)</option></select></div>' +
+    '<div><label>Customer</label><input id="fc" autocomplete="off" placeholder="All customers"><div id="fcs"></div></div></div>' +
+    '<label>Search customer / voucher / receipt no / cheque no / mobile</label><input id="fq" placeholder="Type to filter"></div><div class="card" id="rb"><div class="empty ld">Loading...</div></div>');
+  var all = [], custNames = [], fcPick = null;
   function render() {
-    var rep = $('#fr').value, st = $('#fs').value, md = $('#fm').value, q = $('#fq').value.trim().toLowerCase(), f = $('#ff').value, t = $('#ft').value;
-    var cq = $('#fc').value.trim().toLowerCase(), cExact = cq && all.some(function (r) { return String(r.customer).toLowerCase() === cq; });
-    var rows = all.filter(function (r) {
+    var rep = $('#fr').value, st = $('#fs').value, md = $('#fm').value, q = $('#fq').value.trim(), f = $('#ff').value, t = $('#ft').value;
+    var cq = $('#fc').value.trim();
+    var rows = qFilter(all.filter(function (r) {
       if (rep && r.repId !== rep) return false;
-      if (cq && (cExact ? String(r.customer).toLowerCase() !== cq : String(r.customer).toLowerCase().indexOf(cq) < 0)) return false;
+      if (fcPick ? r.customer !== fcPick : cq && !qScore(cq, r.customer, [], [])) return false;
       if (md && r.mode !== md) return false;
       if (st === 'unconf' && !(r.needsConfirm && !r.confirmedAt && r.status === 'active')) return false;
       if (st === 'rejected' && !(r.rejectedAt && !r.confirmedAt && r.status === 'active')) return false;
       if (st === 'conf' && !r.confirmedAt) return false;
-      if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode === 'other')) return false;
+      if (st === 'pending' && (r.depositId || r.status !== 'active' || r.mode !== 'cash')) return false;
       if (st === 'cancelled' && r.status !== 'cancelled') return false;
       if (!inRange(r.createdAt, f, t)) return false;
-      if (q && (r.customer + ' ' + r.voucher + ' ' + r.id + ' ' + r.mobile + ' ' + r.modeText).toLowerCase().indexOf(q) < 0) return false;
       return true;
-    });
+    }), q, function (r) { return [r.customer, [r.voucher, r.id, r.modeText, r.repName], [r.mobile]]; }, 0, true);
     var act = rows.filter(function (r) { return r.status === 'active'; });
     var sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
     var byMode = ['cash', 'cheque', 'other'].map(function (m) { return [m, act.filter(function (r) { return r.mode === m; }).reduce(function (s, r) { return s + r.amount; }, 0)]; }).filter(function (x) { return x[1]; });
@@ -1923,12 +2247,15 @@ VIEWS.receipts = function (p) {
     var cur = $('#fr').value;
     $('#fr').innerHTML = '<option value="">All reps</option>' + Object.keys(reps).map(function (k) { return '<option value="' + esc(k) + '">' + esc(reps[k]) + '</option>'; }).join('');
     $('#fr').value = cur || (p.rep || '');
-    var names = {}; rows.forEach(function (r) { names[r.customer] = true; });
-    $('#fcl').innerHTML = Object.keys(names).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+    var names = {}; rows.forEach(function (r) { names[r.customer] = r.mobile || names[r.customer] || ''; });
+    custNames = Object.keys(names).sort().map(function (n) { return { name: n, mobile: names[n] }; });
     render(); stamp();
   }
   function loadData() { return call('mgrReceipts', {}).then(function (rows) { S.cache.receipts = rows; if (S.view === 'receipts') show(rows); }); }
-  ['fr', 'fs', 'fm', 'fq', 'fc', 'ff', 'ft'].forEach(function (id) { $('#' + id).oninput = render; $('#' + id).onchange = render; });
+  ['fr', 'fs', 'fm', 'fq', 'ff', 'ft'].forEach(function (id) { $('#' + id).oninput = render; $('#' + id).onchange = render; });
+  // Customer filter: the app's own suggestion list; typing filters as you go, a tap picks that one customer.
+  typeahead($('#fc'), $('#fcs'), function () { return custNames; }, function (c) { return [c.name, [], [c.mobile]]; },
+    function (c) { return esc(c.name) + (c.mobile ? '<small>' + esc(c.mobile) + '</small>' : ''); }, function (c) { fcPick = c ? c.name : null; render(); });
   if (p.status) $('#fs').value = p.status; if (p.mode) $('#fm').value = p.mode; if (p.from) $('#ff').value = p.from; if (p.to) $('#ft').value = p.to;
   bindQuick('rq', 'ff', 'ft', render);
   S.refreshFn = loadData; bindRefresh(loadData);
@@ -1984,8 +2311,9 @@ VIEWS.customers = function () {
   // Areas of the active customers; with a rep selected in the filter, only that rep's areas.
   function areas(rp) { var m = {}; all.forEach(function (c) { if (c.active && c.area && (!rp || (rp === '-' ? !c.rep : c.rep === rp))) m[c.area] = true; }); return Object.keys(m).sort(); }
   function filtered() {
-    var q = $('#cq').value.trim().toLowerCase(), showRemoved = $('#cshow').value === 'all', ar = $('#carea').value, rp = $('#crep').value;
-    return all.filter(function (c) { return (showRemoved || c.active) && (!ar || c.area === ar) && (!rp || (rp === '-' ? !c.rep : c.rep === rp)) && (!q || (c.name + ' ' + c.mobile + ' ' + c.rep + ' ' + repName(c.rep) + ' ' + c.area).toLowerCase().indexOf(q) >= 0); });
+    var q = $('#cq').value.trim(), showRemoved = $('#cshow').value === 'all', ar = $('#carea').value, rp = $('#crep').value;
+    return qFilter(all.filter(function (c) { return (showRemoved || c.active) && (!ar || c.area === ar) && (!rp || (rp === '-' ? !c.rep : c.rep === rp)); }), q,
+      function (c) { var f = custFields(c); f[1] = f[1].concat([c.rep, repName(c.rep)]); return f; });
   }
   function render() {
     var ar = areas($('#crep').value), curA = $('#carea').value;
