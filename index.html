@@ -421,6 +421,28 @@
     .pc-cat button { border:1px solid var(--line); background:var(--card); border-radius:12px; padding:10px 4px; font:inherit; font-size:12px; font-weight:700; color:var(--ink); cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .pc-cat button.on { border-color:var(--brand); background:var(--soft); color:var(--brand); box-shadow:0 0 0 2px rgba(10,82,168,.12) inset; }
     .item .l1 .amt.in { color:var(--ok); }
+    /* v23 statement and reconciliation, Excel / PDF buttons */
+    .exp { display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+    .exp > span { font-size:12.5px; color:var(--mute); font-weight:700; }
+    .exp button.btn.sm { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; }
+    .exp svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .rc-l { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px; font-weight:700; }
+    .rc-l small { display:block; color:var(--mute); font-size:11.5px; font-weight:600; }
+    .rc-l b { font-variant-numeric:tabular-nums; font-size:15.5px; white-space:nowrap; }
+    .rc-l b.pos { color:var(--ok); }
+    .rc-l.cl { border-bottom:0; border-top:2px solid var(--brand); margin-top:4px; padding-top:11px; }
+    .rc-l.cl b { color:var(--brand); font-size:21px; }
+    .item.rcb { background:var(--soft); border-radius:12px; padding:10px 12px; margin:4px 0; border-bottom:0; }
+    .item.rcb .l1 { font-size:14px; }
+    .item.rcb.cl .amt { color:var(--brand); }
+    .item.xd .l1 > span:first-child, .item.xd .l2 > span:first-child { opacity:.55; }
+    .item.xd .l1 .amt { opacity:.55; text-decoration:line-through; }
+    table.recon tr.pick td { background:var(--soft); }
+    table.recon tr.op td { color:var(--mute); }
+    table.recon .stl { font-weight:800; font-size:12.5px; color:var(--brand); white-space:nowrap; }
+    .dh { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .dh .exp { margin-top:0; }
+    .dh h2 { margin:0; }
     @media (max-width: 360px) { .pc-cat { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     .shbar { display:inline-block; vertical-align:middle; width:70px; height:8px; border-radius:6px; background:var(--track); overflow:hidden; margin-right:8px; }
     .shbar i { display:block; height:100%; background:linear-gradient(90deg,#0a52a8,#2dd4bf); border-radius:6px; }
@@ -950,11 +972,11 @@ function roleName(r) { return r === 'admin' ? 'Administrator' : r === 'manager' 
 
 // ------------------------------------------------------------ navigation
 var NAV = {
-  // v22 rep phone bar: Home · Receipt · Deposit · Petty cash · More (History and Customers are on the More page).
-  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['petty', 'Petty cash', 'petty'], ['history', 'History', 'history', '', 1], ['mycust', 'Customers', 'customers', '', 1], ['more', 'More', 'more', '', 2]],
+  // v22 rep phone bar: Home · Receipt · Deposit · Petty cash · More (Statement and Customers are on the More page).
+  rep: [['home', 'Home', 'home'], ['receipt', 'New receipt', 'receipt', 'Receipt'], ['deposit', 'Deposit', 'deposit'], ['petty', 'Petty cash', 'petty'], ['history', 'Statement', 'history', '', 1], ['mycust', 'Customers', 'customers', '', 1], ['more', 'More', 'more', '', 2]],
   // 5th field: 1 = top menu only (wide screens; on phones these pages are listed on the More page),
   // 2 = phone bottom bar only. Settings is not a tab: it opens from the profile menu (tap your name).
-  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['vouchers', 'Vouchers', 'vouchers', '', 1], ['petty', 'Petty cash', 'petty', '', 1], ['more', 'More', 'more', '', 2]]
+  manager: [['dash', 'Dashboard', 'dash', 'Home'], ['analysis', 'Analysis', 'analysis'], ['receipts', 'Receipts', 'receipts'], ['deposits', 'Deposits', 'deposit'], ['customers', 'Customers', 'customers', '', 1], ['users', 'Users', 'users', '', 1], ['petty', 'Petty cash', 'petty', '', 1], ['more', 'More', 'more', '', 2]]
 };
 function buildNav() {
   var items = (isMgr() ? NAV.manager : NAV.rep).filter(function (i) { return i[0] !== 'petty' || !isMgr() || can('petty'); }), bottom = items.filter(function (i) { return i[4] !== 1; });
@@ -1340,17 +1362,275 @@ VIEWS.deposit = function () {
   });
 };
 
-VIEWS.history = function () {
-  var tab = 'r', rows = [], f = '', t = '', q = '', st = '';
+// ---------------------------------------------------------------- v23 Excel and PDF exports
+// Excel uses SheetJS (loadXLSX, as for customer files); PDF uses jsPDF + AutoTable. Both are fetched only when
+// someone taps the button. A report is { title, sub, file, meta: [[label, value]], summary: [[label, number, strong]],
+// tables: [{ name, title, head: [...], rows: [[...]], num: [column indexes], w: [mm per column], xw: [Excel widths],
+// strike: [row indexes], bold: [row indexes] }], note, landscape }.
+var XLSI = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>';
+var PDFI = '<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9.5 13h5M9.5 17h5"/></svg>';
+function expBtns(id, label, extra) { return '<div class="exp" id="' + id + '">' + (label ? '<span>' + esc(label) + '</span>' : '') + '<button class="btn sec sm" data-x="xlsx">' + XLSI + 'Excel</button><button class="btn sec sm" data-x="pdf">' + PDFI + 'PDF</button>' + (extra || '') + '</div>'; }
+// build() returns the report for what is on screen now, or null when there is nothing to export.
+function bindExp(id, build) {
+  var box = $('#' + id); if (!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-x]'), function (b) {
+    b.onclick = function () {
+      var rep = build(); if (!rep) { toast('Nothing to export yet', true); return; }
+      var pdf = b.getAttribute('data-x') === 'pdf';
+      run(pdf ? exportPdf(rep) : exportXlsx(rep), pdf ? 'PDF downloaded' : 'Excel downloaded').catch(function () {});
+    };
+  });
+}
+function fileName(parts) { return parts.filter(Boolean).map(function (s) { return String(s).trim().replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); }).join('_'); }
+function printedBy() { var n = nowD(); return (S.user ? S.user.name : '') + ' on ' + dt(ymd(n) + ' ' + ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2)); }
+function companyName() { return (S.settings && S.settings.company_name) || ''; }
+var pdfP = null;
+function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('Could not load the PDF maker. Check the internet connection and try again.')); }; document.head.appendChild(s); }); }
+function loadPDF() {
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+  if (!pdfP) pdfP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+    .then(function () { return loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'); })
+    .catch(function (e) { pdfP = null; throw e; });
+  return pdfP;
+}
+function exportXlsx(rep) {
+  return loadXLSX().then(function () {
+    var wb = XLSX.utils.book_new(), co = companyName();
+    rep.tables.forEach(function (tb, ti) {
+      var w = tb.head.length, aoa = [];
+      function line(cells) { var r = []; for (var i = 0; i < w; i++) r.push(cells[i] === undefined || cells[i] === null ? '' : cells[i]); aoa.push(r); }
+      line([(co ? co + ' · ' : '') + (tb.title || rep.title)]);
+      line([rep.meta.map(function (m) { return m[0] + ': ' + m[1]; }).join(' · ')]);
+      line(['Printed by ' + printedBy()]);
+      line([]);
+      if (ti === 0 && rep.summary && rep.summary.length) {
+        rep.summary.forEach(function (s) { var r = [s[0]]; r[w - 1] = s[1]; line(r); });
+        line([]);
+      }
+      line(tb.head);
+      tb.rows.forEach(function (r) { line(r); });
+      if (ti === 0 && rep.note) { line([]); line([rep.note]); }
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = tb.head.map(function (h, i) { return { wch: (tb.xw && tb.xw[i]) || Math.max(10, String(h).length + 2) }; });
+      XLSX.utils.book_append_sheet(wb, ws, String(tb.name || 'Sheet ' + (ti + 1)).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+    });
+    XLSX.writeFile(wb, rep.file + '.xlsx');
+  });
+}
+// PDF fonts cover Western European letters only, so other characters are swapped for plain ones.
+function pt(s) { return String(s == null ? '' : s).replace(/[−–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x00-\xff]/g, '?'); }
+function exportPdf(rep) {
+  return loadPDF().then(function () {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: rep.landscape ? 'landscape' : 'portrait', compress: true });
+    var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14, y = 16;
+    var BL = [10, 82, 168], INK = [27, 43, 69], MU = [91, 107, 133], co = companyName() || 'Cash Collection';
+    function font(style, size, col) { doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(col[0], col[1], col[2]); }
+    font('bold', 15, BL); doc.text(pt(co), M, y);
+    font('normal', 8.5, MU); doc.text('Cash Collection', M, y + 5);
+    font('bold', 13, INK); doc.text(pt(rep.title), W - M, y, { align: 'right' });
+    if (rep.sub) { font('normal', 8.5, MU); doc.text(pt(rep.sub), W - M, y + 5, { align: 'right' }); }
+    y += 9; doc.setDrawColor(BL[0], BL[1], BL[2]); doc.setLineWidth(0.6); doc.line(M, y, W - M, y); y += 6;
+    var meta = rep.meta.concat([['Printed by', printedBy()]]);
+    meta.forEach(function (m, i) {
+      var x = i % 2 ? W / 2 + 2 : M, yy = y + Math.floor(i / 2) * 5, k = pt(m[0]) + ': ';
+      font('normal', 9, MU); doc.text(k, x, yy);
+      var kw = doc.getTextWidth(k);
+      font('bold', 9, INK); doc.text(pt(m[1]), x + kw, yy);
+    });
+    y += Math.ceil(meta.length / 2) * 5 + 1;
+    if (rep.summary && rep.summary.length) {
+      var bh = rep.summary.length * 6.2 + 3;
+      doc.setFillColor(244, 248, 253); doc.setDrawColor(201, 214, 234); doc.setLineWidth(0.3); doc.roundedRect(M, y, W - 2 * M, bh, 2, 2, 'FD');
+      var sy = y + 6;
+      rep.summary.forEach(function (s) {
+        if (s[2]) { doc.setDrawColor(BL[0], BL[1], BL[2]); doc.setLineWidth(0.4); doc.line(M + 4, sy - 4.4, W - M - 4, sy - 4.4); }
+        font(s[2] ? 'bold' : 'normal', s[2] ? 10.5 : 9.5, s[2] ? BL : INK);
+        doc.text(pt(s[0]), M + 4, sy);
+        doc.text(pt(typeof s[1] === 'number' ? (s[2] ? cur() + ' ' : '') + fmtN(s[1]) : s[1]), W - M - 4, sy, { align: 'right' });
+        sy += 6.2;
+      });
+      y += bh + 5;
+    }
+    rep.tables.forEach(function (tb, ti) {
+      if (ti > 0) {
+        y = doc.lastAutoTable.finalY + 8;
+        if (y > H - 30) { doc.addPage(); y = 18; }
+        font('bold', 10, INK); doc.text(pt(tb.title || tb.name), M, y); y += 2.5;
+      }
+      var num = tb.num || [], strike = tb.strike || [], bold = tb.bold || [], cs = {};
+      tb.head.forEach(function (h, i) { cs[i] = {}; if (num.indexOf(i) >= 0) cs[i].halign = 'right'; if (tb.w && tb.w[i]) cs[i].cellWidth = tb.w[i]; });
+      doc.autoTable({
+        startY: y, margin: { left: M, right: M, bottom: 16 }, theme: 'plain',
+        head: [tb.head.map(pt)],
+        body: tb.rows.map(function (r) { return r.map(function (v) { return v === '' || v === null || v === undefined ? '' : typeof v === 'number' ? fmtN(v) : pt(v); }); }),
+        styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.6, textColor: INK, lineColor: [227, 233, 242], lineWidth: { bottom: 0.2 }, overflow: 'linebreak' },
+        headStyles: { fillColor: BL, textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        columnStyles: cs,
+        didParseCell: function (h) {
+          if (h.section === 'head' && num.indexOf(h.column.index) >= 0) h.cell.styles.halign = 'right';
+          if (h.section !== 'body') return;
+          if (strike.indexOf(h.row.index) >= 0) h.cell.styles.textColor = [154, 165, 181];
+          if (bold.indexOf(h.row.index) >= 0) { h.cell.styles.fontStyle = 'bold'; h.cell.styles.fillColor = [238, 243, 250]; }
+        },
+        didDrawCell: function (h) {
+          if (h.section !== 'body' || strike.indexOf(h.row.index) < 0) return;
+          var tx = (h.cell.text || [])[0]; if (!tx) return;
+          var tw = doc.getTextWidth(tx), right = h.cell.styles.halign === 'right';
+          var x0 = right ? h.cell.x + h.cell.width - h.cell.padding('right') - tw : h.cell.x + h.cell.padding('left');
+          var yy = h.cell.y + h.cell.padding('top') + doc.getFontSize() / doc.internal.scaleFactor * 0.38;
+          doc.setDrawColor(154, 165, 181); doc.setLineWidth(0.2); doc.line(x0, yy, x0 + tw, yy);
+        }
+      });
+    });
+    if (rep.note) {
+      var ny = doc.lastAutoTable.finalY + 6, lines;
+      font('normal', 7.5, MU); lines = doc.splitTextToSize(pt(rep.note), W - 2 * M);
+      if (ny + lines.length * 3.5 > H - 16) { doc.addPage(); ny = 18; }
+      doc.text(lines, M, ny);
+    }
+    var n = doc.internal.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setDrawColor(227, 233, 242); doc.setLineWidth(0.2); doc.line(M, H - 11, W - M, H - 11);
+      font('normal', 7.5, [122, 135, 155]); doc.text(pt(co + ' · Cash Collection'), M, H - 7); doc.text('Page ' + i + ' of ' + n, W - M, H - 7, { align: 'right' });
+    }
+    doc.save(rep.file + '.pdf');
+  });
+}
+
+// ---------------------------------------------------------------- v23 statement (cash reconciliation)
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+// Words for one statement row, shared by the screen, Excel and PDF.
+function stWords(e) {
+  if (e.type === 'deposit') {
+    var bits = [];
+    if (e.depositDate && e.depositDate !== String(e.at).slice(0, 10)) bits.push('deposit date ' + dt(e.depositDate));
+    if (e.carryIn > 0) bits.push('includes ' + fmtN(e.carryIn) + ' carried forward');
+    if (e.shortfall > 0) bits.push('short ' + fmtN(e.shortfall) + ', carried forward');
+    if (e.shortfall < 0) bits.push('over ' + fmtN(-e.shortfall) + ', adjusted in the next deposit');
+    if (e.remarks) bits.push('"' + e.remarks + '"');
+    return { type: 'Deposit', ref: e.id, who: plural(e.receiptCount, 'receipt') + ' banked', note: bits.join(' · ') };
+  }
+  if (e.type === 'adjust') return { type: 'Adjustment', ref: e.id, who: '', note: e.note };
+  var ref = e.id + (e.voucher ? ' · V ' + e.voucher : ' · no voucher');
+  if (e.type === 'cancelled') return { type: 'Cancelled', ref: ref, who: e.customer, note: 'cancelled, not counted (' + fmtN(e.amount) + ')' + (e.cancelReason ? ': ' + e.cancelReason : '') };
+  return { type: 'Receipt', ref: ref, who: e.customer, note: e.corrected ? (e.originalAmount !== null ? 'corrected from ' + fmtN(e.originalAmount) + ' to ' + fmtN(e.amount) : 'corrected') : '' };
+}
+function stTotals(d) { return d.rows.reduce(function (a, e) { a.i += e.inAmt; a.o += e.outAmt; return a; }, { i: 0, o: 0 }); }
+function stSummary(d) {
+  return [['Opening cash in hand (start of ' + dt(d.from) + ')', d.opening], ['+ Cash collected (' + plural(d.collectedCount, 'receipt') + ')', d.collected], ['- Cash deposited (' + plural(d.depositCount, 'deposit') + ')', d.deposited]]
+    .concat(d.adjust ? [['+/- Adjustment (receipt cancelled after a deposit)', d.adjust]] : []).concat([['= Closing cash in hand (end of ' + dt(d.to) + ')', d.closing, true]]);
+}
+// The statement as an export report.
+function stReport(d) {
+  var rows = [], strike = [], bold = [], tt = stTotals(d);
+  rows.push([dt(d.from), '', 'Opening', '', 'Opening cash in hand', '', '', d.opening]);
+  d.rows.forEach(function (e) {
+    var x = stWords(e), when = String(e.at);
+    if (e.type === 'cancelled') strike.push(rows.length);
+    rows.push([dt(when.slice(0, 10)), when.length > 15 ? hm12(when.slice(11, 13), when.slice(14, 16)) : '', x.type, x.ref, [x.who, x.note].filter(Boolean).join(' · '), e.inAmt || '', e.outAmt || '', e.balance]);
+  });
+  bold.push(rows.length);
+  rows.push([dt(d.to), '', 'Closing', '', 'Closing cash in hand', Math.round(tt.i * 100) / 100, Math.round(tt.o * 100) / 100, d.closing]);
+  var tables = [{ name: 'Reconciliation', title: 'Cash reconciliation', head: ['Date', 'Time', 'Type', 'Reference', 'Customer / remarks', 'Cash in', 'Cash out', 'Balance'], rows: rows,
+    num: [5, 6, 7], strike: strike, bold: bold, w: [18, 15, 17, 26, 0, 16, 16, 18], xw: [12, 10, 11, 20, 46, 11, 11, 12] }];
+  if (d.memo.length) tables.push({ name: 'Cheques (memo)', title: 'Cheques received in this period (memo, not cash)', head: ['Date', 'Receipt', 'Customer', 'Voucher', 'Details', 'Amount'],
+    rows: d.memo.map(function (m) { return [dt(m.at.slice(0, 10)), m.id, m.customer, m.voucher || '', m.modeText, m.amount]; }).concat([['', '', 'Total', '', plural(d.memo.length, 'item'), d.memoTotal]]),
+    num: [5], bold: [d.memo.length], w: [18, 18, 44, 16, 0, 18], xw: [12, 10, 30, 10, 46, 12] });
+  return { title: 'Cash reconciliation', sub: 'Statement of cash in hand', file: fileName(['Reco', d.repName, d.from, 'to', d.to]),
+    meta: [['Sales rep', d.repName], ['Period', dt(d.from) + ' to ' + dt(d.to)], ['Currency', cur() + ', cash only']], summary: stSummary(d), tables: tables,
+    note: 'Cash only. Opening + cash collected - cash deposited = closing cash in hand. Balances are cash receipts not yet deposited plus any shortfall carried from a deposit; deposits count on the day they were entered. Cancelled receipts are listed but not counted. Cheques are a memo and are not part of cash in hand. Petty cash is not included.' };
+}
+// One statement row on a phone.
+function stItem(e) {
+  var x = stWords(e), t = e.type, ic = t === 'deposit' ? 'dep' : t === 'cancelled' ? 'off' : t === 'adjust' ? 'oth' : 'cash', when = String(e.at);
+  var title = t === 'deposit' ? 'Deposit ' + e.id : t === 'adjust' ? 'Adjustment' : e.customer;
+  var amt = t === 'cancelled' ? fmtN(e.amount) : e.inAmt ? '+ ' + fmtN(e.inAmt) : '− ' + fmtN(e.outAmt);
+  var chip = t === 'cancelled' ? '<span class="chip bad">Cancelled</span>' : t === 'adjust' ? '<span class="chip info">Adjustment</span>' :
+    t === 'deposit' ? (e.shortfall > 0 ? '<span class="chip warn">Short ' + fmtN(e.shortfall) + '</span>' : e.shortfall < 0 ? '<span class="chip info">Over ' + fmtN(-e.shortfall) + '</span>' : '<span class="chip ok">Full</span>') :
+    (e.corrected ? '<span class="chip info">Corrected</span> ' : '') + (e.depositId ? '<span class="chip ok">Deposited</span>' : '<span class="chip plain">Not deposited</span>');
+  var l2 = (when.length > 15 ? dt(when).slice(0, 5) + ' ' + dt(when).slice(11) : dt(when)) + ' · ' + (t === 'deposit' ? x.who : x.ref);
+  var note = t === 'receipt' ? x.note : t === 'cancelled' ? (e.cancelReason ? 'Reason: ' + e.cancelReason : '') : x.note;
+  return '<li class="item' + (t === 'cancelled' ? ' xd' : '') + '">' + itemIcon(ic) + '<div class="bd"><div class="l1"><span>' + esc(title) + '</span><span class="amt' + (e.inAmt ? ' in' : '') + '">' + amt + '</span></div>' +
+    '<div class="l2"><span>' + esc(l2) + '</span><span>' + chip + '</span></div>' + (note ? '<div class="mute small">' + esc(note.charAt(0).toUpperCase() + note.slice(1)) + '</div>' : '') +
+    '<div class="pc-run">' + (t === 'cancelled' ? 'Not counted · balance stays ' : 'Balance: ') + fmt(e.balance) + '</div></div></li>';
+}
+function stBal(label, v, cls) { return '<li class="item rcb' + (cls ? ' ' + cls : '') + '"><div class="bd"><div class="l1"><span>' + esc(label) + '</span><span class="amt">' + fmt(v) + '</span></div></div></li>'; }
+// The statement on screen: summary, every receipt and deposit with the balance after it (table on a computer,
+// list on a phone), and the cheque memo. mgr = shown to a manager (wording "the rep").
+function stHtml(d, mgr) {
+  var rl = function (a, s, v, c) { return '<div class="rc-l' + (c === 'cl' ? ' cl' : '') + '"><span>' + a + '<small>' + esc(s) + '</small></span><b' + (c === 'pos' ? ' class="pos"' : '') + '>' + v + '</b></div>'; };
+  var sum = '<div class="rc-sum">' + rl('Opening cash in hand', 'start of ' + dt(d.from), fmtN(d.opening)) + rl('+ Cash collected', plural(d.collectedCount, 'receipt'), '+ ' + fmtN(d.collected), 'pos') +
+    rl('− Cash deposited', plural(d.depositCount, 'deposit'), '− ' + fmtN(d.deposited)) + (d.adjust ? rl('± Adjustment', 'receipt cancelled after a deposit', (d.adjust > 0 ? '+ ' : '− ') + fmtN(Math.abs(d.adjust))) : '') +
+    rl('= Closing cash in hand', 'end of ' + dt(d.to), fmt(d.closing), 'cl') + '</div>';
+  var chk = d.handNow === undefined ? '' : Math.abs(d.handNow - d.closing) < 0.005 ? '<div class="box okbox">Matches ' + (mgr ? 'the rep\'s cash in hand now' : 'your cash in hand on Home') + ': ' + fmt(d.handNow) + '</div>' :
+    '<div class="box warnbox">Cash in hand now is ' + fmt(d.handNow) + '. The difference comes from entries dated after ' + dt(d.to) + '.</div>';
+  var notes = [];
+  if (d.cancelledCount) notes.push(plural(d.cancelledCount, 'cancelled receipt') + ' (' + fmtN(d.cancelled) + ') not counted');
+  var shorts = d.rows.filter(function (e) { return e.type === 'deposit' && e.shortfall > 0; });
+  if (shorts.length) notes.push(plural(shorts.length, 'deposit') + ' short by ' + fmtN(d.short) + ', carried forward');
+  notes.push(d.memo.length ? 'cheques are listed separately below' : 'cheques are not part of cash in hand');
+  var tt = stTotals(d), wide = '<div class="tw0 wideonly"><table class="recon"><thead><tr><th>Date and time</th><th>Type</th><th>Reference</th><th>Customer / remarks</th><th class="n">Cash in</th><th class="n">Cash out</th><th class="n">Balance</th></tr></thead><tbody>' +
+    '<tr class="op"><td>' + dt(d.from) + '</td><td></td><td></td><td class="rm"><b>Opening cash in hand</b> (start of day)</td><td></td><td></td><td class="n cl">' + fmtN(d.opening) + '</td></tr>' +
+    d.rows.map(function (e) {
+      var x = stWords(e);
+      return '<tr' + (e.type === 'cancelled' ? ' class="xd"' : '') + '><td>' + esc(dt(e.at)) + '</td><td>' + x.type + '</td><td>' + esc(x.ref) + '</td><td class="rm">' + (x.who ? '<b style="color:var(--ink)">' + esc(x.who) + '</b>' : '') + (x.who && x.note ? ' · ' : '') + esc(x.note) + '</td>' +
+        '<td class="n">' + (e.inAmt ? fmtN(e.inAmt) : '') + '</td><td class="n">' + (e.outAmt ? fmtN(e.outAmt) : '') + '</td><td class="n">' + fmtN(e.balance) + '</td></tr>';
+    }).join('') +
+    '<tr class="tot"><td>' + dt(d.to) + '</td><td></td><td></td><td>Closing cash in hand (end of day)</td><td class="n">' + fmtN(tt.i) + '</td><td class="n">' + fmtN(tt.o) + '</td><td class="n cl">' + fmtN(d.closing) + '</td></tr></tbody></table></div>';
+  var list = '<ul class="list phoneonly">' + stBal('Opening balance · ' + dt(d.from).slice(0, 5), d.opening) + d.rows.map(stItem).join('') + stBal('Closing balance · ' + dt(d.to).slice(0, 5), d.closing, 'cl') + '</ul>';
+  var memo = d.memo.length ? '<div class="card"><h2><span>Cheques received in this period</span><span class="sub">memo · not cash</span></h2><ul class="list">' + d.memo.map(function (m) {
+    return '<li class="item">' + itemIcon(m.mode === 'cheque' ? 'chq' : 'oth') + '<div class="bd"><div class="l1"><span>' + esc(m.customer) + '</span><span class="amt">' + fmtN(m.amount) + '</span></div><div class="l2"><span>' + esc(dt(m.at).slice(0, 5) + ' · ' + m.id + (m.voucher ? ' · V ' + m.voucher : '')) + '</span></div><div class="mute small">' + esc(m.modeText) + '</div></div></li>';
+  }).join('') + '</ul><div class="mute small anote">' + plural(d.memo.length, 'item') + ' · ' + fmt(d.memoTotal) + ' · not part of cash in hand or deposits</div></div>' : '';
+  return '<div class="card"><h2><span>Cash reconciliation</span><span class="sub">' + esc(rangeLabel(d.from, d.to)) + '</span></h2>' + sum + chk + '<div class="mute small" style="margin-top:8px">' + esc(notes.join(' · ')) + '</div></div>' +
+    sec('Transactions · oldest first') + '<div class="card">' + (d.rows.length ? '' : '<div class="empty">No cash receipts or deposits in this period</div>') + wide + list + '</div>' + memo;
+}
+// Receipts and deposits lists as export reports (what the Statement tabs show after filtering).
+function rcptReport(list, f, t, who) {
+  var act = list.filter(function (r) { return r.status === 'active'; }), sum = act.reduce(function (s, r) { return s + r.amount; }, 0), strike = [];
+  var rows = list.slice().sort(function (a, b) { return String(a.createdAt) < String(b.createdAt) ? -1 : String(a.createdAt) > String(b.createdAt) ? 1 : 0; }).map(function (r, i) {
+    if (r.status !== 'active') strike.push(i);
+    var c = String(r.createdAt);
+    return [dt(c.slice(0, 10)), c.length > 15 ? hm12(c.slice(11, 13), c.slice(14, 16)) : '', r.id, r.customer, vno(r.voucher), r.mode === 'cash' ? 'Cash' : r.modeText, r.amount,
+      r.status !== 'active' ? 'Cancelled' + (r.cancelReason ? ': ' + r.cancelReason : '') : r.depositId ? 'Deposited ' + r.depositId : r.mode === 'cash' ? 'Not deposited' : 'Recorded', r.amendCount ? (r.originalAmount !== null && r.originalAmount !== r.amount ? 'from ' + fmtN(r.originalAmount) : 'yes') : ''];
+  });
+  return { title: 'Receipts', sub: 'Receipt list', file: fileName(['Receipts', who, f || 'start', 'to', t || today()]),
+    meta: [['Sales rep', who], ['Period', rangeLabel(f, t)], ['Currency', cur()]],
+    summary: [['Receipts listed', list.length], ['Cancelled (not in the totals)', list.length - act.length]].concat(['cash', 'cheque', 'other'].map(function (m) { return [MLBL[m] + ' total', act.filter(function (r) { return r.mode === m; }).reduce(function (s, r) { return s + r.amount; }, 0)]; }).filter(function (x) { return x[1]; })).concat([['Total (active receipts)', sum, true]]),
+    tables: [{ name: 'Receipts', head: ['Date', 'Time', 'Receipt', 'Customer', 'Voucher', 'Mode / details', 'Amount', 'Status', 'Corrected'], rows: rows, num: [6], strike: strike, w: [20, 17, 17, 0, 16, 50, 18, 36, 19], xw: [12, 10, 10, 34, 10, 34, 12, 22, 10] }], landscape: true };
+}
+function depReport(dl, f, t, who) {
+  var rows = dl.slice().sort(function (a, b) { return String(a.createdAt) < String(b.createdAt) ? -1 : String(a.createdAt) > String(b.createdAt) ? 1 : 0; }).map(function (d) { return [dt(d.date), d.id, d.receiptCount, d.receiptsTotal, d.carryForwardIn || '', d.expected, d.deposited, d.shortfall || '', d.remarks || '']; });
+  var dsum = dl.reduce(function (s, d) { return s + d.deposited; }, 0), dshort = dl.reduce(function (s, d) { return s + (d.shortfall > 0 ? d.shortfall : 0); }, 0);
+  return { title: 'Deposits', sub: 'Cash deposits', file: fileName(['Deposits', who, f || 'start', 'to', t || today()]),
+    meta: [['Sales rep', who], ['Period', rangeLabel(f, t)], ['Currency', cur() + ', cash only']],
+    summary: [['Deposits listed', dl.length], ['Short in these deposits', dshort], ['Total deposited', dsum, true]],
+    tables: [{ name: 'Deposits', head: ['Date', 'Deposit', 'Receipts', 'Receipts total', 'Carried in', 'Expected', 'Deposited', 'Short (+) / over (-)', 'Remarks'], rows: rows, num: [2, 3, 4, 5, 6, 7], w: [20, 16, 18, 21, 19, 19, 19, 23, 0], xw: [12, 10, 9, 13, 11, 12, 12, 14, 34] }], landscape: true };
+}
+
+// Statement (sales rep): Receipts | Deposits | Reconciliation for a period (v23; was "My history").
+VIEWS.history = function (p) {
+  var tab = (p && p.tab) || 'r', rows = [], f = '', t = '', q = '', st = '', shown = null, stm = null;
   function render() {
-    set(toolbar('My history') + '<div class="tabs"><button id="tr" class="' + (tab === 'r' ? 'on' : '') + '">Receipts</button><button id="td" class="' + (tab === 'd' ? 'on' : '') + '">Deposits</button></div>' +
-      '<div class="card">' + quickBar('hq') + '<div class="filters"><div><label>From</label><input id="hf" type="date" value="' + f + '"></div><div><label>To</label><input id="ht" type="date" value="' + t + '"></div>' +
+    if (tab === 'c' && (!f || !t)) { var m = rangeFor('month'); f = f || m[0]; t = t || m[1]; }
+    set(toolbar('My statement') + '<div class="tabs"><button id="tr" class="' + (tab === 'r' ? 'on' : '') + '">Receipts</button><button id="td" class="' + (tab === 'd' ? 'on' : '') + '">Deposits</button><button id="tc" class="' + (tab === 'c' ? 'on' : '') + '">Reconciliation</button></div>' +
+      '<div class="card">' + quickBar('hq', tab === 'c' ? ['today', 'yesterday', 'week', 'lastweek', 'month', 'lastmonth'] : null) + '<div class="filters"><div><label>From</label><input id="hf" type="date" value="' + f + '"></div><div><label>To</label><input id="ht" type="date" value="' + t + '"></div>' +
       (tab === 'r' ? '<div><label>Status</label><select id="hs"><option value="">All</option>' + (msgOn() ? '<option value="unconf">Awaiting customer</option><option value="rejected">Rejected by customer</option><option value="conf">Confirmed</option>' : '') + '<option value="pending">Cash not yet deposited</option><option value="cash">Cash only</option><option value="cheque">Cheques only</option><option value="other">Other modes (old)</option></select></div><div><label>Search</label><input id="hqs" placeholder="Customer, voucher or number" value="' + esc(q) + '"></div>' : '') +
-      '</div></div><div class="card" id="hbody"><div class="empty ld">Loading...</div></div>');
-    $('#tr').onclick = function () { tab = 'r'; render(); }; $('#td').onclick = function () { tab = 'd'; render(); };
-    bindQuick('hq', 'hf', 'ht', draw);
-    $('#hf').oninput = $('#ht').oninput = function () { draw(); };
+      '</div>' + expBtns('hx') + '</div><div id="hbody"><div class="card"><div class="empty ld">Loading...</div></div></div>');
+    $('#tr').onclick = function () { tab = 'r'; render(); }; $('#td').onclick = function () { tab = 'd'; render(); }; $('#tc').onclick = function () { tab = 'c'; render(); };
+    if (tab === 'c') {
+      bindQuick('hq', 'hf', 'ht', function () { loadTab(); });
+      $('#hf').onchange = $('#ht').onchange = function () { if ($('#hf').value && $('#ht').value) loadTab(); };
+    } else {
+      bindQuick('hq', 'hf', 'ht', draw);
+      $('#hf').oninput = $('#ht').oninput = function () { draw(); };
+    }
     if (tab === 'r') { $('#hs').value = st; $('#hs').onchange = draw; $('#hqs').oninput = draw; }
+    bindExp('hx', function () {
+      var who = S.user.name;
+      if (tab === 'c') return stm ? stReport(stm) : null;
+      if (!shown) return null;
+      return tab === 'r' ? rcptReport(shown, f, t, who) : depReport(shown, f, t, who);
+    });
     bindRefresh(loadTab); loadTab();
   }
   function draw() {
@@ -1366,20 +1646,30 @@ VIEWS.history = function () {
         if ((st === 'cash' || st === 'cheque' || st === 'other') && r.mode !== st) return false;
         return true;
       }), q, function (r) { return [r.customer, [r.voucher, r.id, r.modeText], [r.mobile]]; }, 0, true);
+      shown = list;
       var act = list.filter(function (r) { return r.status === 'active'; }), sum = act.reduce(function (s, r) { return s + r.amount; }, 0);
-      $('#hbody').innerHTML = totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', list.length]].concat(modeTotals(act))) + '<h2><span>' + list.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + '</span></h2>' + (list.length ? '<ul class="list">' + list.map(function (r) { return receiptItem(r); }).join('') + '</ul>' : '<div class="empty">No receipts match</div>');
+      $('#hbody').innerHTML = '<div class="card">' + totBar([['Total · ' + rangeLabel(f, t), fmt(sum)], ['Receipts', list.length]].concat(modeTotals(act))) + '<h2><span>' + list.length + ' receipts</span><span class="sub">active total ' + fmt(sum) + '</span></h2>' + (list.length ? '<ul class="list">' + list.map(function (r) { return receiptItem(r); }).join('') + '</ul>' : '<div class="empty">No receipts match</div>') + '</div>';
       bindAmend(function () { loadTab(); }); bindWa(list);
     } else {
       var dl = rows.filter(function (d) { return inRange(d.date, f, t); }), dsum = dl.reduce(function (s, d) { return s + d.deposited; }, 0), dshort = dl.reduce(function (s, d) { return s + (d.shortfall > 0 ? d.shortfall : 0); }, 0);
-      $('#hbody').innerHTML = totBar([['Deposited · ' + rangeLabel(f, t), fmt(dsum)], ['Deposits', dl.length], ['Short', fmtN(dshort)]]) + '<h2><span>' + dl.length + ' deposits</span><span class="sub">total ' + fmt(dsum) + '</span></h2>' + (dl.length ? '<ul class="list">' + dl.map(function (d) { return depositItem(d); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>');
+      shown = dl;
+      $('#hbody').innerHTML = '<div class="card">' + totBar([['Deposited · ' + rangeLabel(f, t), fmt(dsum)], ['Deposits', dl.length], ['Short', fmtN(dshort)]]) + '<h2><span>' + dl.length + ' deposits</span><span class="sub">total ' + fmt(dsum) + '</span></h2>' + (dl.length ? '<ul class="list">' + dl.map(function (d) { return depositItem(d); }).join('') + '</ul>' : '<div class="empty">No deposits match</div>') + '</div>';
     }
     stamp();
   }
+  function drawSt(d) { stm = d; $('#hbody').innerHTML = stHtml(d, false); stamp(); }
   function loadTab() {
+    if (tab === 'c') {
+      f = $('#hf').value; t = $('#ht').value;
+      var ck = 'stmt_' + f + '_' + t, fw = f, tw = t;
+      if (S.cache[ck]) drawSt(S.cache[ck]); else { stm = null; $('#hbody').innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>'; }
+      var ps = call('statement', { from: f, to: t }).then(function (d) { S.cache[ck] = d; if (tab !== 'c' || S.view !== 'history' || f !== fw || t !== tw) return; drawSt(d); });
+      return S.cache[ck] ? ps : run(ps);
+    }
     var want = tab, key = 'hist_' + tab;
     if (S.cache[key]) { rows = S.cache[key]; draw(); }
-    var p = call(tab === 'r' ? 'myReceipts' : 'myDeposits').then(function (data) { S.cache[key] = data; if (tab !== want) return; rows = data; draw(); });
-    return S.cache[key] ? p : run(p);
+    var pr = call(tab === 'r' ? 'myReceipts' : 'myDeposits').then(function (data) { S.cache[key] = data; if (tab !== want) return; rows = data; draw(); });
+    return S.cache[key] ? pr : run(pr);
   }
   S.refreshFn = loadTab;
   render();
@@ -1626,9 +1916,9 @@ VIEWS.more = function () {
     return '<button class="mrow" data-go="' + v + '"><span class="mi" style="--c:' + col + '">' + icon + '</span><span class="mt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + CHEV + '</button>';
   }
   var groups = !isMgr() ? [
-    ['Receipts and customers', [row('history', 'History', 'All your receipts and deposits', ICON.history, '#1e6fd6'), row('mycust', 'Customers', 'Your customers and WhatsApp numbers', ICON.customers, '#6d4fc2')]]
+    ['Receipts and customers', [row('history', 'Statement', 'Receipts, deposits and cash reconciliation', ICON.history, '#1e6fd6'), row('mycust', 'Customers', 'Your customers and WhatsApp numbers', ICON.customers, '#6d4fc2')]]
   ] : [
-    ['Cash', [row('cashreps', 'Cash with reps', 'Held by each rep now', KIC.cash, '#0e9f8a'), row('vouchers', 'Vouchers', 'Missing voucher numbers', ICON.vouchers, '#1e6fd6')].concat(can('petty') ? [row('petty', 'Petty cash', 'Balances, top-ups and expenses', ICON.petty, '#0891b2')] : [])],
+    ['Cash', [row('cashreps', 'Cash with reps', 'Held by each rep now', KIC.cash, '#0e9f8a')].concat(can('petty') ? [row('petty', 'Petty cash', 'Balances, top-ups and expenses', ICON.petty, '#0891b2')] : [])],
     ['Team and customers', [row('customers', 'Customers', 'List, areas and upload', ICON.customers, '#6d4fc2'), row('users', 'Users', 'Sales reps and logins', ICON.users, '#d97706')]]
   ];
   set(toolbar('More', '', 'Pages and tools') + groups.map(function (g) { return '<div class="card mgroup"><div class="mgh">' + esc(g[0]) + '</div>' + g[1].join('') + '</div>'; }).join(''));
@@ -1963,7 +2253,7 @@ VIEWS.cashreps = function () {
 
 // ---- Analysis (manager): reports in tabs. Numbers (holding period, limits, top-N, working days, default periods,
 // which reports show) come from the Analysis settings, stored as Settings keys and shared by every manager.
-var ANTABS = [['byday', 'By day'], ['holding', 'Holding'], ['cheques', 'Cheques due'], ['customers', 'Customers'], ['top', 'Top customers'], ['recon', 'Reconciliation']];
+var ANTABS = [['byday', 'By day'], ['holding', 'Holding'], ['cheques', 'Cheques due'], ['customers', 'Customers'], ['top', 'Top customers'], ['recon', 'Reconciliation'], ['vouchers', 'Vouchers']];
 var AN = {};
 function anSet() { return S.settings || {}; }
 function pill(c, t) { return '<span class="pill" style="--c:' + c + '">' + t + '</span>'; }
@@ -1996,10 +2286,11 @@ function anLoad(report, params, render) {
 function anStart(load) { S.refreshFn = load; bindRefresh(load); load().catch(noop); }
 
 VIEWS.analysis = function (p) {
-  if (S.prevView !== 'analysis') S.anMode = (p && p.mode) || 'cash';
+  if (S.prevView !== 'analysis') { S.anMode = (p && p.mode) || 'cash'; S.anStRep = null; }
   var off = String(anSet().an_off || '').split(','), mode = anMode();
   // Holding and Reconciliation are about the cash deposit (hidden on Cheque); Cheques due shows on Cheque and All.
-  var hide = mode === 'cash' ? ['cheques'] : mode === 'cheque' ? ['holding', 'recon'] : [];
+  // v23: Vouchers (missing voucher numbers, moved here from the top menu) shows on Cash and All.
+  var hide = mode === 'cash' ? ['cheques'] : mode === 'cheque' ? ['holding', 'recon', 'vouchers'] : [];
   var tabs = ANTABS.filter(function (t) { return off.indexOf(t[0]) < 0 && hide.indexOf(t[0]) < 0; });
   if (!tabs.length) tabs = ANTABS.filter(function (t) { return hide.indexOf(t[0]) < 0; }).slice(0, 1);
   var tab = (p && p.tab) || S.anTab || tabs[0][0];
@@ -2153,26 +2444,70 @@ AN.top = function () {
   anStart(load);
 };
 
-// (F) Period reconciliation per rep (v22: cash only; cheques are shown for information)
+// (F) Period reconciliation per rep (v22: cash only; cheques are shown for information). v23: tap a rep for their
+// full statement below the table (same figures the rep sees), Excel / PDF of the summary and of each statement.
+function reconTotals(d) {
+  var T = { o: 0, ca: 0, cc: 0, de: 0, dc: 0, cl: 0, sh: 0, chq: 0, cn: 0, cnc: 0, df: 0 };
+  d.rows.forEach(function (r) { T.o += r.opening; T.ca += r.cash; T.cc += r.cashCount || 0; T.de += r.deposited; T.dc += r.depositCount || 0; T.cl += r.closing; T.sh += r.short; T.chq += (r.cheque || 0) + (r.other || 0); T.cn += r.cancelled; T.cnc += r.cancelledCount; T.df += r.diff; });
+  Object.keys(T).forEach(function (k) { T[k] = Math.round(T[k] * 100) / 100; });
+  return T;
+}
+function reconReport(d) {
+  var adj = d.rows.some(function (r) { return r.diff; }), T = reconTotals(d);
+  var head = ['Sales rep', 'Opening', 'Cash collected', 'Receipts', 'Deposited', 'Deposits'].concat(adj ? ['Adjustment'] : []).concat(['Closing', 'Avg days to deposit', 'Short', 'Cheques (memo)', 'Cash cancelled', 'Cancelled']);
+  var rows = d.rows.map(function (r) {
+    return [r.repName, r.opening, r.cash, r.cashCount || 0, r.deposited, r.depositCount || 0].concat(adj ? [r.diff] : []).concat([r.closing, r.avgDays === null ? '' : r.avgDays, r.short, (r.cheque || 0) + (r.other || 0), r.cancelled, r.cancelledCount]);
+  });
+  rows.push(['Total', T.o, T.ca, T.cc, T.de, T.dc].concat(adj ? [T.df] : []).concat([T.cl, '', T.sh, T.chq, T.cn, T.cnc]));
+  var num = head.map(function (h, i) { return i; }).slice(1);
+  return { title: 'Cash reconciliation', sub: 'All sales reps', file: fileName(['Reco', 'All-reps', d.from, 'to', d.to]), landscape: true,
+    meta: [['Period', dt(d.from) + ' to ' + dt(d.to)], ['Sales reps', String(d.rows.length)], ['Currency', cur() + ', cash only']],
+    summary: [['Opening balance (start of ' + dt(d.from) + ')', T.o], ['+ Cash collected', T.ca], ['- Deposited', T.de]].concat(adj ? [['+/- Adjustment (receipts cancelled after a deposit)', T.df]] : []).concat([['= Closing balance (end of ' + dt(d.to) + ')', T.cl, true]]),
+    tables: [{ name: 'Reconciliation', head: head, rows: rows, num: num, bold: [rows.length - 1], xw: [22].concat(num.map(function () { return 12; })) }],
+    note: 'Opening balance + cash collected - deposited = closing balance. Balances are the cash a rep holds (cash receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Cheques are recorded but not deposited through the app, so they are shown for information only.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') };
+}
 AN.recon = function () {
-  var get = anPeriod(['today', 'week', 'lastweek', 'month', 'lastmonth'], anSet().an_range_recon || 'month', load);
+  var get = anPeriod(['today', 'week', 'lastweek', 'month', 'lastmonth'], anSet().an_range_recon || 'month', load), last = null, stm = null;
+  $('#anctl').insertAdjacentHTML('beforeend', expBtns('rxp', 'All reps summary:'));
+  bindExp('rxp', function () { return last ? reconReport(last) : null; });
   function load() {
     return anLoad('recon', get(), function (d) {
-      var T = { o: 0, ca: 0, de: 0, cl: 0, sh: 0, chq: 0, cn: 0, df: 0 }, adj = d.rows.some(function (r) { return r.diff; });
+      last = d;
+      var T = reconTotals(d), adj = d.rows.some(function (r) { return r.diff; });
       var body = d.rows.map(function (r, i) {
-        var chq = (r.cheque || 0) + (r.other || 0);
-        T.o += r.opening; T.ca += r.cash; T.de += r.deposited; T.cl += r.closing; T.sh += r.short; T.chq += chq; T.cn += r.cancelled; T.df += r.diff;
-        return '<tr class="click" data-go="receipts" data-p=\'' + esc(JSON.stringify({ rep: r.repId, from: d.from, to: d.to, mode: 'cash' })) + '\'><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.cash) + '</td><td class="n">' + (r.deposited ? '−' + fmtN(r.deposited) : nil(0)) + '</td>' +
+        var chq = (r.cheque || 0) + (r.other || 0), on = S.anStRep === r.repId;
+        return '<tr class="click' + (on ? ' pick' : '') + '" data-st="' + esc(r.repId) + '"><td>' + repAv(r.repName, i) + '<b>' + esc(r.repName) + '</b></td><td class="n">' + nil(r.opening) + '</td><td class="n">' + nil(r.cash) + (r.cashCount ? ' <span class="mute small">(' + r.cashCount + ')</span>' : '') + '</td><td class="n">' + (r.deposited ? '−' + fmtN(r.deposited) + (r.depositCount ? ' <span class="mute small">(' + r.depositCount + ')</span>' : '') : nil(0)) + '</td>' +
           (adj ? '<td class="n">' + nil(r.diff) + '</td>' : '') + '<td class="n cl">' + (r.closing ? fmtN(r.closing) : '<span class="nil">0</span>') + '</td>' +
-          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td><td class="n">' + (r.short ? pill(r.short > 0 ? '#dc4a3d' : '#15803d', fmtN(r.short)) : nil(0)) + '</td><td class="n">' + nil(chq) + '</td><td class="n">' + (r.cancelledCount ? r.cancelledCount + ' · ' + fmtN(r.cancelled) : nil(0)) + '</td></tr>';
-      }).join('') || '<tr><td colspan="9"><div class="empty">No sales reps</div></td></tr>';
-      var head = '<tr class="grp"><th></th><th></th><th></th><th></th>' + (adj ? '<th></th>' : '') + '<th></th><th></th><th colspan="3" class="n">For information</th></tr>' +
+          '<td class="n">' + (r.avgDays === null ? nil(0) : r.avgDays + ' d') + '</td><td class="n">' + (r.short ? pill(r.short > 0 ? '#dc4a3d' : '#15803d', fmtN(r.short)) : nil(0)) + '</td><td class="n">' + nil(chq) + '</td><td class="n">' + (r.cancelledCount ? r.cancelledCount + ' · ' + fmtN(r.cancelled) : nil(0)) + '</td>' +
+          '<td class="n"><span class="stl">' + (on ? 'Showing ▾' : 'Statement ›') + '</span></td></tr>';
+      }).join('') || '<tr><td colspan="11"><div class="empty">No sales reps</div></td></tr>';
+      var head = '<tr class="grp"><th></th><th></th><th></th><th></th>' + (adj ? '<th></th>' : '') + '<th></th><th></th><th colspan="3" class="n">For information</th><th></th></tr>' +
         '<tr><th>Sales rep</th><th class="n"><span class="lg">Opening balance</span><span class="sm">Opening</span></th><th class="n"><span class="lg">Cash collected</span><span class="sm">Cash</span></th><th class="n">Deposited</th>' + (adj ? '<th class="n">Adjustment</th>' : '') + '<th class="n"><span class="lg">Closing balance</span><span class="sm">Closing</span></th>' +
-        '<th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Short in deposits</span><span class="sm">Short</span></th><th class="n"><span class="lg">Cheques received</span><span class="sm">Cheques</span></th><th class="n"><span class="lg">Cash cancelled</span><span class="sm">Cancelled</span></th></tr>';
-      var foot = '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.ca) + '</td><td class="n">' + (T.de ? '−' + fmtN(T.de) : '0') + '</td>' + (adj ? '<td class="n">' + fmtN(T.df) + '</td>' : '') + '<td class="n cl">' + fmtN(T.cl) + '</td><td></td><td class="n">' + fmtN(T.sh) + '</td><td class="n">' + fmtN(T.chq) + '</td><td class="n">' + fmtN(T.cn) + '</td></tr>';
+        '<th class="n"><span class="lg">Avg days to deposit</span><span class="sm">Avg days</span></th><th class="n"><span class="lg">Short in deposits</span><span class="sm">Short</span></th><th class="n"><span class="lg">Cheques received</span><span class="sm">Cheques</span></th><th class="n"><span class="lg">Cash cancelled</span><span class="sm">Cancelled</span></th><th></th></tr>';
+      var foot = '<tr class="tot"><td>Total</td><td class="n">' + fmtN(T.o) + '</td><td class="n">' + fmtN(T.ca) + '</td><td class="n">' + (T.de ? '−' + fmtN(T.de) : '0') + '</td>' + (adj ? '<td class="n">' + fmtN(T.df) + '</td>' : '') + '<td class="n cl">' + fmtN(T.cl) + '</td><td></td><td class="n">' + fmtN(T.sh) + '</td><td class="n">' + fmtN(T.chq) + '</td><td class="n">' + fmtN(T.cn) + '</td><td></td></tr>';
       $('#an').innerHTML = totBar([['Closing balance · ' + rangeLabel(d.from, d.to), fmt(T.cl)], ['Opening balance', fmtN(T.o)], ['Cash collected', fmtN(T.ca)], ['Deposited', fmtN(T.de)]]) +
-        '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">Opening balance + cash collected − deposited = closing balance. Balances are the cash a rep holds (cash receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Cheques are recorded but not deposited through the app, so they are shown for information only, with cancelled cash receipts.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') + '</div></div>';
+        '<div class="card flat">' + tbl(head, body, foot) + '<div class="mute small anote">Opening balance + cash collected − deposited = closing balance. Balances are the cash a rep holds (cash receipts not yet deposited plus any shortfall carried from a deposit), at the start of the first day and the end of the last day. Deposits count on the day they were recorded. Cheques are recorded but not deposited through the app, so they are shown for information only, with cancelled cash receipts.' + (adj ? ' Adjustment: a receipt cancelled after it was deposited.' : '') + ' Tap a rep for their statement.</div></div><div id="ast"></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (tr) { tr.onclick = function () { var id = tr.getAttribute('data-st'); if (S.anStRep === id) { closeSt(); return; } openSt(id); }; });
+      if (S.anStRep) openSt(S.anStRep, true);
     });
+  }
+  function mark() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (tr) { var on = tr.getAttribute('data-st') === S.anStRep; tr.className = 'click' + (on ? ' pick' : ''); var l = tr.querySelector('.stl'); if (l) l.textContent = on ? 'Showing ▾' : 'Statement ›'; });
+  }
+  function closeSt() { S.anStRep = null; stm = null; mark(); var b = $('#ast'); if (b) b.innerHTML = ''; }
+  function openSt(id, quiet) {
+    S.anStRep = id; mark();
+    var box = $('#ast'), rg = get();
+    if (!box) return;
+    if (!quiet || !box.innerHTML) box.innerHTML = '<div class="card"><div class="empty ld">Loading statement...</div></div>';
+    call('statement', { repId: id, from: rg.from, to: rg.to }).then(function (d) {
+      if (S.view !== 'analysis' || S.anTab !== 'recon' || S.anStRep !== id || !$('#ast')) return;
+      stm = d;
+      $('#ast').innerHTML = '<div class="card"><div class="dh"><div><h2>' + esc(d.repName) + ' · cash statement</h2><div class="mute small">' + esc(rangeLabel(d.from, d.to)) + ' · the same figures the rep sees under Statement</div></div>' + expBtns('sxp', '', '<button class="btn sec sm" id="astx">Close</button>') + '</div></div>' + stHtml(d, true);
+      bindExp('sxp', function () { return stm ? stReport(stm) : null; });
+      $('#astx').onclick = closeSt;
+      if (!quiet && $('#ast').scrollIntoView) $('#ast').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) { var b = $('#ast'); if (b) b.innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; });
   }
   anStart(load);
 };
@@ -2479,20 +2814,26 @@ VIEWS.users = function () {
   reload();
 };
 
-VIEWS.vouchers = function () {
-  set(toolbar('Voucher numbers') + '<div class="card"><p class="mute">Duplicate voucher numbers are rejected at entry. Gaps below are numbers between the first and last used voucher that were never entered. A gap usually means a receipt was written in the book but not entered in the app.</p><div id="vb" class="mute">Loading...</div></div>');
-  function loadData() {
-    return run(call('mgrVoucherGaps')).then(function (groups) {
-      $('#vb').innerHTML = groups.length ? groups.map(function (g) {
+// (G) Voucher numbers: missing numbers per rep (v23: moved here from the top menu; the list itself is unchanged).
+AN.vouchers = function () {
+  $('#anctl').innerHTML = '';
+  function load() {
+    var box = $('#an');
+    if (!box.querySelector('.item')) box.innerHTML = '<div class="card"><div class="empty ld">Loading...</div></div>';
+    return call('mgrVoucherGaps').then(function (groups) {
+      if (S.view !== 'analysis' || S.anTab !== 'vouchers') return;
+      box.innerHTML = '<div class="card"><p class="mute">Duplicate voucher numbers are rejected at entry. Gaps below are numbers between the first and last used voucher that were never entered. A gap usually means a receipt was written in the book but not entered in the app.</p><div id="vb">' + (groups.length ? groups.map(function (g) {
         return '<div class="item"><div class="l1"><span>' + esc(g.repName) + (g.prefix ? ' <span class="chip plain">prefix "' + esc(g.prefix) + '"</span>' : '') + '</span><span class="chip ' + (g.gaps.length ? 'bad' : 'ok') + '">' + g.gaps.length + ' missing</span></div>' +
           '<div class="l2"><span>Used ' + g.used + ' vouchers from ' + esc(g.first) + ' to ' + esc(g.last) + '</span></div>' +
           (g.gaps.length ? '<div class="small" style="margin-top:6px;word-break:break-word">Missing: ' + g.gaps.map(esc).join(', ') + (g.gaps.length >= 300 ? ' ...' : '') + '</div>' : '') + '</div>';
-      }).join('') : '<div class="empty">No receipts yet</div>'; stamp();
-    });
+      }).join('') : '<div class="empty">No receipts yet</div>') + '</div></div>';
+      stamp();
+    }, function (e) { box.innerHTML = '<div class="card"><div class="empty">' + esc(e.message) + '</div></div>'; throw e; });
   }
-  S.refreshFn = loadData; bindRefresh(loadData);
-  loadData();
+  anStart(load);
 };
+// Old links to the Vouchers page now open the Vouchers tab of Analysis.
+VIEWS.vouchers = function () { S.anMode = 'cash'; go('analysis', { tab: 'vouchers' }); };
 
 boot();
 </script>
